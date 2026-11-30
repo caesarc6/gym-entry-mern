@@ -3,7 +3,10 @@ import { API_ENDPOINTS, apiClient } from "../config/api";
 import { provisionAccount } from "../utils/provisionAccount";
 import { supabase } from "../supabase/supabase";
 import { getCurrentAuthUser } from "../utils/auth";
-import { applyOptimisticWorkoutToSummary } from "../utils/workoutHabitWidget";
+import {
+  applyOptimisticWorkoutToSummary,
+  getCalendarDateKey,
+} from "../utils/workoutHabitWidget";
 import { dataUrlToFile, isDataImage } from "../utils/imageUpload";
 import { compressImageIfNeeded } from "../utils/imageCompression";
 import { feedPageLimit } from "../utils/feedPageLimit";
@@ -28,7 +31,9 @@ const normalizePostForFeeds = (post) => ({
 });
 
 const upsertEntryInCache = (cache, entry, ownerUid) => {
-  if (!cache || cache.uid !== ownerUid || cache.currentPage > 1 || cache.page > 1) {
+  // null → caller may seed; unchanged cache object → cannot upsert (wrong uid / page).
+  if (!cache) return null;
+  if (cache.uid !== ownerUid || cache.currentPage > 1 || cache.page > 1) {
     return cache;
   }
 
@@ -260,14 +265,24 @@ export const useProductStore = create((set) => ({
   workoutHabitSummary: null,
   workoutHabitOptimisticWorkout: null, // { name, createdAt } while create is in flight
   setWorkoutHabitSummary: (summary) =>
-    set((state) => ({
-      workoutHabitSummary: state.workoutHabitOptimisticWorkout
+    set((state) => {
+      const withOptimistic = state.workoutHabitOptimisticWorkout
         ? applyOptimisticWorkoutToSummary(
             summary,
             state.workoutHabitOptimisticWorkout,
           )
-        : summary,
-    })),
+        : summary;
+      const prev = state.workoutHabitSummary;
+      // Ignore a late/cached GET that is older than what create already wrote.
+      if (prev?.generatedAt && withOptimistic?.generatedAt) {
+        const prevGen = Date.parse(prev.generatedAt) || 0;
+        const nextGen = Date.parse(withOptimistic.generatedAt) || 0;
+        if (nextGen + 250 < prevGen) {
+          return {};
+        }
+      }
+      return { workoutHabitSummary: withOptimistic };
+    }),
   beginOptimisticWorkoutHabit: (workout) =>
     set((state) => ({
       workoutHabitOptimisticWorkout: workout,
@@ -277,9 +292,29 @@ export const useProductStore = create((set) => ({
       ),
     })),
   confirmWorkoutHabitSummary: (summary) =>
-    set({
-      workoutHabitOptimisticWorkout: null,
-      workoutHabitSummary: summary,
+    set((state) => {
+      const pending = state.workoutHabitOptimisticWorkout;
+      if (!pending) {
+        return {
+          workoutHabitOptimisticWorkout: null,
+          workoutHabitSummary: summary,
+        };
+      }
+      // Private Cache-Control on the habit API can still serve a pre-create
+      // body; keep today's cell lit until the server summary catches up.
+      const dayKey = getCalendarDateKey(pending.createdAt || new Date());
+      const serverSeesWorkout = (summary?.workoutDays || []).some(
+        (day) => day?.date === dayKey && day?.workedOut,
+      );
+      return {
+        workoutHabitOptimisticWorkout: null,
+        workoutHabitSummary: serverSeesWorkout
+          ? summary
+          : applyOptimisticWorkoutToSummary(summary, {
+              ...pending,
+              _id: pending._id,
+            }),
+      };
     }),
   rollbackOptimisticWorkoutHabit: (previousSummary) =>
     set({
