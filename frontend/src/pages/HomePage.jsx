@@ -557,17 +557,15 @@ const HomePage = () => {
   }, [hasMore, loadMore, entries.length]);
 
   // Apply optimistic home-feed cache writes while this page stays mounted (native tabs).
+  // Do not require cache.limit === limit — seeds/upserts can disagree briefly and used
+  // to leave the new workout invisible until a later refetch.
   useEffect(() => {
     if (!uid || currentPage !== 1) return undefined;
 
     return useProductStore.subscribe((state, prevState) => {
       const cache = state.homeFeedCache;
       if (!cache || cache === prevState.homeFeedCache) return;
-      if (
-        cache.uid !== uid ||
-        cache.page !== currentPage ||
-        cache.limit !== limit
-      ) {
+      if (cache.uid !== uid || (cache.page ?? 1) !== currentPage) {
         return;
       }
 
@@ -589,7 +587,7 @@ const HomePage = () => {
       }
       setIsLoading(false);
     });
-  }, [uid, currentPage, limit]);
+  }, [uid, currentPage]);
 
   const handleUpdateEntry = (pid, updatedEntry) => {
     setEntries((prevEntries) =>
@@ -647,7 +645,10 @@ const HomePage = () => {
                 disabled={!uid}
               >
               <WorkoutHabitWidgetPreview
-                refreshKey={`${uid}-${pagination.totalPosts}-${entries[0]?._id || "none"}`}
+                // feedEpoch only — not totalPosts / first entry id. Optimistic create
+                // already updates the store + App Group; a refreshKey churn here used
+                // to refetch habit and clobber that write with a cached summary.
+                refreshKey={`${uid}-${feedEpoch}`}
                 onDayDoubleClick={handleHabitDayDoubleClick}
               />
 

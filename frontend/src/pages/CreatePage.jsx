@@ -348,9 +348,13 @@ const CreatePage = () => {
       } else {
         replaceOptimisticPost(tempId, data);
         try {
-          const confirmedSummary = await fetchWorkoutHabitSummary();
+          const confirmedSummary = await fetchWorkoutHabitSummary({
+            bustCache: true,
+          });
           confirmWorkoutHabitSummary(confirmedSummary);
-          void syncWorkoutHabitWidget(confirmedSummary).catch(() => {});
+          const summaryToSync =
+            useProductStore.getState().workoutHabitSummary || confirmedSummary;
+          void syncWorkoutHabitWidget(summaryToSync).catch(() => {});
         } catch {
           clearOptimisticWorkoutHabit();
         }

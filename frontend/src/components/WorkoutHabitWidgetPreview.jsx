@@ -190,16 +190,26 @@ export default function WorkoutHabitWidgetPreview({
       }
       setError(null);
       try {
-        const nextSummary = await fetchWorkoutHabitSummary();
+        // Bust when we already have a client summary (e.g. optimistic create)
+        // so private max-age cannot regress the streak / App Group payload.
+        const bustCache = Boolean(
+          useProductStore.getState().workoutHabitSummary ||
+            useProductStore.getState().workoutHabitOptimisticWorkout,
+        );
+        const nextSummary = await fetchWorkoutHabitSummary({ bustCache });
         if (ignore) return;
         setWorkoutHabitSummary(nextSummary);
         if (!canSyncIosWidget) {
           return;
         }
         // Widget write is non-critical — keep it off the first-paint path.
+        // Skip if create already wrote the App Group (optimistic or confirm).
         scheduleIdle(async () => {
           if (ignore) return;
           try {
+            if (useProductStore.getState().workoutHabitOptimisticWorkout) {
+              return;
+            }
             const summaryToSync =
               useProductStore.getState().workoutHabitSummary || nextSummary;
             await syncWorkoutHabitWidget(summaryToSync);
