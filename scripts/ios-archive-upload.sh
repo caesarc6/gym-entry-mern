@@ -9,16 +9,19 @@
 #
 # Optional:
 #   TEAM_ID, BUNDLE_ID, SCHEME, CONFIGURATION, IOS_PROJECT, ARCHIVE_PATH, EXPORT_PATH
+#   ASC_MIN_BUILD   Floor for next CURRENT_PROJECT_VERSION (see --min-build)
 #
 # Usage (from repo root):
 #   npm run ios:archive:upload -- --dry-run
 #   npm run ios:archive:upload
 #   npm run ios:archive:upload -- --bump-build   # explicit; bump is already the default
-#   ./scripts/ios-archive-upload.sh --skip-sync --archive-only
+#   ASC_MIN_BUILD=45 npm run ios:archive:upload  # floor above last ASC build
+#   ./scripts/ios-archive-upload.sh --skip-sync --archive-only --min-build 45
 #
 # Build number: by default, before archive, bumps CURRENT_PROJECT_VERSION in
-# project.pbxproj (App + WorkoutHabitWidget) to max+1. MARKETING_VERSION is
-# left unchanged. Dry-run prints the intended value without writing.
+# project.pbxproj (App + WorkoutHabitWidget) to max(local_max+1, ASC_MIN_BUILD,
+# --min-build). MARKETING_VERSION is left unchanged. Dry-run prints the intended
+# value without writing. Prefer ASC_MIN_BUILD / --min-build over guessing ASC.
 
 set -euo pipefail
 
@@ -47,6 +50,10 @@ ARCHIVE_ONLY=0
 DO_SYNC=1
 # Default ON: ASC rejects uploads when CFBundleVersion is not higher than the last one.
 BUMP_BUILD=1
+# Optional floor(s) so next build cannot land at/below a known ASC build.
+# next = max(local_max+1, ASC_MIN_BUILD, --min-build N). Unset values are ignored.
+ASC_MIN_BUILD="${ASC_MIN_BUILD:-}"
+MIN_BUILD_FLAG=""
 
 usage() {
   cat <<'EOF'
@@ -56,16 +63,32 @@ Usage: ios-archive-upload.sh [options]
   --skip-sync       Do not run npm run cap:sync:ios:store (you already synced)
   --archive-only    Archive + export IPA only; skip App Store Connect upload
   --no-sync         Alias for --skip-sync
-  --bump-build      Bump CURRENT_PROJECT_VERSION (max+1) before archive (default)
+  --bump-build      Bump CURRENT_PROJECT_VERSION before archive (default)
   --no-bump-build   Do not change CURRENT_PROJECT_VERSION
+  --min-build N     Floor for next build number (combined with ASC_MIN_BUILD)
   -h, --help        Show this help
 
 Build number (CURRENT_PROJECT_VERSION):
   Before archive, the script reads every CURRENT_PROJECT_VERSION in
-  frontend/ios/App/App.xcodeproj/project.pbxproj, takes the max, and sets all
-  of them to max+1 (App Debug/Release + WorkoutHabitWidget Debug/Release) so
-  they stay in sync. MARKETING_VERSION is never changed.
-  With --dry-run, the intended next build is printed and the pbxproj is not written.
+  frontend/ios/App/App.xcodeproj/project.pbxproj, takes the local max, and sets
+  all of them to:
+
+      next = max(local_max + 1, ASC_MIN_BUILD, --min-build N)
+
+  (App Debug/Release + WorkoutHabitWidget Debug/Release stay in sync.)
+  MARKETING_VERSION is never changed.
+
+  Why a floor? The bump is relative to the local pbxproj only. If git still has
+  CURRENT_PROJECT_VERSION=10 but App Store Connect already accepted build 44,
+  a plain max+1 yields 11 and ASC rejects the upload ("must be higher than
+  previously uploaded version: 44"). Set ASC_MIN_BUILD (or --min-build) to at
+  least last_ASC_build+1 (e.g. ASC_MIN_BUILD=45 when ASC is at 44).
+
+  We intentionally do NOT auto-query ASC for the latest build: that path is
+  fragile across altool/API versions. Prefer an explicit floor.
+
+  With --dry-run, the intended next build is printed (local max, floor, next)
+  and the pbxproj is not written.
 
 Environment:
   TEAM_ID           Apple Developer Team ID (default: 34M67XKNV4)
@@ -75,6 +98,7 @@ Environment:
   IOS_PROJECT       Path to App.xcodeproj
   ARCHIVE_PATH      .xcarchive output path
   EXPORT_PATH       Export directory for IPA
+  ASC_MIN_BUILD     Minimum next CURRENT_PROJECT_VERSION (floor; optional)
   ASC_KEY_ID        App Store Connect API Key ID
   ASC_ISSUER_ID     App Store Connect Issuer ID
   ASC_KEY_PATH      Path to AuthKey_<KEY_ID>.p8 (never commit this file)
@@ -105,11 +129,21 @@ while [[ $# -gt 0 ]]; do
     --archive-only) ARCHIVE_ONLY=1 ;;
     --bump-build) BUMP_BUILD=1 ;;
     --no-bump-build) BUMP_BUILD=0 ;;
+    --min-build)
+      shift
+      [[ $# -gt 0 ]] || die "--min-build requires a non-negative integer (see --help)"
+      MIN_BUILD_FLAG="$1"
+      [[ "$MIN_BUILD_FLAG" =~ ^[0-9]+$ ]] || die "--min-build must be a non-negative integer, got: $MIN_BUILD_FLAG"
+      ;;
     -h|--help) usage; exit 0 ;;
     *) die "Unknown option: $1 (see --help)" ;;
   esac
   shift
 done
+
+if [[ -n "$ASC_MIN_BUILD" && ! "$ASC_MIN_BUILD" =~ ^[0-9]+$ ]]; then
+  die "ASC_MIN_BUILD must be a non-negative integer, got: $ASC_MIN_BUILD"
+fi
 
 # --- Preflight: paths ---
 [[ -d "$FRONTEND_DIR" ]] || die "frontend/ not found at $FRONTEND_DIR"
@@ -151,8 +185,8 @@ assert_signing() {
   log "Signing OK: TEAM_ID=${TEAM_ID} BUNDLE_ID=${BUNDLE_ID} SCHEME=${SCHEME}"
 }
 
-# --- Build number: bump CURRENT_PROJECT_VERSION (App + widget) to max+1 ---
-# MARKETING_VERSION is intentionally left alone.
+# --- Build number: bump CURRENT_PROJECT_VERSION (App + widget) ---
+# next = max(local_max+1, ASC_MIN_BUILD, --min-build). MARKETING_VERSION left alone.
 max_current_project_version() {
   local pbxproj="$1"
   local max="" ver
@@ -166,16 +200,50 @@ max_current_project_version() {
   printf '%s' "$max"
 }
 
+# Print the larger of two non-negative integers.
+max_int() {
+  local a="$1" b="$2"
+  if (( a > b )); then
+    printf '%s' "$a"
+  else
+    printf '%s' "$b"
+  fi
+}
+
+# Resolve floor from ASC_MIN_BUILD and/or --min-build; empty means no floor.
+resolve_build_floor() {
+  local floor=""
+  if [[ -n "$ASC_MIN_BUILD" ]]; then
+    floor="$ASC_MIN_BUILD"
+  fi
+  if [[ -n "$MIN_BUILD_FLAG" ]]; then
+    if [[ -z "$floor" ]]; then
+      floor="$MIN_BUILD_FLAG"
+    else
+      floor="$(max_int "$floor" "$MIN_BUILD_FLAG")"
+    fi
+  fi
+  printf '%s' "$floor"
+}
+
 bump_build_number() {
   local pbxproj="${IOS_PROJECT}/project.pbxproj"
   [[ -f "$pbxproj" ]] || die "project.pbxproj missing: $pbxproj"
 
-  local current next
+  local current candidate next floor floor_label
   current="$(max_current_project_version "$pbxproj")"
-  next=$((current + 1))
+  candidate=$((current + 1))
+  floor="$(resolve_build_floor)"
+  if [[ -n "$floor" ]]; then
+    next="$(max_int "$candidate" "$floor")"
+    floor_label="$floor"
+  else
+    next="$candidate"
+    floor_label="none"
+  fi
 
   if [[ "$DRY_RUN" -eq 1 ]]; then
-    log "Would bump CURRENT_PROJECT_VERSION: ${current} → ${next} (all targets in project.pbxproj)"
+    log "Would bump CURRENT_PROJECT_VERSION: local_max=${current} floor=${floor_label} → next=${next} (all targets in project.pbxproj)"
     log "MARKETING_VERSION unchanged; pbxproj not written (dry-run)"
     return 0
   fi
@@ -195,7 +263,7 @@ bump_build_number() {
     die "Bump left mismatched CURRENT_PROJECT_VERSION values in $pbxproj"
   fi
 
-  log "Bumped CURRENT_PROJECT_VERSION: ${current} → ${next} (App + WorkoutHabitWidget; MARKETING_VERSION unchanged)"
+  log "Bumped CURRENT_PROJECT_VERSION: local_max=${current} floor=${floor_label} → next=${next} (App + WorkoutHabitWidget; MARKETING_VERSION unchanged)"
 }
 
 # --- Preflight: ASC API credentials (upload) ---
