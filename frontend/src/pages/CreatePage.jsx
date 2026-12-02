@@ -1,4 +1,4 @@
-import { Box, Button, Center, Container, Heading, Text, VStack } from "@chakra-ui/react";
+import { Box, Button, Center, Container, Text, VStack } from "@chakra-ui/react";
 import { ButtonLoadingSpinner, LoadingIndicator } from "../components/loading";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -405,28 +405,20 @@ const CreatePage = () => {
     <>
       <Container
         maxW="800px"
-        pt={isCapacitorNative ? 4 : { base: "6.5rem", md: 28 }}
-        pb={{ base: 10, md: 16 }}
+        pt={isCapacitorNative ? 2 : { base: "5.5rem", md: 24 }}
+        pb={{ base: 8, md: 14 }}
         px={{ base: 8, md: 14 }}
       >
-        <VStack align="stretch" spacing={{ base: 10, md: 12 }}>
-          <Box textAlign="center">
+        <VStack align="stretch" spacing={{ base: 5, md: 8 }}>
+          <Box textAlign="center" mb={{ base: -1, md: 0 }}>
             <Text
               fontSize="xs"
               letterSpacing="0.22em"
               textTransform="uppercase"
               color={colors.textMuted}
-              mb={3}
             >
-              Log
+              Write the session
             </Text>
-            <Heading
-              size={{ base: "lg", md: "xl" }}
-              color={colors.textPrimary}
-              fontWeight="500"
-            >
-              Write the session.
-            </Heading>
           </Box>
           <Card11
             sessionTitle={newPost.name}

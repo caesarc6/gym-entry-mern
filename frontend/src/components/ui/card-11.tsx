@@ -42,8 +42,8 @@ const Card11 = ({
   recognized = [],
 }: Card11Props) => {
   return (
-    <div className="mx-auto w-full max-w-md space-y-8 text-sm">
-      <div className="space-y-2">
+    <div className="mx-auto w-full max-w-md space-y-5 text-sm">
+      <div className="space-y-1.5">
         <label
           htmlFor="card11-session-title"
           className="text-sm font-medium text-foreground"
@@ -60,7 +60,7 @@ const Card11 = ({
           placeholder="Push day"
           value={sessionTitle}
           onChange={(e) => onSessionTitleChange(e.target.value)}
-          className="mt-3 h-12 w-full min-w-0 rounded-full border border-border bg-transparent px-4 text-sm font-medium text-foreground outline-none transition-colors placeholder:font-normal placeholder:text-muted-foreground focus-visible:border-foreground/40 dark:border-foreground/25 dark:shadow-sm"
+          className="mt-2 h-12 w-full min-w-0 rounded-full border border-border bg-transparent px-4 text-sm font-medium text-foreground outline-none transition-colors placeholder:font-normal placeholder:text-muted-foreground shadow-sm focus-visible:border-foreground/40 dark:border-foreground/40 dark:shadow-md"
         />
       </div>
 
@@ -102,23 +102,20 @@ const Card11 = ({
         </div>
       ) : null}
 
-      <div className="space-y-2">
+      <div className="space-y-1.5">
         <label
           htmlFor="card11-description"
           className="text-sm font-medium text-foreground"
         >
           Workout
         </label>
-        <p className="text-sm leading-relaxed text-muted-foreground">
-          Write the sets the way you would say them.
-        </p>
         <textarea
           id="card11-description"
-          rows={10}
+          rows={8}
           placeholder={"Bench press 135lbs - 8 8 6\nDumbbell curls 15lbs - 10 10 10"}
           value={description}
           onChange={(e) => onDescriptionChange(e.target.value)}
-          className="mt-3 min-h-[12rem] w-full resize-y rounded-2xl border border-border bg-transparent px-4 py-3 text-[15px] leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground focus-visible:border-foreground/40 dark:border-foreground/25 dark:shadow-sm"
+          className="mt-2 min-h-[10rem] w-full resize-y rounded-2xl border border-border bg-transparent px-4 py-3 text-[15px] leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground shadow-sm focus-visible:border-foreground/40 dark:border-foreground/40 dark:shadow-md"
         />
       </div>
 
@@ -141,7 +138,7 @@ const Card11 = ({
         </div>
       ) : null}
 
-      <div className="space-y-3">
+      <div className="space-y-2">
         {uploadSlot}
         <p className="text-sm leading-relaxed text-muted-foreground">{previewSubtitle}</p>
       </div>
