@@ -10,18 +10,24 @@
 # Optional:
 #   TEAM_ID, BUNDLE_ID, SCHEME, CONFIGURATION, IOS_PROJECT, ARCHIVE_PATH, EXPORT_PATH
 #   ASC_MIN_BUILD   Floor for next CURRENT_PROJECT_VERSION (see --min-build)
+#   ASC_SKIP_GIT_COMMIT=1   Skip post-upload commit+push of project.pbxproj
 #
 # Usage (from repo root):
 #   npm run ios:archive:upload -- --dry-run
 #   npm run ios:archive:upload
 #   npm run ios:archive:upload -- --bump-build   # explicit; bump is already the default
 #   ASC_MIN_BUILD=45 npm run ios:archive:upload  # floor above last ASC build
+#   ASC_SKIP_GIT_COMMIT=1 npm run ios:archive:upload  # upload but don't commit bump
 #   ./scripts/ios-archive-upload.sh --skip-sync --archive-only --min-build 45
 #
 # Build number: by default, before archive, bumps CURRENT_PROJECT_VERSION in
 # project.pbxproj (App + WorkoutHabitWidget) to max(local_max+1, ASC_MIN_BUILD,
 # --min-build). MARKETING_VERSION is left unchanged. Dry-run prints the intended
 # value without writing. Prefer ASC_MIN_BUILD / --min-build over guessing ASC.
+#
+# After a successful upload (not dry-run / archive-only), commits and pushes only
+# frontend/ios/App/App.xcodeproj/project.pbxproj when that file is dirty. Opt out
+# with ASC_SKIP_GIT_COMMIT=1 or --no-commit.
 
 set -euo pipefail
 
@@ -50,10 +56,17 @@ ARCHIVE_ONLY=0
 DO_SYNC=1
 # Default ON: ASC rejects uploads when CFBundleVersion is not higher than the last one.
 BUMP_BUILD=1
+# Default ON after successful upload: commit+push the bumped project.pbxproj only.
+DO_GIT_COMMIT=1
+if [[ "${ASC_SKIP_GIT_COMMIT:-}" == "1" ]]; then
+  DO_GIT_COMMIT=0
+fi
 # Optional floor(s) so next build cannot land at/below a known ASC build.
 # next = max(local_max+1, ASC_MIN_BUILD, --min-build N). Unset values are ignored.
 ASC_MIN_BUILD="${ASC_MIN_BUILD:-}"
 MIN_BUILD_FLAG=""
+# Repo-relative path of the only file auto-committed after upload.
+PBXPROJ_REL="frontend/ios/App/App.xcodeproj/project.pbxproj"
 
 usage() {
   cat <<'EOF'
@@ -66,6 +79,7 @@ Usage: ios-archive-upload.sh [options]
   --bump-build      Bump CURRENT_PROJECT_VERSION before archive (default)
   --no-bump-build   Do not change CURRENT_PROJECT_VERSION
   --min-build N     Floor for next build number (combined with ASC_MIN_BUILD)
+  --no-commit       Do not git commit/push project.pbxproj after upload
   -h, --help        Show this help
 
 Build number (CURRENT_PROJECT_VERSION):
@@ -90,6 +104,13 @@ Build number (CURRENT_PROJECT_VERSION):
   With --dry-run, the intended next build is printed (local max, floor, next)
   and the pbxproj is not written.
 
+Git commit after successful upload (default ON):
+  If project.pbxproj is dirty, stages only that path, commits with
+  "chore(ios): bump CURRENT_PROJECT_VERSION to N", and pushes to the current
+  branch's upstream. Skips when clean. Refuses if other staged files would be
+  included. Never runs on --dry-run, --archive-only, or failed upload.
+  Opt out: ASC_SKIP_GIT_COMMIT=1 or --no-commit.
+
 Environment:
   TEAM_ID           Apple Developer Team ID (default: 34M67XKNV4)
   BUNDLE_ID         App bundle id (default: com.etherealgains.gymentry)
@@ -99,6 +120,7 @@ Environment:
   ARCHIVE_PATH      .xcarchive output path
   EXPORT_PATH       Export directory for IPA
   ASC_MIN_BUILD     Minimum next CURRENT_PROJECT_VERSION (floor; optional)
+  ASC_SKIP_GIT_COMMIT  Set to 1 to skip post-upload commit+push of pbxproj
   ASC_KEY_ID        App Store Connect API Key ID
   ASC_ISSUER_ID     App Store Connect Issuer ID
   ASC_KEY_PATH      Path to AuthKey_<KEY_ID>.p8 (never commit this file)
@@ -129,6 +151,7 @@ while [[ $# -gt 0 ]]; do
     --archive-only) ARCHIVE_ONLY=1 ;;
     --bump-build) BUMP_BUILD=1 ;;
     --no-bump-build) BUMP_BUILD=0 ;;
+    --no-commit) DO_GIT_COMMIT=0 ;;
     --min-build)
       shift
       [[ $# -gt 0 ]] || die "--min-build requires a non-negative integer (see --help)"
@@ -266,6 +289,85 @@ bump_build_number() {
   log "Bumped CURRENT_PROJECT_VERSION: local_max=${current} floor=${floor_label} → next=${next} (App + WorkoutHabitWidget; MARKETING_VERSION unchanged)"
 }
 
+# --- After successful upload: commit+push only the bumped project.pbxproj ---
+commit_and_push_build_bump() {
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    return 0
+  fi
+  if [[ "$DO_GIT_COMMIT" -eq 0 ]]; then
+    log "Skipping git commit of build bump (ASC_SKIP_GIT_COMMIT=1 or --no-commit)"
+    return 0
+  fi
+
+  command -v git >/dev/null || die "git not found; cannot commit build bump (set ASC_SKIP_GIT_COMMIT=1 to skip)"
+  git -C "$ROOT_DIR" rev-parse --git-dir >/dev/null 2>&1 \
+    || die "Not a git repository at $ROOT_DIR; cannot commit build bump"
+
+  local pbxproj="${ROOT_DIR}/${PBXPROJ_REL}"
+  [[ -f "$pbxproj" ]] || die "project.pbxproj missing for git commit: $pbxproj"
+
+  # Nothing to commit if this path matches HEAD.
+  if git -C "$ROOT_DIR" diff --quiet HEAD -- "$PBXPROJ_REL" \
+    && git -C "$ROOT_DIR" diff --cached --quiet -- "$PBXPROJ_REL"; then
+    log "No changes in ${PBXPROJ_REL}; skipping git commit"
+    return 0
+  fi
+
+  # Refuse if other paths are already staged — a bare commit would include them.
+  local other_staged
+  other_staged="$(
+    git -C "$ROOT_DIR" diff --cached --name-only \
+      | grep -v -F -x -- "$PBXPROJ_REL" || true
+  )"
+  if [[ -n "$other_staged" ]]; then
+    die "Refusing git commit: other staged files present besides ${PBXPROJ_REL}:
+${other_staged}
+Unstage them (git restore --staged <path>) or re-run with --no-commit / ASC_SKIP_GIT_COMMIT=1."
+  fi
+
+  # Stage only this path (other unstaged dirty files stay out of the commit).
+  git -C "$ROOT_DIR" add -- "$PBXPROJ_REL"
+
+  # Re-check staged set after add — must be exactly the pbxproj.
+  local staged
+  staged="$(git -C "$ROOT_DIR" diff --cached --name-only)"
+  if [[ "$staged" != "$PBXPROJ_REL" ]]; then
+    git -C "$ROOT_DIR" restore --staged -- "$PBXPROJ_REL" 2>/dev/null || true
+    die "Refusing git commit: staged files are not only ${PBXPROJ_REL}:
+${staged}"
+  fi
+
+  local version
+  version="$(max_current_project_version "$pbxproj")"
+  local msg="chore(ios): bump CURRENT_PROJECT_VERSION to ${version}"
+
+  # Path-limited commit so only this file is included even if the index changes.
+  git -C "$ROOT_DIR" commit --only -m "$msg" -- "$PBXPROJ_REL" \
+    || die "git commit failed for ${PBXPROJ_REL}"
+
+  local committed
+  committed="$(git -C "$ROOT_DIR" show --pretty='' --name-only --no-renames HEAD)"
+  if [[ "$committed" != "$PBXPROJ_REL" ]]; then
+    die "Unexpected: last commit included more than ${PBXPROJ_REL}:
+${committed}
+Fix the commit manually before pushing."
+  fi
+
+  local branch upstream
+  branch="$(git -C "$ROOT_DIR" rev-parse --abbrev-ref HEAD)"
+  if ! upstream="$(git -C "$ROOT_DIR" rev-parse --abbrev-ref '@{upstream}' 2>/dev/null)"; then
+    die "Build bump committed locally (${msg}), but branch '${branch}' has no upstream.
+Push manually: git push -u origin ${branch}"
+  fi
+
+  log "Pushing build bump to ${upstream}…"
+  if ! git -C "$ROOT_DIR" push; then
+    die "git push failed after committing build bump (${msg}).
+Commit is local on '${branch}'; push manually: git push"
+  fi
+  log "Committed and pushed: ${msg}"
+}
+
 # --- Preflight: ASC API credentials (upload) ---
 assert_asc_credentials() {
   [[ -n "$ASC_KEY_ID" ]] || die "ASC_KEY_ID is required for upload (App Store Connect API Key ID)"
@@ -317,7 +419,7 @@ fi
 log "Repo root: $ROOT_DIR"
 log "Project:   $IOS_PROJECT"
 log "Archive:   $ARCHIVE_PATH"
-log "Dry-run:   $DRY_RUN  skip-sync: $SKIP_SYNC  archive-only: $ARCHIVE_ONLY  bump-build: $BUMP_BUILD"
+log "Dry-run:   $DRY_RUN  skip-sync: $SKIP_SYNC  archive-only: $ARCHIVE_ONLY  bump-build: $BUMP_BUILD  git-commit: $DO_GIT_COMMIT"
 
 assert_signing
 
@@ -419,6 +521,7 @@ if [[ "$EXPORT_DESTINATION" == "upload" ]]; then
   if [[ -n "$IPA_PATH" ]]; then
     log "Local IPA also present: $IPA_PATH"
   fi
+  commit_and_push_build_bump
   exit 0
 fi
 
@@ -439,3 +542,4 @@ export API_PRIVATE_KEYS_DIR="${API_PRIVATE_KEYS_DIR:-$KEY_DIR}"
 run env API_PRIVATE_KEYS_DIR="$API_PRIVATE_KEYS_DIR" "${ALTOOL_CMD[@]}"
 
 log "Upload submitted. Wait for processing in App Store Connect → TestFlight."
+commit_and_push_build_bump

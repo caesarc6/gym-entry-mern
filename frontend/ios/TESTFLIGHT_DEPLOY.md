@@ -43,16 +43,20 @@ export ASC_ISSUER_ID=xxxxxxxx-xxxx-xxxx-xxxx-xxxxxxxxxxxx
 export ASC_KEY_PATH="$HOME/AuthKey_${ASC_KEY_ID}.p8"   # do not commit .p8 files
 
 npm run ios:archive:upload:dry-run   # validates; prints intended CURRENT_PROJECT_VERSION bump (no write)
-npm run ios:archive:upload           # bumps build (default), syncs, archives, uploads
+npm run ios:archive:upload           # bumps build (default), syncs, archives, uploads, then commits+pushes pbxproj
 # Flags after npm’s `--` (bump is already the default; --bump-build is explicit):
 #   npm run ios:archive:upload -- --bump-build
 #   npm run ios:archive:upload -- --no-bump-build
 #   npm run ios:archive:upload -- --skip-sync
+#   npm run ios:archive:upload -- --no-commit              # skip post-upload git commit+push
 #   ASC_MIN_BUILD=45 npm run ios:archive:upload          # floor above last ASC build
 #   npm run ios:archive:upload -- --min-build 45          # same via flag
+#   ASC_SKIP_GIT_COMMIT=1 npm run ios:archive:upload     # same as --no-commit
 ```
 
 The CLI bumps `CURRENT_PROJECT_VERSION` for **App** and **WorkoutHabitWidget** in `project.pbxproj` before archive to `max(local_max+1, ASC_MIN_BUILD, --min-build)` (`MARKETING_VERSION` unchanged). Dry-run prints local max, floor, and next without writing. Use `ASC_MIN_BUILD` / `--min-build` when App Store Connect already has a higher build than git (e.g. ASC at 44, git at 10 → set `ASC_MIN_BUILD=45`). Use `--no-bump-build` only if you already set the build number yourself.
+
+After a **successful** upload, the script commits only `frontend/ios/App/App.xcodeproj/project.pbxproj` (`chore(ios): bump CURRENT_PROJECT_VERSION to N`) and pushes to the current branch’s upstream. It skips when that file is clean, does nothing on dry-run / archive-only / failed upload, and refuses if other staged files would be included. Opt out with `--no-commit` or `ASC_SKIP_GIT_COMMIT=1`.
 
 Full env + steps: see Project doc `docs/ios-archive-upload.md` (supersedes the old EG-11 checklist).
 
