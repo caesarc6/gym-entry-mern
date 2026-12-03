@@ -42,7 +42,7 @@ const Card11 = ({
   recognized = [],
 }: Card11Props) => {
   return (
-    <div className="mx-auto w-full max-w-md space-y-5 text-sm">
+    <div className="mx-auto w-full max-w-md space-y-6 text-sm">
       <div className="space-y-1.5">
         <label
           htmlFor="card11-session-title"
