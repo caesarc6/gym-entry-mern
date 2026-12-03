@@ -225,7 +225,8 @@ export function WorkoutFeedCard({
           : undefined
       }
     >
-      <CardContent className="space-y-2 px-0 pb-3 pt-0 text-sm">
+      <CardContent className="space-y-2 p-0 pb-3 text-sm">
+        {/* Full-bleed media: no side inset — Instagram-style edge-to-edge photo. */}
         <div className="relative w-full overflow-hidden">
           {image}
           <CardHeader className="pointer-events-none absolute inset-x-0 top-0 z-10 flex flex-row items-center justify-between gap-3 space-y-0 border-0 bg-transparent px-4 py-3">
@@ -321,7 +322,7 @@ export function WorkoutFeedCard({
                               : stat.label
                           }
                           className={cn(
-                            "rounded-full text-foreground hover:bg-black/10 hover:text-foreground dark:text-white dark:hover:bg-white/15 dark:hover:text-white",
+                            "rounded-full text-foreground transition-[background-color,transform] duration-200 ease-out hover:bg-black/10 hover:text-foreground active:scale-95 dark:text-white dark:hover:bg-white/15 dark:hover:text-white",
                             isComment && commentsCount > 0
                               ? "h-9 min-w-9 px-2"
                               : "size-9",
@@ -336,10 +337,10 @@ export function WorkoutFeedCard({
                         >
                           <Icon
                             className={cn(
-                              "size-5",
+                              "size-5 transition-[fill,stroke,transform] duration-200 ease-out",
                               isLike &&
                                 liked &&
-                                "fill-foreground stroke-foreground",
+                                "fill-foreground stroke-foreground scale-110",
                               isComment &&
                                 commentsCount > 0 &&
                                 "fill-foreground/25 dark:fill-white/30",

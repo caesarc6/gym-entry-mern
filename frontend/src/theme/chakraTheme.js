@@ -1,4 +1,8 @@
 import { extendTheme } from "@chakra-ui/react";
+import {
+  UI_MODAL_MOTION_PRESET,
+  UI_MOTION_MS,
+} from "../constants/uiMotion.js";
 
 const sansFont =
   'var(--font-sans, "Instagram Sans", "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif)';
@@ -7,6 +11,16 @@ const theme = extendTheme({
   fonts: {
     heading: sansFont,
     body: sansFont,
+  },
+  transition: {
+    duration: {
+      // Keep modal / dialog motion in the 150–250ms polish band.
+      ultra: `${UI_MOTION_MS}ms`,
+      fastest: `${UI_MOTION_MS}ms`,
+      faster: `${UI_MOTION_MS}ms`,
+      fast: `${UI_MOTION_MS}ms`,
+      normal: "250ms",
+    },
   },
   radii: {
     md: "0.75rem",
@@ -254,6 +268,7 @@ const theme = extendTheme({
       defaultProps: {
         isCentered: true,
         scrollBehavior: "inside",
+        motionPreset: UI_MODAL_MOTION_PRESET,
       },
     },
   },

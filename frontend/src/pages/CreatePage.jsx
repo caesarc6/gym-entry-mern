@@ -16,6 +16,7 @@ import { supabase } from "../supabase/supabase";
 import SignedOutTabPrompt from "../components/SignedOutTabPrompt";
 import Card11 from "../components/ui/card-11";
 import { isCapacitorNative as getIsCapacitorNative } from "../utils/isNativePlatform";
+import { hapticMedium, hapticSuccess } from "../utils/haptics";
 import { recognizeWorkoutLines } from "../utils/workoutParser";
 
 const isCapacitorNative = getIsCapacitorNative();
@@ -256,6 +257,7 @@ const CreatePage = () => {
   const handleAddPost = async () => {
     if (isSubmitting) return;
     setIsSubmitting(true);
+    hapticMedium();
     let optimisticPostId = null;
     let previousHabitSummary = null;
     let didOptimisticHabit = false;
@@ -347,6 +349,7 @@ const CreatePage = () => {
         toast.error("Error", message);
       } else {
         replaceOptimisticPost(tempId, data);
+        hapticSuccess();
         try {
           const confirmedSummary = await fetchWorkoutHabitSummary({
             bustCache: true,

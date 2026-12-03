@@ -69,6 +69,7 @@ import { useCanvasShell } from "../contexts/CanvasShellContext.jsx";
 import { useCustomToast } from "../hooks/useCustomToast";
 import { getCurrentAuthUser } from "../utils/auth";
 import { isCapacitorNative as getIsCapacitorNative } from "../utils/isNativePlatform";
+import { hapticLight, hapticSuccess } from "../utils/haptics";
 import {
   getProfileImageRequestDeduped,
   setCachedProfileSnippet,
@@ -91,6 +92,7 @@ import {
   THEME_SHELL_DELAY_MS,
   THEME_SHELL_EASING,
 } from "../constants/themeShellTiming.js";
+import { UI_MODAL_MOTION_PRESET } from "../constants/uiMotion.js";
 
 // Convert Vite asset imports to actual URLs
 const defaultBgUrl = new URL("../assets/defaultBg.jpg", import.meta.url).href;
@@ -1579,6 +1581,8 @@ const WorkoutCard = memo(function WorkoutCard({
       ? [...updatedEntry.likes]
       : [];
 
+    hapticLight();
+
     // Optimistically update
     let newLikes;
     if (!isLiked) {
@@ -1657,6 +1661,7 @@ const WorkoutCard = memo(function WorkoutCard({
         }));
       }
       setComment("");
+      hapticSuccess();
     } catch (error) {
       showToast({
         title: "Error",
@@ -2018,21 +2023,15 @@ const WorkoutCard = memo(function WorkoutCard({
     </DropdownMenu>
   ) : null;
 
-  const getSquareEntryMedia = (preferHighPriority, { compact = false } = {}) => (
+  const getSquareEntryMedia = (preferHighPriority) => (
     <Box
       position="relative"
+      w="full"
+      maxW="full"
+      m={0}
+      borderRadius={0}
       aspectRatio={ENTRY_POST_MEDIA_ASPECT}
       overflow="hidden"
-      {...(compact
-        ? {
-            sx: {
-              width: "min(max(236px, 58vw), 100%)",
-              maxWidth: "100%",
-              mx: "auto",
-              borderRadius: "lg",
-            },
-          }
-        : { w: "full" })}
     >
       {!imageLoaded && (
         <Skeleton
@@ -2080,7 +2079,7 @@ const WorkoutCard = memo(function WorkoutCard({
             position: "absolute",
             inset: 0,
             opacity: imageLoaded ? 1 : 0,
-            transition: "opacity 0.3s ease-in-out",
+            transition: "opacity var(--ui-motion-duration, 200ms) var(--ui-motion-ease, ease)",
             width: "100%",
             height: "100%",
             pointerEvents: imageLoaded ? "auto" : "none",
@@ -2221,6 +2220,7 @@ const WorkoutCard = memo(function WorkoutCard({
         isCentered
         scrollBehavior="inside"
         blockScrollOnMount
+        motionPreset={UI_MODAL_MOTION_PRESET}
         autoFocus={focusCommentOnOpen}
         initialFocusRef={focusCommentOnOpen ? detailCommentInputRef : undefined}
         returnFocusOnClose={false}
@@ -2885,6 +2885,7 @@ const WorkoutCard = memo(function WorkoutCard({
         size="md"
         isCentered
         scrollBehavior="inside"
+        motionPreset={UI_MODAL_MOTION_PRESET}
       >
         <ModalOverlay />
         <ModalContent
@@ -3096,7 +3097,11 @@ const WorkoutCard = memo(function WorkoutCard({
       </Modal>
 
       {/* Delete Modal */}
-      <Modal isOpen={isDeleteOpen} onClose={onDeleteClose}>
+      <Modal
+        isOpen={isDeleteOpen}
+        onClose={onDeleteClose}
+        motionPreset={UI_MODAL_MOTION_PRESET}
+      >
         <ModalOverlay />
         <ModalContent bg={colors.bgCard}>
           <ModalHeader color={colors.textPrimary} fontWeight="500">

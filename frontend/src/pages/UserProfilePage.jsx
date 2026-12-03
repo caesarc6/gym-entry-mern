@@ -1,6 +1,5 @@
 import {
   Container,
-  SimpleGrid,
   Text,
   VStack,
   Button,
@@ -23,6 +22,7 @@ import { useMirrorPostList } from "../hooks/useMirrorPostList";
 import { isCapacitorNative as getIsCapacitorNative } from "../utils/isNativePlatform";
 import { feedPageLimit } from "../utils/feedPageLimit";
 import ProfileAvatar from "../components/ProfileAvatar";
+import ProfileMediaGrid from "../components/ProfileMediaGrid";
 
 const isCapacitorNative = getIsCapacitorNative();
 const PROFILE_POSTS_PAGE_SIZE = feedPageLimit();
@@ -68,6 +68,7 @@ const UserProfilePage = () => {
   });
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
+  const [detailEntry, setDetailEntry] = useState(null);
   const pageRef = useRef(1);
   const appendLockRef = useRef(false);
   const sentinelRef = useRef(null);
@@ -673,31 +674,46 @@ const UserProfilePage = () => {
         </Center>
       ) : (
         <>
-          <Suspense
-            fallback={
-              <Center py={8}>
-                <LoadingIndicator variant="hero" />
-              </Center>
-            }
-          >
-            <SimpleGrid
-              columns={{ base: 1, md: 2, lg: 3 }}
-              spacing={6}
-              w="full"
-              alignItems="stretch"
-              justifyItems="stretch"
+          <Box w="full" px={{ base: 0, md: 2 }}>
+            <ProfileMediaGrid
+              entries={entries}
+              onSelect={(entry) => setDetailEntry(entry)}
+            />
+          </Box>
+          {detailEntry ? (
+            <Box
+              position="fixed"
+              w={0}
+              h={0}
+              overflow="hidden"
+              opacity={0}
+              pointerEvents="none"
+              aria-hidden
             >
-              {entries.map((entry, index) => (
+              <Suspense fallback={null}>
                 <WorkoutCard
-                  key={entry._id}
-                  entry={entry}
-                  priority={index < 3}
-                  onUpdate={handlePostUpdate}
-                  onDelete={handlePostDelete}
+                  key={`user-profile-detail-${detailEntry._id}`}
+                  entry={detailEntry}
+                  onUpdate={(pid, updated) => {
+                    handlePostUpdate(pid, updated);
+                    setDetailEntry((prev) =>
+                      prev && prev._id === pid
+                        ? { ...prev, ...updated }
+                        : prev,
+                    );
+                  }}
+                  onDelete={(pid) => {
+                    handlePostDelete(pid);
+                    setDetailEntry(null);
+                  }}
+                  detailOpen
+                  onDetailOpenChange={(open) => {
+                    if (!open) setDetailEntry(null);
+                  }}
                 />
-              ))}
-            </SimpleGrid>
-          </Suspense>
+              </Suspense>
+            </Box>
+          ) : null}
           {hasMore ? (
             <Box ref={sentinelRef} w="full" py={4} aria-hidden>
               {isLoadingMore ? <LoadingIndicator variant="hero" /> : null}
