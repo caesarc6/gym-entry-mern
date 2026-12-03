@@ -1,4 +1,4 @@
-import { Box, Button, Center, Container, Text, VStack } from "@chakra-ui/react";
+import { Box, Button, Center, Container, Flex, Text } from "@chakra-ui/react";
 import { ButtonLoadingSpinner, LoadingIndicator } from "../components/loading";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate } from "react-router-dom";
@@ -401,6 +401,13 @@ const CreatePage = () => {
     return <SignedOutTabPrompt variant="create" />;
   }
 
+  // Fill the viewport above the glass dock so a flex spacer can seat the CTA
+  // near the bottom on typical phone heights without overcrowding the form.
+  const pageMinH = {
+    base: "calc(100dvh - 7.5rem - env(safe-area-inset-bottom, 0px))",
+    md: "100dvh",
+  };
+
   return (
     <>
       <Container
@@ -408,9 +415,12 @@ const CreatePage = () => {
         pt={isCapacitorNative ? 2 : { base: "5.5rem", md: 24 }}
         pb={{ base: 8, md: 14 }}
         px={{ base: 8, md: 14 }}
+        minH={pageMinH}
+        display="flex"
+        flexDirection="column"
       >
-        <VStack align="stretch" spacing={{ base: 5, md: 8 }}>
-          <Box textAlign="center" mb={{ base: -1, md: 0 }}>
+        <Flex direction="column" align="stretch" gap={{ base: 6, md: 8 }} flex="1" minH={0}>
+          <Box textAlign="center">
             <Text
               fontSize="xs"
               letterSpacing="0.22em"
@@ -454,6 +464,7 @@ const CreatePage = () => {
             previewSubtitle="A photo is optional."
             recognized={recognizedLifts}
           />
+          <Box flex="1" aria-hidden minH={{ base: 6, md: 8 }} />
           <Button
             type="button"
             onClick={() => {
@@ -476,7 +487,7 @@ const CreatePage = () => {
           >
             Log a workout
           </Button>
-        </VStack>
+        </Flex>
       </Container>
     </>
   );
