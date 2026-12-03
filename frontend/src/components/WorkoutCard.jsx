@@ -1943,7 +1943,7 @@ const WorkoutCard = memo(function WorkoutCard({
         <button
           type="button"
           aria-label="Post actions"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-md ring-1 ring-white/20 hover:bg-black/50"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-md hover:bg-black/50"
           onClick={(e) => e.stopPropagation()}
         >
           <MoreHorizontal
@@ -1992,7 +1992,7 @@ const WorkoutCard = memo(function WorkoutCard({
         <button
           type="button"
           aria-label="Post actions"
-          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-md ring-1 ring-white/20 hover:bg-black/50"
+          className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-black/35 text-white backdrop-blur-md hover:bg-black/50"
           onClick={(e) => e.stopPropagation()}
         >
           <MoreHorizontal
@@ -2286,7 +2286,6 @@ const WorkoutCard = memo(function WorkoutCard({
             }
             commentsCount={shownCommentCount}
             description={updatedEntry.description}
-            headerTrailing={isOwner ? ownerPostMenu : viewerPostMenu}
             toolbarExtra={editWorkoutButton}
             footer={
               <VStack spacing={3} align="stretch" w="full">

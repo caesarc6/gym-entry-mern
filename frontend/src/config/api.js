@@ -35,13 +35,17 @@ const getApiBaseUrl = () => {
   return apiUrl;
 };
 
+// Resolve at call time — Capacitor may not be injected when this module first
+// evaluates, and a frozen localhost/base URL becomes Axios ERR_NETWORK on device.
+export const getApiBaseUrlForRequest = getApiBaseUrl;
+
 export const API_BASE_URL = getApiBaseUrl();
 
 // Helper function to build API endpoints
 export const buildApiUrl = (endpoint) => {
   // Remove leading slash if present to avoid double slashes
   const cleanEndpoint = endpoint.startsWith("/") ? endpoint.slice(1) : endpoint;
-  return `${API_BASE_URL}/api/${cleanEndpoint}`;
+  return `${getApiBaseUrl()}/api/${cleanEndpoint}`;
 };
 
 // Common API endpoints
@@ -203,9 +207,36 @@ function requestAlreadyHasAuthHeader(config) {
   return false;
 }
 
+function rewriteStaleAbsoluteApiUrl(config, baseUrl) {
+  const rawUrl = typeof config.url === "string" ? config.url : "";
+  if (!rawUrl || !/^https?:\/\//i.test(rawUrl)) {
+    return;
+  }
+  try {
+    const absolute = new URL(rawUrl);
+    if (!absolute.pathname.startsWith("/api")) {
+      return;
+    }
+    const configured = new URL(baseUrl, absolute.origin);
+    if (absolute.origin === configured.origin) {
+      return;
+    }
+    // Endpoint helpers used to bake API_BASE_URL at import time. If Capacitor
+    // became ready later (or live-reload origin changed), those absolute URLs
+    // pointed at the wrong host and Axios reported ERR_NETWORK / CORS failure.
+    config.url = `${configured.origin}${absolute.pathname}${absolute.search}`;
+  } catch {
+    // Keep the original URL if parsing fails.
+  }
+}
+
 // Request interceptor to add auth token (supports both Firebase and Supabase)
 apiClient.interceptors.request.use(
   async (config) => {
+    const baseUrl = getApiBaseUrl();
+    config.baseURL = baseUrl;
+    rewriteStaleAbsoluteApiUrl(config, baseUrl);
+
     if (typeof FormData !== "undefined" && config.data instanceof FormData) {
       const h = config.headers;
       if (h && typeof h.delete === "function") {

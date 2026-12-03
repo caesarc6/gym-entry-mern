@@ -202,7 +202,8 @@ export function WorkoutFeedCard({
   return (
     <Card
       className={cn(
-        "max-w-[min(448px,100%)] w-full min-w-0 rounded-2xl border border-border bg-card text-left shadow-none",
+        // Black surface like the post options menu; blue stays on the outline only.
+        "max-w-[min(448px,100%)] w-full min-w-0 rounded-2xl border border-blue-500/35 bg-white text-left text-zinc-900 shadow-none dark:border-blue-400/45 dark:bg-zinc-950 dark:text-zinc-100",
         clipCardShell ? "overflow-hidden" : "overflow-visible",
         onCardClick && "cursor-pointer",
         className,
