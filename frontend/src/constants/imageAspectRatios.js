@@ -1,8 +1,9 @@
-/** Width / height — supporting visual above workout text (not photo-primary). */
-export const ENTRY_POST_IMAGE_ASPECT = 3 / 2;
+/** Width / height — Instagram-style portrait media, full card bleed. */
+export const ENTRY_POST_IMAGE_ASPECT = 4 / 5;
 
 /** Same ratio string for CSS / Chakra `aspect-ratio`; keep in sync with `ENTRY_POST_IMAGE_ASPECT`. */
-export const ENTRY_POST_MEDIA_ASPECT = "3/2";
+export const ENTRY_POST_MEDIA_ASPECT = "4/5";
 
-/** Square avatars */
+/** Square avatars + profile media grid thumbnails */
 export const PROFILE_IMAGE_ASPECT = 1;
+export const PROFILE_MEDIA_GRID_ASPECT = "1";

@@ -6,6 +6,10 @@
 
 @layer base {
   :root {
+    /* Short polish motion for media fades + primary UI transitions. */
+    --ui-motion-duration: 200ms;
+    --ui-motion-ease: ease;
+
     /* Instagram Sans is proprietary; Inter is the closest licensed UI match (also ≈ SF Pro). */
     --font-sans: "Instagram Sans", "Inter Variable", "Inter", -apple-system,
       BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial,
@@ -369,4 +373,10 @@ html.ios-form input:not([type="checkbox"]):not([type="radio"]):not([type="range"
 html.ios-form textarea,
 html.ios-form select {
   font-size: 16px !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root {
+    --ui-motion-duration: 0ms;
+  }
 }

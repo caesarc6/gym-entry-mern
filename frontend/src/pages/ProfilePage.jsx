@@ -1,6 +1,5 @@
 import {
   Container,
-  SimpleGrid,
   Text,
   VStack,
   Button,
@@ -36,7 +35,9 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useProductStore } from "../store/product";
 import { FileUploader } from "../components/FileUploader";
 import ProfileAvatar from "../components/ProfileAvatar";
+import ProfileMediaGrid from "../components/ProfileMediaGrid";
 import { PROFILE_IMAGE_ASPECT } from "../constants/imageAspectRatios";
+import { UI_MODAL_MOTION_PRESET } from "../constants/uiMotion.js";
 import { supabase } from "../supabase/supabase";
 import { useThemeColors } from "../hooks/useThemeColors";
 import { useCustomToast } from "../hooks/useCustomToast";
@@ -68,6 +69,7 @@ const ProfilePage = () => {
   });
   const [isLoadingMore, setIsLoadingMore] = useState(false);
   const [hasMore, setHasMore] = useState(false);
+  const [detailEntry, setDetailEntry] = useState(null);
   const pageRef = useRef(1);
   const appendLockRef = useRef(false);
   const sentinelRef = useRef(null);
@@ -1068,35 +1070,47 @@ const ProfilePage = () => {
           </Box>
         ) : entries.length > 0 ? (
           <>
-            <Suspense
-              fallback={
-                <Box display="flex" justifyContent="center" py={8}>
-                  <LoadingIndicator
-                    variant="hero"
-                    chakraColor={colors.textSecondary}
-                  />
-                </Box>
-              }
-            >
-              <SimpleGrid
-                columns={{ base: 1, md: 2, lg: 3 }}
-                spacing={10}
-                w={"full"}
-                alignItems="stretch"
-                justifyItems="stretch"
+            <Box w="full" px={{ base: 0, md: 2 }}>
+              <ProfileMediaGrid
+                entries={entries}
+                onSelect={(entry) => setDetailEntry(entry)}
+              />
+            </Box>
+            {detailEntry ? (
+              <Box
+                position="fixed"
+                w={0}
+                h={0}
+                overflow="hidden"
+                opacity={0}
+                pointerEvents="none"
+                aria-hidden
               >
-                {entries.map((entry, index) => (
+                <Suspense fallback={null}>
                   <WorkoutCard
-                    key={entry._id}
-                    entry={entry}
-                    priority={index < 3}
-                    isOwner={uid === entry.uid}
-                    onUpdate={handlePostUpdate}
-                    onDelete={handlePostDelete}
+                    key={`profile-detail-${detailEntry._id}`}
+                    entry={detailEntry}
+                    isOwner={uid === detailEntry.uid}
+                    onUpdate={(pid, updated) => {
+                      handlePostUpdate(pid, updated);
+                      setDetailEntry((prev) =>
+                        prev && prev._id === pid
+                          ? { ...prev, ...updated }
+                          : prev,
+                      );
+                    }}
+                    onDelete={(pid) => {
+                      handlePostDelete(pid);
+                      setDetailEntry(null);
+                    }}
+                    detailOpen
+                    onDetailOpenChange={(open) => {
+                      if (!open) setDetailEntry(null);
+                    }}
                   />
-                ))}
-              </SimpleGrid>
-            </Suspense>
+                </Suspense>
+              </Box>
+            ) : null}
             {hasMore ? (
               <Box ref={sentinelRef} w="full" py={4} aria-hidden>
                 {isLoadingMore ? (
@@ -1379,7 +1393,11 @@ const ProfilePage = () => {
       </Modal>
 
       {/* Profile Edit Modal */}
-      <Modal isOpen={isProfileOpen} onClose={dismissProfileEditor}>
+      <Modal
+        isOpen={isProfileOpen}
+        onClose={dismissProfileEditor}
+        motionPreset={UI_MODAL_MOTION_PRESET}
+      >
         <form onSubmit={handleProfileSubmit}>
           <ModalOverlay />
           <ModalContent bg={colors.bgCard}>
