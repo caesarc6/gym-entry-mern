@@ -43,8 +43,9 @@
     --workout-muted: 210 40% 96%;
     --workout-hover: 220 14% 96%;
     --workout-border-light: 214 32% 96%;
-    --workout-border: 214.3 31.8% 91.4%;
-    --workout-border-input: 214 24% 84%;
+    /* Match Log composer inputs (card-11): light uses --border */
+    --workout-border: var(--border);
+    --workout-border-input: var(--border);
     --workout-modal-overlay: 0 0% 0%;
     --workout-scrollbar-thumb: 215 16% 75%;
     --workout-scrollbar-thumb-hover: 215 14% 65%;
@@ -89,8 +90,9 @@
     --workout-muted: 220 4.9% 12%;
     --workout-hover: 217 28% 22%;
     --workout-border-light: 220 3.1% 19%;
-    --workout-border: 220 3.1% 19%;
-    --workout-border-input: 220 3.1% 19%;
+    /* Match Log composer inputs: dark:border-foreground/40 */
+    --workout-border: var(--foreground) / 0.4;
+    --workout-border-input: var(--foreground) / 0.4;
     --workout-modal-overlay: 0 0% 0%;
     --workout-scrollbar-thumb: 212 6% 48.8%;
     --workout-scrollbar-thumb-hover: 212 6% 60%;
