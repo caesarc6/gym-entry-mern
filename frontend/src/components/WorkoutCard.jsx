@@ -73,7 +73,7 @@ import {
   getProfileImageRequestDeduped,
   setCachedProfileSnippet,
 } from "../utils/profileImageApi";
-import { formatPostDate } from "../utils/dateUtils";
+import { formatRelativePostTime } from "../utils/dateUtils";
 import {
   defaultProfileImageUrl,
   isUploadedProfilePhoto,
@@ -1919,7 +1919,7 @@ const WorkoutCard = memo(function WorkoutCard({
     trainerDisplayName
       ? `${trainerDisplayLabel} · ${updatedEntry.name}`
       : updatedEntry.name || "";
-  const feedDate = formatPostDate(updatedEntry.createdAt);
+  const feedDate = formatRelativePostTime(updatedEntry.createdAt);
   const feedDateTime =
     updatedEntry.createdAt instanceof Date
       ? updatedEntry.createdAt.toISOString()

@@ -3,7 +3,30 @@
  */
 
 /**
- * Apple-style quiet caption for workout posts.
+ * Resolve a post timestamp the same way as feed formatting helpers.
+ * ISO timestamps keep their real clock time; date-only strings stay local.
+ *
+ * @param {string|Date|number} dateString
+ * @returns {Date|null}
+ */
+const resolvePostDate = (dateString) => {
+  if (!dateString && dateString !== 0) return null;
+
+  let date;
+  if (dateString instanceof Date) {
+    date = dateString;
+  } else if (typeof dateString === "string" && dateString.includes("T")) {
+    date = new Date(dateString);
+  } else {
+    date = parseDateSafe(dateString);
+  }
+
+  if (!date || Number.isNaN(date.getTime())) return null;
+  return date;
+};
+
+/**
+ * Absolute caption for workout posts (detail / older surfaces).
  * Short month + day (e.g. "Nov 4"), time, and year only when the post
  * is more than one year old — localized via the runtime locale.
  *
@@ -12,19 +35,9 @@
  * @returns {string}
  */
 export const formatPostDate = (dateString, now = new Date()) => {
-  if (!dateString && dateString !== 0) return "";
-
   try {
-    // ISO timestamps keep their real clock time; date-only strings stay local.
-    let date;
-    if (dateString instanceof Date) {
-      date = dateString;
-    } else if (typeof dateString === "string" && dateString.includes("T")) {
-      date = new Date(dateString);
-    } else {
-      date = parseDateSafe(dateString);
-    }
-    if (!date || Number.isNaN(date.getTime())) return "";
+    const date = resolvePostDate(dateString);
+    if (!date) return "";
 
     const oneYearAgo = new Date(now);
     oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
@@ -36,6 +49,48 @@ export const formatPostDate = (dateString, now = new Date()) => {
       ...(includeYear ? { year: "numeric" } : {}),
       hour: "numeric",
       minute: "2-digit",
+    });
+  } catch {
+    return "";
+  }
+};
+
+/**
+ * Compact relative time for feed/profile card headers (e.g. "2h", "3d").
+ * Falls back to a short date (no clock time) once older than ~5 weeks.
+ *
+ * @param {string|Date} dateString
+ * @param {Date} [now]
+ * @returns {string}
+ */
+export const formatRelativePostTime = (dateString, now = new Date()) => {
+  try {
+    const date = resolvePostDate(dateString);
+    if (!date) return "";
+
+    const diffMs = now.getTime() - date.getTime();
+    if (diffMs < 60_000) return "now";
+
+    const minutes = Math.floor(diffMs / 60_000);
+    if (minutes < 60) return `${minutes}m`;
+
+    const hours = Math.floor(minutes / 60);
+    if (hours < 24) return `${hours}h`;
+
+    const days = Math.floor(hours / 24);
+    if (days < 7) return `${days}d`;
+
+    const weeks = Math.floor(days / 7);
+    if (weeks < 5) return `${weeks}w`;
+
+    const oneYearAgo = new Date(now);
+    oneYearAgo.setFullYear(oneYearAgo.getFullYear() - 1);
+    const includeYear = date.getTime() < oneYearAgo.getTime();
+
+    return date.toLocaleDateString(undefined, {
+      month: "short",
+      day: "numeric",
+      ...(includeYear ? { year: "numeric" } : {}),
     });
   } catch {
     return "";

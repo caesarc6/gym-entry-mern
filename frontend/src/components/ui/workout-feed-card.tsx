@@ -61,6 +61,7 @@ function FeedHeaderMeta({
 }: {
   displayName: string;
   subtitle?: string;
+  /** Compact relative time shown on the username line (e.g. "2h"). */
   date?: string;
   dateTime?: string;
   underlineOnHover?: boolean;
@@ -71,30 +72,28 @@ function FeedHeaderMeta({
 
   return (
     <div className="flex min-w-0 flex-1 flex-col gap-0.5">
-      <CardTitle
-        className={cn(
-          "truncate text-sm font-medium leading-tight tracking-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]",
-          underlineOnHover && "hover:underline",
-        )}
-      >
-        {displayName}
-      </CardTitle>
-      {subtitleTrimmed || dateTrimmed ? (
-        <div className="flex min-w-0 flex-col gap-0.5">
-          {subtitleTrimmed ? (
-            <span className="min-w-0 truncate text-xs font-normal leading-snug text-white/75 drop-shadow-[0_1px_2px_rgba(0,0,0,0.45)]">
-              {subtitleTrimmed}
-            </span>
-          ) : null}
-          {dateTrimmed ? (
-            <time
-              dateTime={dateTime || undefined}
-              className="shrink-0 text-[11px] font-normal leading-snug tracking-tight text-white/55 drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]"
-            >
-              {dateTrimmed}
-            </time>
-          ) : null}
-        </div>
+      <div className="flex min-w-0 items-baseline gap-1.5">
+        <CardTitle
+          className={cn(
+            "min-w-0 truncate text-sm font-medium leading-tight tracking-tight text-white drop-shadow-[0_1px_2px_rgba(0,0,0,0.55)]",
+            underlineOnHover && "hover:underline",
+          )}
+        >
+          {displayName}
+        </CardTitle>
+        {dateTrimmed ? (
+          <time
+            dateTime={dateTime || undefined}
+            className="shrink-0 text-[11px] font-normal leading-tight tracking-tight text-white/55 drop-shadow-[0_1px_2px_rgba(0,0,0,0.4)]"
+          >
+            {dateTrimmed}
+          </time>
+        ) : null}
+      </div>
+      {subtitleTrimmed ? (
+        <span className="min-w-0 truncate text-[13px] font-medium leading-snug tracking-tight text-white/90 drop-shadow-[0_1px_2px_rgba(0,0,0,0.5)]">
+          {subtitleTrimmed}
+        </span>
       ) : null}
     </div>
   );
@@ -111,14 +110,14 @@ export type WorkoutFeedCardProfile = {
 export type WorkoutFeedCardProps = {
   className?: string;
   profile: WorkoutFeedCardProfile;
-  /** Truncatable workout title / meta under the author name. */
+  /** Truncatable workout title on its own line under the author row. */
   subtitle: string;
   /**
-   * Reserved post date caption. Never truncates; sits under the title
-   * with secondary (quieter) type so the title cannot cover it.
+   * Compact relative time on the username line (e.g. "2h").
+   * Never truncates; stays muted beside the handle.
    */
   date?: string;
-  /** Machine-readable datetime for the date caption (`<time dateTime>`). */
+  /** Machine-readable datetime for the relative time (`<time dateTime>`). */
   dateTime?: string;
   image: ReactNode;
   liked: boolean;

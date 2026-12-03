@@ -49,9 +49,10 @@ function screenMeta(pathname) {
   return { title: "Ethereal Gains", key: "app", backTo: -1 };
 }
 
-function headerSurfaceClass(currentTheme, { isHome = false } = {}) {
-  // Guest/home hero is a branded slate plane — never paint zinc-50 over it.
-  if (isHome) {
+function headerSurfaceClass(currentTheme, { isGuestHome = false } = {}) {
+  // Guest landing hero is a branded slate plane — never paint zinc-50 over it.
+  // Signed-in feed matches Log / Profile / other tab banners (no blue hero tint).
+  if (isGuestHome) {
     return currentTheme === "light"
       ? "border-white/10 bg-[color-mix(in_srgb,var(--hero-surface-light,#2c3d4c)_90%,transparent)]"
       : "border-white/10 bg-[color-mix(in_srgb,var(--hero-surface-dark,#071c2c)_90%,transparent)]";
@@ -80,7 +81,7 @@ export default function TabScreenHeader({
   title,
   leading = null,
   trailing = null,
-  isHome = false,
+  isGuestHome = false,
 }) {
   const isNative = getIsCapacitorNative();
   const { currentTheme } = useTheme();
@@ -90,7 +91,7 @@ export default function TabScreenHeader({
     <div
       className={cn(
         "w-full border-b px-4 pb-1 pt-[constant(safe-area-inset-top)] pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl",
-        headerSurfaceClass(currentTheme, { isHome }),
+        headerSurfaceClass(currentTheme, { isGuestHome }),
       )}
     >
       <div className="mx-auto w-full max-w-7xl">
@@ -102,7 +103,7 @@ export default function TabScreenHeader({
             <span
               className={cn(
                 "nav-wordmark block truncate",
-                isHome ? "text-zinc-100" : "text-foreground",
+                isGuestHome ? "text-zinc-100" : "text-foreground",
               )}
             >
               {title}
@@ -191,13 +192,14 @@ export function NativeTabScreenHeader() {
     ) : null;
 
   const isHome = location.pathname === "/" || location.pathname === "";
+  const isGuestHome = isHome && !isSignedIn;
 
   return (
     <TabScreenHeader
       title={meta.title}
       leading={leading}
       trailing={trailing}
-      isHome={isHome}
+      isGuestHome={isGuestHome}
     />
   );
 }

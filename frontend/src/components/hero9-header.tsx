@@ -68,15 +68,18 @@ export const HeroHeader = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const isHome = location.pathname === "/";
+  // Guest landing keeps hero chrome; signed-in feed matches Log / Profile banners.
+  // Wait for auth so a returning user never flashes the blue guest tint on feed.
+  const isGuestHome = isHome && !isLoading && !isSignedIn;
 
   const authNavOutlineClassName =
-    !isHome && currentTheme === "light"
+    !isGuestHome && currentTheme === "light"
       ? NAV_OUTLINE_AUTH_BUTTON_LIGHT_CLASSNAME
       : HERO_OUTLINE_CTA_BUTTON_CLASSNAME;
 
   const isLightTheme = currentTheme === "light";
 
-  const lightNavSurface = !isHome && currentTheme === "light";
+  const lightNavSurface = !isGuestHome && currentTheme === "light";
   const mobileDrawerSurfaceClassName =
     currentTheme === "light"
       ? "border-zinc-200 bg-white/90 text-zinc-900 shadow-zinc-900/20 backdrop-blur-xl"
@@ -397,7 +400,7 @@ export const HeroHeader = () => {
         <div
           className={cn(
             "mx-auto max-w-7xl border-b px-6 py-[1px] pt-[constant(safe-area-inset-top)] pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:px-12",
-            isHome
+            isGuestHome
               ? "border-[rgb(39_39_42_/_6%)]"
               : currentTheme === "light"
                 ? "border-zinc-200/80 shadow-sm"
@@ -410,10 +413,10 @@ export const HeroHeader = () => {
           style={{
             backgroundColor: hexAlpha(
               paintHex,
-              !isHome && currentTheme === "light" ? 0.92 : 0.88
+              !isGuestHome && currentTheme === "light" ? 0.92 : 0.88
             ),
             transition:
-              prefersReducedMotion || isHome
+              prefersReducedMotion || isGuestHome
                 ? undefined
                 : THEME_SHELL_BG_BORDER_TRANSITION,
           }}
