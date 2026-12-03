@@ -85,11 +85,15 @@ const scrollFeedToTop = () => {
   window.dispatchEvent(new CustomEvent("eg:scroll-home-top"));
 };
 
-const isRequestAbortError = (err) =>
+const isRequestAbortError = (err, signal) =>
   axios.isCancel?.(err) ||
   err?.code === "ERR_CANCELED" ||
   err?.name === "CanceledError" ||
-  err?.name === "AbortError";
+  err?.name === "AbortError" ||
+  // WKWebView / XHR often reports an AbortController cancel as ERR_NETWORK or
+  // ECONNABORTED instead of ERR_CANCELED — treat those as aborts when we canceled.
+  (Boolean(signal?.aborted) &&
+    (err?.code === "ERR_NETWORK" || err?.code === "ECONNABORTED"));
 
 const HomePage = () => {
   const isCapacitorNative = getIsCapacitorNative();
@@ -114,6 +118,8 @@ const HomePage = () => {
   const appendLockRef = useRef(false);
   const sentinelRef = useRef(null);
   const isSignedInRef = useRef(false);
+  const isRefreshingRef = useRef(false);
+  const feedFetchGenRef = useRef(0);
   const lastHomeTapAtRef = useRef(0);
   const provisionAttemptedRef = useRef(false);
   const [limit] = useState(HOME_FEED_PAGE_SIZE);
@@ -147,17 +153,20 @@ const HomePage = () => {
   const spinnerColor = useColorModeValue("gray.700", "gray.400");
 
   isSignedInRef.current = isSignedIn;
+  isRefreshingRef.current = isRefreshing;
 
   const refreshHomeFeed = useCallback(() => {
     skipCacheRef.current = true;
     pageRef.current = 1;
     setHasMore(false);
     setIsRefreshing(true);
-    clearHomeFeedCache();
+    // Keep the last cached page until the refetch lands. Clearing here made
+    // aborted/superseded pull-to-refresh requests (often ERR_NETWORK on iOS)
+    // look like hard failures with nothing left to restore.
     setCurrentPage(1);
     setFeedEpoch((epoch) => epoch + 1);
     scrollFeedToTop();
-  }, [clearHomeFeedCache]);
+  }, []);
 
   useEffect(() => {
     const reloadHome = () => {
@@ -323,6 +332,8 @@ const HomePage = () => {
   useEffect(() => {
     const ac = new AbortController();
     let cancelled = false;
+    const fetchGen = ++feedFetchGenRef.current;
+    const isStale = () => cancelled || fetchGen !== feedFetchGenRef.current;
 
     const fetchHomeFeed = async () => {
       if (!uid) {
@@ -355,7 +366,7 @@ const HomePage = () => {
           cacheSnapshot.limit === limit;
 
         if (cachedForPage) {
-          if (cancelled) return;
+          if (isStale()) return;
           setEntries(cacheSnapshot.entries || []);
           setPagination(
             cacheSnapshot.pagination || {
@@ -390,11 +401,11 @@ const HomePage = () => {
           throw new Error(data.message || "Failed to load feed");
         }
 
-        if (cancelled) return;
+        if (isStale()) return;
 
         const normalized = data.data.map(normalizeFeedPost);
 
-        if (cancelled) return;
+        if (isStale()) return;
 
         // Keep in-flight optimistic creates that the server response may not include yet.
         const prevCache = useProductStore.getState().homeFeedCache;
@@ -450,7 +461,7 @@ const HomePage = () => {
           cachedAt: Date.now(),
         });
       } catch (error) {
-        if (cancelled || isRequestAbortError(error)) {
+        if (isStale() || isRequestAbortError(error, ac.signal)) {
           return;
         }
         const missingAccount =
@@ -460,14 +471,16 @@ const HomePage = () => {
           provisionAttemptedRef.current = true;
           try {
             await provisionAccount();
-            if (!cancelled) {
+            if (!isStale()) {
               setFeedEpoch((epoch) => epoch + 1);
               return;
             }
+            return;
           } catch {
             // Provisioning failed; keep whatever is already on screen.
           }
         }
+        if (isStale()) return;
         const cached = useProductStore.getState().homeFeedCache;
         const keepCached =
           cached?.uid === uid &&
@@ -479,9 +492,15 @@ const HomePage = () => {
         }
         const serverMessage =
           error.response?.data?.message || error.response?.data?.error;
-        toast.error("Error", serverMessage || "Failed to load feed");
+        toast.error(
+          "Error",
+          serverMessage ||
+            (error.code === "ERR_NETWORK"
+              ? "Network error loading feed"
+              : error.message || "Failed to load feed"),
+        );
       } finally {
-        if (!cancelled) {
+        if (!isStale()) {
           setIsLoading(false);
           setIsRefreshing(false);
         }
@@ -498,7 +517,14 @@ const HomePage = () => {
   }, [uid, currentPage, limit, feedEpoch, feedCacheTtlMs, setHomeFeedCache]);
 
   const loadMore = useCallback(async () => {
-    if (!uid || appendLockRef.current || isLoading) return;
+    if (
+      !uid ||
+      appendLockRef.current ||
+      isLoading ||
+      isRefreshingRef.current
+    ) {
+      return;
+    }
     const totalPages = paginationRef.current.totalPages || 1;
     if (pageRef.current >= totalPages) return;
 
