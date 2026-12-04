@@ -5,12 +5,17 @@
 # bundle com.etherealgains.gymentry). Override via env or flags.
 #
 # Required for upload (App Store Connect API key):
-#   ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH  (path to AuthKey_XXXXXX.p8)
+#   ASC_KEY_ID, ASC_ISSUER_ID, and either:
+#     ASC_KEY_PATH  (path to AuthKey_XXXXXX.p8), or
+#     ASC_KEY_P8    (file contents; written to a temp .p8 for this run)
 #
 # Optional:
 #   TEAM_ID, BUNDLE_ID, SCHEME, CONFIGURATION, IOS_PROJECT, ARCHIVE_PATH, EXPORT_PATH
 #   ASC_MIN_BUILD   Floor for next CURRENT_PROJECT_VERSION (see --min-build)
 #   ASC_SKIP_GIT_COMMIT=1   Skip post-upload commit+push of project.pbxproj
+#   IOS_SIGNING_STYLE=automatic|manual   ExportOptions signingStyle (default automatic)
+#   IOS_PROVISIONING_PROFILE_APP         Profile name for BUNDLE_ID (manual only)
+#   IOS_PROVISIONING_PROFILE_WIDGET      Profile name for widget bundle (manual only)
 #
 # Usage (from repo root):
 #   npm run ios:archive:upload -- --dry-run
@@ -27,7 +32,8 @@
 #
 # After a successful upload (not dry-run / archive-only), commits and pushes only
 # frontend/ios/App/App.xcodeproj/project.pbxproj when that file is dirty. Opt out
-# with ASC_SKIP_GIT_COMMIT=1 or --no-commit.
+# with ASC_SKIP_GIT_COMMIT=1 or --no-commit. CI (GitHub Actions) should always
+# skip the git commit — the bump is CI-working-tree only for that run.
 
 set -euo pipefail
 
@@ -49,6 +55,17 @@ EXPORT_OPTIONS_PLIST="${EXPORT_OPTIONS_PLIST:-${BUILD_DIR}/ExportOptions.plist}"
 ASC_KEY_ID="${ASC_KEY_ID:-${APP_STORE_CONNECT_API_KEY_ID:-}}"
 ASC_ISSUER_ID="${ASC_ISSUER_ID:-${APP_STORE_CONNECT_ISSUER_ID:-}}"
 ASC_KEY_PATH="${ASC_KEY_PATH:-${APP_STORE_CONNECT_API_KEY_PATH:-}}"
+# Raw AuthKey .p8 contents (GitHub Actions secret). Used when ASC_KEY_PATH is unset.
+ASC_KEY_P8="${ASC_KEY_P8:-}"
+ASC_KEY_P8_TEMP=""
+
+# Export / archive signing. Local Mac default is automatic (Xcode manages profiles).
+# GitHub Actions should import a Distribution .p12 + App Store profiles and set
+# IOS_SIGNING_STYLE=manual with the two profile *names* (not UUIDs).
+IOS_SIGNING_STYLE="${IOS_SIGNING_STYLE:-automatic}"
+IOS_PROVISIONING_PROFILE_APP="${IOS_PROVISIONING_PROFILE_APP:-}"
+IOS_PROVISIONING_PROFILE_WIDGET="${IOS_PROVISIONING_PROFILE_WIDGET:-}"
+WIDGET_BUNDLE_ID="${WIDGET_BUNDLE_ID:-${BUNDLE_ID}.WorkoutHabitWidget}"
 
 DRY_RUN=0
 SKIP_SYNC=0
@@ -67,6 +84,13 @@ ASC_MIN_BUILD="${ASC_MIN_BUILD:-}"
 MIN_BUILD_FLAG=""
 # Repo-relative path of the only file auto-committed after upload.
 PBXPROJ_REL="frontend/ios/App/App.xcodeproj/project.pbxproj"
+
+cleanup_asc_key_temp() {
+  if [[ -n "${ASC_KEY_P8_TEMP:-}" && -f "${ASC_KEY_P8_TEMP}" ]]; then
+    rm -f "${ASC_KEY_P8_TEMP}"
+  fi
+}
+trap cleanup_asc_key_temp EXIT
 
 usage() {
   cat <<'EOF'
@@ -124,9 +148,17 @@ Environment:
   ASC_KEY_ID        App Store Connect API Key ID
   ASC_ISSUER_ID     App Store Connect Issuer ID
   ASC_KEY_PATH      Path to AuthKey_<KEY_ID>.p8 (never commit this file)
+  ASC_KEY_P8        AuthKey .p8 file contents (alternative to ASC_KEY_PATH; CI)
+  IOS_SIGNING_STYLE automatic (default) or manual (CI with imported profiles)
+  IOS_PROVISIONING_PROFILE_APP     App Store profile name for main app (manual)
+  IOS_PROVISIONING_PROFILE_WIDGET  App Store profile name for widget (manual)
+  WIDGET_BUNDLE_ID  Widget bundle id (default: BUNDLE_ID.WorkoutHabitWidget)
 
 Modern upload path: xcodebuild archive → exportArchive (destination=upload)
 with ASC API key auth. Falls back to altool --upload-app if export upload is skipped.
+
+CI note: prefer ASC_SKIP_GIT_COMMIT=1 so GitHub Actions does not commit/push
+project.pbxproj. Build bumps on CI are working-tree only for that job.
 EOF
 }
 
@@ -166,6 +198,15 @@ done
 
 if [[ -n "$ASC_MIN_BUILD" && ! "$ASC_MIN_BUILD" =~ ^[0-9]+$ ]]; then
   die "ASC_MIN_BUILD must be a non-negative integer, got: $ASC_MIN_BUILD"
+fi
+
+# Manual signing rewrites CODE_SIGN_* in the working-tree pbxproj for CI. Never
+# auto-commit that (would poison Automatic signing on Caesar's Mac).
+if [[ "$IOS_SIGNING_STYLE" == "manual" ]]; then
+  if [[ "$DO_GIT_COMMIT" -eq 1 ]]; then
+    warn "IOS_SIGNING_STYLE=manual → forcing ASC_SKIP_GIT_COMMIT (pbxproj has CI-only signing patches)"
+  fi
+  DO_GIT_COMMIT=0
 fi
 
 # --- Preflight: paths ---
@@ -369,10 +410,30 @@ Commit is local on '${branch}'; push manually: git push"
 }
 
 # --- Preflight: ASC API credentials (upload) ---
+materialize_asc_key_path() {
+  if [[ -n "$ASC_KEY_PATH" ]]; then
+    return 0
+  fi
+  if [[ -z "$ASC_KEY_P8" ]]; then
+    return 0
+  fi
+  [[ -n "$ASC_KEY_ID" ]] || die "ASC_KEY_ID is required when using ASC_KEY_P8"
+  ASC_KEY_P8_TEMP="$(mktemp "${TMPDIR:-/tmp}/AuthKey_${ASC_KEY_ID}.XXXXXX.p8")"
+  # Preserve exact secret contents (including trailing newline Apple ships).
+  printf '%s' "$ASC_KEY_P8" >"$ASC_KEY_P8_TEMP"
+  # If the secret omitted the final newline, still leave a valid PEM-ish file.
+  if [[ -s "$ASC_KEY_P8_TEMP" ]] && [[ "$(tail -c 1 "$ASC_KEY_P8_TEMP" | wc -l)" -eq 0 ]]; then
+    printf '\n' >>"$ASC_KEY_P8_TEMP"
+  fi
+  ASC_KEY_PATH="$ASC_KEY_P8_TEMP"
+  log "Wrote ASC_KEY_P8 contents to temp key path for this run"
+}
+
 assert_asc_credentials() {
+  materialize_asc_key_path
   [[ -n "$ASC_KEY_ID" ]] || die "ASC_KEY_ID is required for upload (App Store Connect API Key ID)"
   [[ -n "$ASC_ISSUER_ID" ]] || die "ASC_ISSUER_ID is required for upload"
-  [[ -n "$ASC_KEY_PATH" ]] || die "ASC_KEY_PATH is required (path to AuthKey_${ASC_KEY_ID:-XXXXXX}.p8)"
+  [[ -n "$ASC_KEY_PATH" ]] || die "ASC_KEY_PATH or ASC_KEY_P8 is required (AuthKey_${ASC_KEY_ID:-XXXXXX}.p8)"
   [[ -f "$ASC_KEY_PATH" ]] || die "ASC_KEY_PATH file not found: $ASC_KEY_PATH"
   case "$ASC_KEY_PATH" in
     *.p8) ;;
@@ -381,10 +442,128 @@ assert_asc_credentials() {
   log "ASC API key OK: KEY_ID=${ASC_KEY_ID} path=${ASC_KEY_PATH}"
 }
 
+assert_signing_style() {
+  case "$IOS_SIGNING_STYLE" in
+    automatic|manual) ;;
+    *) die "IOS_SIGNING_STYLE must be automatic or manual, got: $IOS_SIGNING_STYLE" ;;
+  esac
+  if [[ "$IOS_SIGNING_STYLE" == "manual" ]]; then
+    [[ -n "$IOS_PROVISIONING_PROFILE_APP" ]] \
+      || die "IOS_PROVISIONING_PROFILE_APP is required when IOS_SIGNING_STYLE=manual"
+    [[ -n "$IOS_PROVISIONING_PROFILE_WIDGET" ]] \
+      || die "IOS_PROVISIONING_PROFILE_WIDGET is required when IOS_SIGNING_STYLE=manual"
+    log "Manual signing: app profile='${IOS_PROVISIONING_PROFILE_APP}' widget profile='${IOS_PROVISIONING_PROFILE_WIDGET}'"
+  else
+    log "Signing style: automatic (Xcode / allowProvisioningUpdates)"
+  fi
+}
+
+# CI-only: stamp Manual + per-target profile names into the working-tree pbxproj so
+# App and WorkoutHabitWidget archive with different App Store profiles. Never meant
+# to be committed (pair with ASC_SKIP_GIT_COMMIT=1 on GitHub Actions).
+apply_manual_signing_to_pbxproj() {
+  local pbxproj="${IOS_PROJECT}/project.pbxproj"
+  [[ -f "$pbxproj" ]] || die "project.pbxproj missing: $pbxproj"
+  if [[ "$DRY_RUN" -eq 1 ]]; then
+    log "Would apply manual signing to pbxproj (CODE_SIGN_STYLE=Manual + per-target PROVISIONING_PROFILE_SPECIFIER)"
+    return 0
+  fi
+
+  if command -v python3 >/dev/null; then
+    APP_PROFILE="$IOS_PROVISIONING_PROFILE_APP" \
+    WIDGET_PROFILE="$IOS_PROVISIONING_PROFILE_WIDGET" \
+    APP_BUNDLE="$BUNDLE_ID" \
+    WIDGET_BUNDLE="$WIDGET_BUNDLE_ID" \
+    PBXPROJ="$pbxproj" \
+    python3 - <<'PY'
+import os, re, pathlib
+path = pathlib.Path(os.environ["PBXPROJ"])
+text = path.read_text()
+app_profile = os.environ["APP_PROFILE"]
+widget_profile = os.environ["WIDGET_PROFILE"]
+app_bundle = os.environ["APP_BUNDLE"]
+widget_bundle = os.environ["WIDGET_BUNDLE"]
+
+def patch_block(block: str, profile: str) -> str:
+    block = re.sub(r"CODE_SIGN_STYLE = Automatic;", "CODE_SIGN_STYLE = Manual;", block)
+    if "PROVISIONING_PROFILE_SPECIFIER" in block:
+        block = re.sub(
+            r'PROVISIONING_PROFILE_SPECIFIER = ".*?";',
+            f'PROVISIONING_PROFILE_SPECIFIER = "{profile}";',
+            block,
+        )
+        block = re.sub(
+            r"PROVISIONING_PROFILE_SPECIFIER = [^;]+;",
+            f'PROVISIONING_PROFILE_SPECIFIER = "{profile}";',
+            block,
+        )
+    else:
+        block = block.replace(
+            "CODE_SIGN_STYLE = Manual;",
+            f'CODE_SIGN_STYLE = Manual;\n\t\t\t\tPROVISIONING_PROFILE_SPECIFIER = "{profile}";',
+            1,
+        )
+    return block
+
+pattern = re.compile(
+    r"(/\* [^*]+ \*/ = \{\n\t\t\tisa = XCBuildConfiguration;\n\t\t\t.*?buildSettings = \{.*?\n\t\t\t\};)",
+    re.S,
+)
+
+def repl(match: re.Match) -> str:
+    block = match.group(1)
+    if f"PRODUCT_BUNDLE_IDENTIFIER = {app_bundle};" in block:
+        return patch_block(block, app_profile)
+    if f"PRODUCT_BUNDLE_IDENTIFIER = {widget_bundle};" in block:
+        return patch_block(block, widget_profile)
+    return block
+
+new_text, n = pattern.subn(repl, text)
+if n == 0:
+    raise SystemExit("No XCBuildConfiguration blocks patched for manual signing")
+path.write_text(new_text)
+print(f"Patched {n} configuration block(s) for manual signing")
+PY
+  else
+    die "python3 required to apply IOS_SIGNING_STYLE=manual to project.pbxproj"
+  fi
+
+  log "Applied manual signing to working-tree project.pbxproj (do not commit from CI)"
+}
+
 write_export_options() {
   local destination="$1" # upload | export
   mkdir -p "$(dirname "$EXPORT_OPTIONS_PLIST")"
-  cat >"$EXPORT_OPTIONS_PLIST" <<EOF
+  if [[ "$IOS_SIGNING_STYLE" == "manual" ]]; then
+    cat >"$EXPORT_OPTIONS_PLIST" <<EOF
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0">
+<dict>
+	<key>method</key>
+	<string>app-store-connect</string>
+	<key>destination</key>
+	<string>${destination}</string>
+	<key>teamID</key>
+	<string>${TEAM_ID}</string>
+	<key>signingStyle</key>
+	<string>manual</string>
+	<key>provisioningProfiles</key>
+	<dict>
+		<key>${BUNDLE_ID}</key>
+		<string>${IOS_PROVISIONING_PROFILE_APP}</string>
+		<key>${WIDGET_BUNDLE_ID}</key>
+		<string>${IOS_PROVISIONING_PROFILE_WIDGET}</string>
+	</dict>
+	<key>uploadSymbols</key>
+	<true/>
+	<key>manageAppVersionAndBuildNumber</key>
+	<false/>
+</dict>
+</plist>
+EOF
+  else
+    cat >"$EXPORT_OPTIONS_PLIST" <<EOF
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
@@ -404,9 +583,11 @@ write_export_options() {
 </dict>
 </plist>
 EOF
-  log "Wrote ExportOptions.plist (destination=${destination}) → ${EXPORT_OPTIONS_PLIST}"
+  fi
+  log "Wrote ExportOptions.plist (destination=${destination}, signingStyle=${IOS_SIGNING_STYLE}) → ${EXPORT_OPTIONS_PLIST}"
 }
 
+materialize_asc_key_path
 auth_args=()
 if [[ -n "$ASC_KEY_ID" && -n "$ASC_ISSUER_ID" && -n "$ASC_KEY_PATH" ]]; then
   auth_args=(
@@ -419,9 +600,10 @@ fi
 log "Repo root: $ROOT_DIR"
 log "Project:   $IOS_PROJECT"
 log "Archive:   $ARCHIVE_PATH"
-log "Dry-run:   $DRY_RUN  skip-sync: $SKIP_SYNC  archive-only: $ARCHIVE_ONLY  bump-build: $BUMP_BUILD  git-commit: $DO_GIT_COMMIT"
+log "Dry-run:   $DRY_RUN  skip-sync: $SKIP_SYNC  archive-only: $ARCHIVE_ONLY  bump-build: $BUMP_BUILD  git-commit: $DO_GIT_COMMIT  signing: $IOS_SIGNING_STYLE"
 
 assert_signing
+assert_signing_style
 
 if [[ "$DO_SYNC" -eq 1 ]]; then
   log "Running cap:sync:ios:store (clears live-reload server.url)"
@@ -447,23 +629,45 @@ else
   log "Skipping build bump (--no-bump-build); CURRENT_PROJECT_VERSION left as-is"
 fi
 
+if [[ "$IOS_SIGNING_STYLE" == "manual" ]]; then
+  apply_manual_signing_to_pbxproj
+fi
+
 if [[ "$ARCHIVE_ONLY" -eq 0 ]]; then
   EXPORT_DESTINATION="upload"
   if [[ "$DRY_RUN" -eq 1 ]]; then
+    materialize_asc_key_path
     if [[ -z "$ASC_KEY_ID" || -z "$ASC_ISSUER_ID" || -z "$ASC_KEY_PATH" || ! -f "${ASC_KEY_PATH:-}" ]]; then
-      warn "ASC credentials incomplete — real upload would fail. Set ASC_KEY_ID, ASC_ISSUER_ID, ASC_KEY_PATH"
+      warn "ASC credentials incomplete — real upload would fail. Set ASC_KEY_ID, ASC_ISSUER_ID, and ASC_KEY_PATH or ASC_KEY_P8"
       auth_args=()
     else
       assert_asc_credentials
+      auth_args=(
+        -authenticationKeyID "$ASC_KEY_ID"
+        -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+        -authenticationKeyPath "$ASC_KEY_PATH"
+      )
     fi
   else
     assert_asc_credentials
+    auth_args=(
+      -authenticationKeyID "$ASC_KEY_ID"
+      -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      -authenticationKeyPath "$ASC_KEY_PATH"
+    )
   fi
 else
   EXPORT_DESTINATION="export"
+  materialize_asc_key_path
   if [[ -z "$ASC_KEY_ID" || -z "$ASC_ISSUER_ID" || -z "$ASC_KEY_PATH" ]]; then
     warn "ASC credentials not fully set; archive/export will rely on local Xcode signing only"
     auth_args=()
+  else
+    auth_args=(
+      -authenticationKeyID "$ASC_KEY_ID"
+      -authenticationKeyIssuerID "$ASC_ISSUER_ID"
+      -authenticationKeyPath "$ASC_KEY_PATH"
+    )
   fi
 fi
 
@@ -484,9 +688,14 @@ ARCHIVE_CMD=(
   -configuration "$CONFIGURATION"
   -destination "generic/platform=iOS"
   -archivePath "$ARCHIVE_PATH"
-  -allowProvisioningUpdates
   archive
 )
+if [[ "$IOS_SIGNING_STYLE" == "manual" ]]; then
+  # Per-target PROVISIONING_PROFILE_SPECIFIER already stamped into pbxproj.
+  ARCHIVE_CMD+=("CODE_SIGN_IDENTITY=Apple Distribution")
+else
+  ARCHIVE_CMD+=(-allowProvisioningUpdates)
+fi
 if [[ ${#auth_args[@]} -gt 0 ]]; then
   ARCHIVE_CMD+=("${auth_args[@]}")
 fi
@@ -499,8 +708,10 @@ EXPORT_CMD=(
   -archivePath "$ARCHIVE_PATH"
   -exportPath "$EXPORT_PATH"
   -exportOptionsPlist "$EXPORT_OPTIONS_PLIST"
-  -allowProvisioningUpdates
 )
+if [[ "$IOS_SIGNING_STYLE" != "manual" ]]; then
+  EXPORT_CMD+=(-allowProvisioningUpdates)
+fi
 if [[ ${#auth_args[@]} -gt 0 ]]; then
   EXPORT_CMD+=("${auth_args[@]}")
 fi
