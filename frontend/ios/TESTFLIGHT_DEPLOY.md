@@ -34,7 +34,11 @@ If signing fails: Apple Developer → Identifiers → enable **App Groups** on b
 
 ## 2. Archive → Upload → TestFlight
 
-Prefer the CLI (sync + archive + App Store Connect upload):
+### GitHub Actions (no Mac)
+
+After secrets are configured, run **Actions → iOS TestFlight → Run workflow** (`.github/workflows/ios-testflight.yml`). Full secret names + UI steps: Project doc `docs/github-actions-testflight.md`. CI bumps `CURRENT_PROJECT_VERSION` in the job only and does **not** commit `project.pbxproj`.
+
+Prefer the local CLI when you are on a Mac (sync + archive + App Store Connect upload):
 
 ```bash
 # One-time: App Store Connect → Users and Access → Integrations → Team Keys → AuthKey_XXXXXX.p8

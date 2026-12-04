@@ -1,0 +1,246 @@
+# Archive Ethereal Gains (Capacitor iOS) and upload to App Store Connect / TestFlight.
+#
+# Trigger: workflow_dispatch only until a manual run succeeds. To also run on
+# pushes to main later, uncomment the `push:` block below.
+#
+# Secrets / vars: see Project doc docs/github-actions-testflight.md
+# (and the job summary printed when required secrets are missing).
+
+name: iOS TestFlight
+
+on:
+  workflow_dispatch:
+    inputs:
+      dry_run:
+        description: "Validate + print commands only (no archive/upload)"
+        type: boolean
+        default: false
+      min_build:
+        description: "Optional floor for CURRENT_PROJECT_VERSION (leave empty to use local max+1 / ASC_MIN_BUILD secret)"
+        type: string
+        required: false
+        default: ""
+      skip_sync:
+        description: "Skip npm run cap:sync:ios:store (advanced; normally leave false)"
+        type: boolean
+        default: false
+  # Uncomment after a successful manual TestFlight upload from Actions:
+  # push:
+  #   branches: [main]
+  #   paths:
+  #     - "frontend/**"
+  #     - "scripts/ios-archive-upload.sh"
+  #     - ".github/workflows/ios-testflight.yml"
+  #     - "package.json"
+  #     - "package-lock.json"
+
+concurrency:
+  group: ios-testflight-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  testflight:
+    name: Archive + upload
+    runs-on: macos-latest
+    timeout-minutes: 90
+
+    env:
+      # Match scripts/ios-archive-upload.sh defaults
+      TEAM_ID: 34M67XKNV4
+      BUNDLE_ID: com.etherealgains.gymentry
+      WIDGET_BUNDLE_ID: com.etherealgains.gymentry.WorkoutHabitWidget
+      # CI: bump in the job workspace only — never commit/push pbxproj from Actions
+      ASC_SKIP_GIT_COMMIT: "1"
+      IOS_SIGNING_STYLE: manual
+      # Avoid Homebrew/Xcode noise
+      HOMEBREW_NO_AUTO_UPDATE: "1"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Select Xcode
+        run: |
+          # Prefer a stable installed Xcode; macos-latest already has one selected.
+          xcodebuild -version
+          xcode-select -p
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            frontend/package-lock.json
+
+      - name: Install npm dependencies
+        run: |
+          npm ci
+          npm ci --prefix frontend
+
+      - name: Preflight required secrets
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          IOS_DISTRIBUTION_CERT_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERT_P12_BASE64 }}
+          IOS_DISTRIBUTION_CERT_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERT_PASSWORD }}
+          IOS_PROVISION_PROFILE_APP_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_APP_BASE64 }}
+          IOS_PROVISION_PROFILE_WIDGET_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_WIDGET_BASE64 }}
+        run: |
+          missing=()
+          for name in ASC_KEY_ID ASC_ISSUER_ID ASC_KEY_P8 \
+            IOS_DISTRIBUTION_CERT_P12_BASE64 IOS_DISTRIBUTION_CERT_PASSWORD \
+            IOS_PROVISION_PROFILE_APP_BASE64 IOS_PROVISION_PROFILE_WIDGET_BASE64; do
+            if [[ -z "${!name}" ]]; then
+              missing+=("$name")
+            fi
+          done
+          if [[ ${#missing[@]} -gt 0 ]]; then
+            {
+              echo "### Missing GitHub Actions secrets"
+              echo
+              echo "Add these repository secrets under **Settings → Secrets and variables → Actions**:"
+              for name in "${missing[@]}"; do
+                echo "- \`$name\`"
+              done
+              echo
+              echo "Walkthrough: Project store \`docs/github-actions-testflight.md\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+            echo "Missing secrets: ${missing[*]}"
+            exit 1
+          fi
+          echo "All required signing/ASC secrets are present."
+
+      - name: Import Apple Distribution certificate
+        env:
+          IOS_DISTRIBUTION_CERT_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERT_P12_BASE64 }}
+          IOS_DISTRIBUTION_CERT_PASSWORD: ${{ secrets.IOS_DISTRIBUTION_CERT_PASSWORD }}
+          KEYCHAIN_PASSWORD: ${{ secrets.KEYCHAIN_PASSWORD }}
+        run: |
+          set -euo pipefail
+          CERTIFICATE_PATH="$RUNNER_TEMP/dist_cert.p12"
+          KEYCHAIN_PATH="$RUNNER_TEMP/app-signing.keychain-db"
+          # Prefer dedicated secret; fall back to a random password for this job only.
+          KC_PASS="${KEYCHAIN_PASSWORD:-$(openssl rand -base64 32)}"
+
+          echo -n "$IOS_DISTRIBUTION_CERT_P12_BASE64" | base64 --decode > "$CERTIFICATE_PATH"
+
+          security create-keychain -p "$KC_PASS" "$KEYCHAIN_PATH"
+          security set-keychain-settings -lut 21600 "$KEYCHAIN_PATH"
+          security unlock-keychain -p "$KC_PASS" "$KEYCHAIN_PATH"
+
+          security import "$CERTIFICATE_PATH" \
+            -P "$IOS_DISTRIBUTION_CERT_PASSWORD" \
+            -A \
+            -t cert \
+            -f pkcs12 \
+            -k "$KEYCHAIN_PATH"
+
+          security list-keychain -d user -s "$KEYCHAIN_PATH" $(security list-keychain -d user | sed -e s/\"//g)
+          security set-key-partition-list -S apple-tool:,apple:,codesign: -s -k "$KC_PASS" "$KEYCHAIN_PATH"
+
+          echo "KEYCHAIN_PATH=$KEYCHAIN_PATH" >> "$GITHUB_ENV"
+          echo "Imported Apple Distribution certificate into temporary keychain."
+
+      - name: Install App Store provisioning profiles
+        id: profiles
+        env:
+          IOS_PROVISION_PROFILE_APP_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_APP_BASE64 }}
+          IOS_PROVISION_PROFILE_WIDGET_BASE64: ${{ secrets.IOS_PROVISION_PROFILE_WIDGET_BASE64 }}
+          IOS_PROVISIONING_PROFILE_APP_NAME: ${{ secrets.IOS_PROVISIONING_PROFILE_APP_NAME }}
+          IOS_PROVISIONING_PROFILE_WIDGET_NAME: ${{ secrets.IOS_PROVISIONING_PROFILE_WIDGET_NAME }}
+        run: |
+          set -euo pipefail
+          PP_DIR="$HOME/Library/MobileDevice/Provisioning Profiles"
+          mkdir -p "$PP_DIR"
+
+          install_profile() {
+            local b64="$1"
+            local label="$2"
+            local path="$RUNNER_TEMP/${label}.mobileprovision"
+            echo -n "$b64" | base64 --decode > "$path"
+            local plist
+            plist="$(mktemp)"
+            security cms -D -i "$path" > "$plist"
+            local uuid name
+            uuid="$(/usr/libexec/PlistBuddy -c 'Print UUID' "$plist")"
+            name="$(/usr/libexec/PlistBuddy -c 'Print Name' "$plist")"
+            cp "$path" "$PP_DIR/${uuid}.mobileprovision"
+            echo "Installed $label profile: name='$name' uuid=$uuid"
+            printf '%s' "$name"
+          }
+
+          APP_NAME="$(install_profile "$IOS_PROVISION_PROFILE_APP_BASE64" app)"
+          WIDGET_NAME="$(install_profile "$IOS_PROVISION_PROFILE_WIDGET_BASE64" widget)"
+
+          # Optional overrides when the embedded profile Name is not what ExportOptions needs
+          if [[ -n "${IOS_PROVISIONING_PROFILE_APP_NAME:-}" ]]; then
+            APP_NAME="$IOS_PROVISIONING_PROFILE_APP_NAME"
+          fi
+          if [[ -n "${IOS_PROVISIONING_PROFILE_WIDGET_NAME:-}" ]]; then
+            WIDGET_NAME="$IOS_PROVISIONING_PROFILE_WIDGET_NAME"
+          fi
+
+          {
+            echo "app_profile_name<<EOF"
+            echo "$APP_NAME"
+            echo "EOF"
+            echo "widget_profile_name<<EOF"
+            echo "$WIDGET_NAME"
+            echo "EOF"
+          } >> "$GITHUB_OUTPUT"
+
+      - name: Resolve build floor
+        id: build_floor
+        env:
+          INPUT_MIN_BUILD: ${{ inputs.min_build }}
+          SECRET_MIN_BUILD: ${{ secrets.ASC_MIN_BUILD }}
+        run: |
+          floor=""
+          if [[ -n "${SECRET_MIN_BUILD:-}" ]]; then
+            floor="$SECRET_MIN_BUILD"
+          fi
+          if [[ -n "${INPUT_MIN_BUILD:-}" ]]; then
+            floor="$INPUT_MIN_BUILD"
+          fi
+          if [[ -n "$floor" && ! "$floor" =~ ^[0-9]+$ ]]; then
+            echo "min_build must be a non-negative integer, got: $floor"
+            exit 1
+          fi
+          echo "ASC_MIN_BUILD=$floor" >> "$GITHUB_ENV"
+          if [[ -n "$floor" ]]; then
+            echo "Using ASC_MIN_BUILD floor=$floor"
+          else
+            echo "No ASC_MIN_BUILD floor (next = local CURRENT_PROJECT_VERSION max + 1)"
+          fi
+
+      - name: Archive and upload to TestFlight
+        env:
+          ASC_KEY_ID: ${{ secrets.ASC_KEY_ID }}
+          ASC_ISSUER_ID: ${{ secrets.ASC_ISSUER_ID }}
+          ASC_KEY_P8: ${{ secrets.ASC_KEY_P8 }}
+          IOS_PROVISIONING_PROFILE_APP: ${{ steps.profiles.outputs.app_profile_name }}
+          IOS_PROVISIONING_PROFILE_WIDGET: ${{ steps.profiles.outputs.widget_profile_name }}
+        run: |
+          set -euo pipefail
+          args=()
+          if [[ "${{ inputs.dry_run }}" == "true" ]]; then
+            args+=(--dry-run)
+          fi
+          if [[ "${{ inputs.skip_sync }}" == "true" ]]; then
+            args+=(--skip-sync)
+          fi
+          # Always skip git commit from CI (also enforced by ASC_SKIP_GIT_COMMIT + manual signing).
+          args+=(--no-commit)
+
+          echo "==> Running: npm run ios:archive:upload -- ${args[*]:-}"
+          npm run ios:archive:upload -- "${args[@]}"
+
+      - name: Cleanup keychain
+        if: always()
+        run: |
+          if [[ -n "${KEYCHAIN_PATH:-}" && -f "${KEYCHAIN_PATH}" ]]; then
+            security delete-keychain "$KEYCHAIN_PATH" || true
+          fi
