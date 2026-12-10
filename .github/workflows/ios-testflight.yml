@@ -114,6 +114,54 @@ jobs:
           fi
           echo "All required signing/ASC secrets are present."
 
+          # Shape-check ASC_KEY_P8 early (no key material logged). Catches literal \n /
+          # missing PEM headers before a long npm/xcodebuild cycle.
+          python3 - <<'PY'
+          import os, re, sys, tempfile, subprocess
+          raw = os.environ.get("ASC_KEY_P8", "")
+          text = raw.replace("\ufeff", "").strip()
+          if len(text) >= 2 and text[0] == text[-1] and text[0] in ("'", '"'):
+              text = text[1:-1].strip()
+          if "-----BEGIN" in text and "\n" not in text and "\\n" in text:
+              text = text.replace("\\n", "\n")
+          text = text.replace("\r\n", "\n").replace("\r", "\n")
+          lines = [ln.strip() for ln in text.split("\n") if ln.strip()]
+          text = "\n".join(lines) + "\n"
+          begin = re.search(r"-----BEGIN ([A-Z0-9 ]+)-----", text)
+          end = re.search(r"-----END ([A-Z0-9 ]+)-----", text)
+          if not begin or not end or begin.group(1) != end.group(1) or "PRIVATE KEY" not in begin.group(1):
+              print(
+                  "ASC_KEY_P8 is not a valid App Store Connect AuthKey PEM. "
+                  "Update the secret with the full AuthKey_*.p8 file "
+                  "(pbcopy < ~/AuthKey_XXXXXXXXXX.p8) including BEGIN/END lines.",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
+          with tempfile.NamedTemporaryFile("w", suffix=".p8", delete=False) as fh:
+              fh.write(text)
+              path = fh.name
+          try:
+              subprocess.run(
+                  ["openssl", "pkey", "-in", path, "-noout"],
+                  check=True,
+                  stdout=subprocess.DEVNULL,
+                  stderr=subprocess.DEVNULL,
+              )
+          except subprocess.CalledProcessError:
+              print(
+                  "ASC_KEY_P8 PEM headers look present but openssl cannot parse the key. "
+                  "Re-download/re-paste AuthKey_*.p8 into the ASC_KEY_P8 secret.",
+                  file=sys.stderr,
+              )
+              sys.exit(1)
+          finally:
+              try:
+                  os.unlink(path)
+              except OSError:
+                  pass
+          print(f"ASC_KEY_P8 PEM preflight OK (type={begin.group(1)})")
+          PY
+
       - name: Import Apple Distribution certificate
         env:
           IOS_DISTRIBUTION_CERT_P12_BASE64: ${{ secrets.IOS_DISTRIBUTION_CERT_P12_BASE64 }}
@@ -169,7 +217,8 @@ jobs:
             uuid="$(/usr/libexec/PlistBuddy -c 'Print UUID' "$plist")"
             name="$(/usr/libexec/PlistBuddy -c 'Print Name' "$plist")"
             cp "$path" "$PP_DIR/${uuid}.mobileprovision"
-            echo "Installed $label profile: name='$name' uuid=$uuid"
+            # Log to stderr so command-substitution only captures the profile Name.
+            echo "Installed $label profile: name='$name' uuid=$uuid" >&2
             printf '%s' "$name"
           }
 
