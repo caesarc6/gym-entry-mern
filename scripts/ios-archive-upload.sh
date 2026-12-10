@@ -410,6 +410,74 @@ Commit is local on '${branch}'; push manually: git push"
 }
 
 # --- Preflight: ASC API credentials (upload) ---
+# Normalize GitHub-secret PEM quirks into a CryptoKit-friendly AuthKey .p8.
+# Never logs key material. Common paste failures: literal \n, CRLF, BOM, wrapping quotes.
+normalize_asc_key_p8_to_file() {
+  local dest="$1"
+  ASC_KEY_P8="$ASC_KEY_P8" python3 - "$dest" <<'PY'
+import os, pathlib, re, sys
+
+dest = pathlib.Path(sys.argv[1])
+raw = os.environ.get("ASC_KEY_P8", "")
+if not raw or not raw.strip():
+    print("ASC_KEY_P8 is empty after reading the secret", file=sys.stderr)
+    sys.exit(2)
+
+# Strip UTF-8 BOM and surrounding whitespace/quotes from UI pastes.
+text = raw.replace("\ufeff", "").strip()
+if (len(text) >= 2) and text[0] == text[-1] and text[0] in ("'", '"'):
+    text = text[1:-1].strip()
+
+# Prefer real newlines; if the secret is a single logical line with escaped \n, unescape.
+if "-----BEGIN" in text and "\n" not in text and "\\n" in text:
+    text = text.replace("\\n", "\n")
+text = text.replace("\r\n", "\n").replace("\r", "\n")
+
+# Collapse accidental spaces inside the base64 body while keeping header/footer lines.
+lines = [ln.strip() for ln in text.split("\n")]
+lines = [ln for ln in lines if ln]
+text = "\n".join(lines) + "\n"
+
+begin = re.search(r"-----BEGIN ([A-Z0-9 ]+)-----", text)
+end = re.search(r"-----END ([A-Z0-9 ]+)-----", text)
+if not begin or not end:
+    print(
+        "ASC_KEY_P8 is not valid PEM (missing BEGIN/END PRIVATE KEY). "
+        "Re-paste the full AuthKey_*.p8 file contents into the GitHub secret "
+        "(use: pbcopy < ~/AuthKey_XXXXXXXXXX.p8).",
+        file=sys.stderr,
+    )
+    sys.exit(2)
+if begin.group(1) != end.group(1):
+    print("ASC_KEY_P8 PEM header/footer labels do not match", file=sys.stderr)
+    sys.exit(2)
+if "PRIVATE KEY" not in begin.group(1):
+    print(
+        f"ASC_KEY_P8 PEM type is {begin.group(1)!r}; App Store Connect AuthKey must be PRIVATE KEY",
+        file=sys.stderr,
+    )
+    sys.exit(2)
+
+dest.write_text(text, encoding="ascii")
+print(f"normalized_bytes={dest.stat().st_size} pem_type={begin.group(1).replace(' ', '_')}")
+PY
+}
+
+assert_asc_key_parses() {
+  local key_path="$1"
+  # Fail early with a clear message instead of CryptoKit.invalidPEMDocument mid-archive.
+  if ! openssl pkey -in "$key_path" -noout >/dev/null 2>&1; then
+    die "ASC_KEY_P8 / ASC_KEY_PATH is not a parseable PKCS#8 private key (openssl pkey failed).
+This usually means the GitHub secret ASC_KEY_P8 was pasted with literal \\n, missing PEM headers,
+or truncated. Fix:
+  1. On a Mac with the original AuthKey_XXXXXXXXXX.p8:
+       pbcopy < ~/AuthKey_XXXXXXXXXX.p8
+  2. GitHub → Settings → Secrets → Actions → ASC_KEY_P8 → update with the paste
+     (must include -----BEGIN PRIVATE KEY----- / -----END PRIVATE KEY----- on their own lines).
+  3. Re-run iOS TestFlight (dry_run first)."
+  fi
+}
+
 materialize_asc_key_path() {
   if [[ -n "$ASC_KEY_PATH" ]]; then
     return 0
@@ -418,15 +486,14 @@ materialize_asc_key_path() {
     return 0
   fi
   [[ -n "$ASC_KEY_ID" ]] || die "ASC_KEY_ID is required when using ASC_KEY_P8"
+  command -v python3 >/dev/null || die "python3 is required to normalize ASC_KEY_P8"
   ASC_KEY_P8_TEMP="$(mktemp "${TMPDIR:-/tmp}/AuthKey_${ASC_KEY_ID}.XXXXXX.p8")"
-  # Preserve exact secret contents (including trailing newline Apple ships).
-  printf '%s' "$ASC_KEY_P8" >"$ASC_KEY_P8_TEMP"
-  # If the secret omitted the final newline, still leave a valid PEM-ish file.
-  if [[ -s "$ASC_KEY_P8_TEMP" ]] && [[ "$(tail -c 1 "$ASC_KEY_P8_TEMP" | wc -l)" -eq 0 ]]; then
-    printf '\n' >>"$ASC_KEY_P8_TEMP"
+  local norm_meta
+  if ! norm_meta="$(normalize_asc_key_p8_to_file "$ASC_KEY_P8_TEMP")"; then
+    die "Failed to normalize ASC_KEY_P8 into a PEM file (see message above)"
   fi
   ASC_KEY_PATH="$ASC_KEY_P8_TEMP"
-  log "Wrote ASC_KEY_P8 contents to temp key path for this run"
+  log "Wrote normalized ASC_KEY_P8 to temp key path for this run (${norm_meta})"
 }
 
 assert_asc_credentials() {
@@ -439,6 +506,7 @@ assert_asc_credentials() {
     *.p8) ;;
     *) warn "ASC_KEY_PATH does not end in .p8 — Apple AuthKey files are normally AuthKey_<KEY_ID>.p8" ;;
   esac
+  assert_asc_key_parses "$ASC_KEY_PATH"
   log "ASC API key OK: KEY_ID=${ASC_KEY_ID} path=${ASC_KEY_PATH}"
 }
 
