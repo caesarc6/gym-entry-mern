@@ -62,6 +62,8 @@ ASC_KEY_P8_TEMP=""
 # Export / archive signing. Local Mac default is automatic (Xcode manages profiles).
 # GitHub Actions should import a Distribution .p12 + App Store profiles and set
 # IOS_SIGNING_STYLE=manual with the two profile *names* (not UUIDs).
+# Manual archive also passes DEVELOPMENT_TEAM + CODE_SIGN_STYLE=Manual on the
+# xcodebuild command line so SPM targets (IONCameraLib, etc.) get a team.
 IOS_SIGNING_STYLE="${IOS_SIGNING_STYLE:-automatic}"
 IOS_PROVISIONING_PROFILE_APP="${IOS_PROVISIONING_PROFILE_APP:-}"
 IOS_PROVISIONING_PROFILE_WIDGET="${IOS_PROVISIONING_PROFILE_WIDGET:-}"
@@ -758,9 +760,16 @@ ARCHIVE_CMD=(
   -archivePath "$ARCHIVE_PATH"
   archive
 )
+# Always pass DEVELOPMENT_TEAM so SPM package targets (e.g. IONCameraLib_IONCameraLib
+# from @capacitor/camera → ion-ios-camera) inherit a team. Their generated projects
+# have no DEVELOPMENT_TEAM of their own; App/Widget pbxproj settings do not cascade.
+ARCHIVE_CMD+=("DEVELOPMENT_TEAM=${TEAM_ID}")
 if [[ "$IOS_SIGNING_STYLE" == "manual" ]]; then
-  # Per-target PROVISIONING_PROFILE_SPECIFIER already stamped into pbxproj.
-  ARCHIVE_CMD+=("CODE_SIGN_IDENTITY=Apple Distribution")
+  # Per-target PROVISIONING_PROFILE_SPECIFIER already stamped into App/Widget pbxproj.
+  # CODE_SIGN_STYLE=Manual must also be a command-line override: otherwise SPM targets
+  # stay Automatic and conflict with CODE_SIGN_IDENTITY=Apple Distribution
+  # ("conflicting provisioning settings" / "requires a development team").
+  ARCHIVE_CMD+=("CODE_SIGN_IDENTITY=Apple Distribution" "CODE_SIGN_STYLE=Manual")
 else
   ARCHIVE_CMD+=(-allowProvisioningUpdates)
 fi
