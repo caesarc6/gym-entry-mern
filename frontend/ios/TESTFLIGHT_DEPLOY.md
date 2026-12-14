@@ -36,7 +36,7 @@ If signing fails: Apple Developer → Identifiers → enable **App Groups** on b
 
 ### GitHub Actions (no Mac)
 
-After secrets are configured, run **Actions → iOS TestFlight → Run workflow** (`.github/workflows/ios-testflight.yml`). Full secret names + UI steps: Project doc `docs/github-actions-testflight.md`. CI bumps `CURRENT_PROJECT_VERSION` in the job only and does **not** commit `project.pbxproj`.
+After secrets are configured, run **Actions → iOS TestFlight → Run workflow** (`.github/workflows/ios-testflight.yml`). Full secret names + UI steps: Project doc `docs/github-actions-testflight.md`. CI bumps `CURRENT_PROJECT_VERSION` in the job only and does **not** commit `project.pbxproj`. Manual CI archives pass `DEVELOPMENT_TEAM` + `CODE_SIGN_STYLE=Manual` on `xcodebuild` so SPM plugin targets (e.g. `IONCameraLib_IONCameraLib`) inherit the team.
 
 Prefer the local CLI when you are on a Mac (sync + archive + App Store Connect upload):
 
