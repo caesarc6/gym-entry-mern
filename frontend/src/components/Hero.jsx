@@ -81,7 +81,7 @@ export const Hero = ({ appGuestMarketing = false }) => {
               "relative",
               appGuestMarketing
                 ? "flex min-h-[calc(100dvh-5.5rem-env(safe-area-inset-top,0px))] flex-col justify-center pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 sm:pt-10"
-                : "min-h-[76vh] pb-36 pt-32 sm:min-h-[82vh] sm:pb-44 sm:pt-36",
+                : "flex min-h-[80dvh] flex-col justify-center pb-28 pt-28 sm:min-h-[80dvh] sm:pb-32 sm:pt-32",
             )}
           >
             <div className="relative z-10 mx-auto w-full max-w-5xl px-6">
