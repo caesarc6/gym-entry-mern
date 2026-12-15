@@ -18,7 +18,7 @@ const fadeUp = {
 };
 
 const pillClass = cn(
-  "relative flex h-8 items-center rounded-full border border-slate-400/60 bg-gradient-to-b from-slate-100 to-slate-300/95 px-3 shadow-md shadow-slate-900/10 ring-0 dark:shadow-black/30",
+  "relative flex h-8 items-center rounded-full border border-border bg-muted px-3 shadow-soft ring-0",
   landingDarkPill,
 );
 

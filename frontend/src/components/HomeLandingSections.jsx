@@ -18,7 +18,7 @@ export function HomeLandingSections() {
       >
         <section
           className={cn(
-            "rounded-2xl border border-slate-400/55 bg-gradient-to-br from-slate-100 via-slate-200 to-slate-300/95 p-8 text-center shadow-sm sm:p-10",
+            "rounded-continuous border border-border bg-card p-8 text-center shadow-soft sm:p-10",
             landingDarkRaised,
           )}
           aria-labelledby="landing-cta-heading"

@@ -16,7 +16,7 @@ export default function AuthScreenLayout({ children, className }) {
         className="pointer-events-none absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(110% 70% at 50% -5%, color-mix(in srgb, var(--hero-surface-light, #2c3d4c) 34%, transparent), transparent 62%), radial-gradient(90% 55% at 0% 100%, color-mix(in srgb, var(--hero-surface-dark, #071c2c) 22%, transparent), transparent 55%), radial-gradient(70% 45% at 100% 80%, color-mix(in srgb, var(--hero-surface-light, #2c3d4c) 18%, transparent), transparent 50%)",
+            "radial-gradient(110% 70% at 50% -5%, color-mix(in srgb, var(--hero-surface-light, #3a4552) 28%, transparent), transparent 62%), radial-gradient(90% 55% at 0% 100%, color-mix(in srgb, var(--hero-surface-dark, #121721) 20%, transparent), transparent 55%), radial-gradient(70% 45% at 100% 80%, color-mix(in srgb, var(--hero-surface-light, #3a4552) 14%, transparent), transparent 50%)",
         }}
       />
       <div

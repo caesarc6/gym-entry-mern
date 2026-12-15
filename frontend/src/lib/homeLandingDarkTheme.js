@@ -1,25 +1,24 @@
 /**
- * Signed-out home / landing: one navy-slate family with the hero.
+ * Signed-out home / landing — keep hero + body in the same family as
+ * workflow `background` / `card` tokens (Feed, Log, Settings).
  * Keep in sync with `--hero-surface-*` in index.css and Hero.jsx blobs.
  */
-export const HERO_SURFACE_LIGHT = "#2c3d4c";
-export const HERO_SURFACE_DARK = "#071c2c";
+export const HERO_SURFACE_LIGHT = "#3a4552";
+export const HERO_SURFACE_DARK = "#121721";
 
 /**
- * Continues the hero plane into Product Preview + features.
- * Dark: solid hero blue (no near-black jump). Light: soft blue-slate, not zinc-white.
+ * Rest of landing uses the same page canvas as signed-in tabs.
+ * Hero fades into this via a gradient veil in Hero.jsx — no second theme.
  */
-export const landingMainCanvas =
-  "bg-gradient-to-b from-slate-200/95 via-slate-100 to-[#f4f6f8] dark:bg-[var(--hero-surface-dark,#071c2c)]";
+export const landingMainCanvas = "bg-background text-foreground";
 
 /** @deprecated use landingMainCanvas — alias for older imports */
-export const landingDarkMainCanvas =
-  "dark:bg-[var(--hero-surface-dark,#071c2c)]";
+export const landingDarkMainCanvas = "dark:bg-background";
 
-/** Feature cards, CTA — consistent raised surface */
+/** Feature cards, CTA — workflow card surface (not a separate navy marketing fill) */
 export const landingDarkRaised =
-  "dark:border-[#1e3f5c]/40 dark:bg-gradient-to-br dark:from-[#0b1926] dark:via-[#0f2233] dark:to-[#152a3e]";
+  "dark:border-border dark:bg-card dark:shadow-soft";
 
-/** Icon chips — same palette, vertical gradient */
+/** Icon chips — muted workflow surface */
 export const landingDarkPill =
-  "dark:border-[#1e3f5c]/40 dark:bg-gradient-to-b dark:from-[#0c1b2a] dark:to-[#152838]";
+  "dark:border-border dark:bg-muted dark:shadow-none";

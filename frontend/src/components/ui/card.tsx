@@ -11,7 +11,7 @@ const cardVariants = cva(
     variant: {
       default: "bg-card",
       mixed: cn(
-        "border-slate-400/55 bg-gradient-to-br from-slate-100 via-slate-200 to-slate-300/95 shadow-raised",
+        "border-border bg-card shadow-soft",
         landingDarkRaised
       ),
       glass: "eg-glass-panel border-[color:var(--glass-border-soft)] text-foreground",

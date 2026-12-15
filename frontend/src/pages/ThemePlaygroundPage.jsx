@@ -542,8 +542,8 @@ export default function ThemePlaygroundPage() {
   const [darkTokens, setDarkTokens] = useState(() =>
     cloneTokens(DEFAULT_DARK_TOKENS)
   );
-  const [heroSurfaceLight, setHeroSurfaceLight] = useState("#2c3d4c");
-  const [heroSurfaceDark, setHeroSurfaceDark] = useState("#071c2c");
+  const [heroSurfaceLight, setHeroSurfaceLight] = useState("#3a4552");
+  const [heroSurfaceDark, setHeroSurfaceDark] = useState("#121721");
   const [editor, setEditor] = useState(/** @type {"light" | "dark"} */ ("light"));
   const [preview, setPreview] = useState(/** @type {"light" | "dark"} */ ("light"));
   const [demoFeedPage, setDemoFeedPage] = useState(1);
@@ -742,8 +742,8 @@ export default function ThemePlaygroundPage() {
                   onClick={() => {
                     setLightTokens(cloneTokens(DEFAULT_LIGHT_TOKENS));
                     setDarkTokens(cloneTokens(DEFAULT_DARK_TOKENS));
-                    setHeroSurfaceLight("#2c3d4c");
-                    setHeroSurfaceDark("#071c2c");
+                    setHeroSurfaceLight("#3a4552");
+                    setHeroSurfaceDark("#121721");
                   }}
                 >
                   Reset all

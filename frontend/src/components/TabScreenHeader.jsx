@@ -54,8 +54,8 @@ function headerSurfaceClass(currentTheme, { isGuestHome = false } = {}) {
   // Signed-in feed matches Log / Profile / other tab banners (no blue hero tint).
   if (isGuestHome) {
     return currentTheme === "light"
-      ? "border-white/10 bg-[color-mix(in_srgb,var(--hero-surface-light,#2c3d4c)_90%,transparent)]"
-      : "border-white/10 bg-[color-mix(in_srgb,var(--hero-surface-dark,#071c2c)_90%,transparent)]";
+      ? "border-white/10 bg-[color-mix(in_srgb,var(--hero-surface-light,#3a4552)_90%,transparent)]"
+      : "border-white/10 bg-[color-mix(in_srgb,var(--hero-surface-dark,#121721)_90%,transparent)]";
   }
   // Liquid-glass chrome tokens (theme variants inherit via .dark / .dark-black / .dark-blue).
   return "eg-glass-chrome border-[color:var(--glass-border-soft)]";

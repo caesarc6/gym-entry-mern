@@ -131,9 +131,12 @@
     --workout-modal-button-text: 210 17.9% 54.1%;
     --workout-modal-button-border: 214.3 31.8% 91.4%;
 
-    /* Guest / marketing hero plane (light keeps branded slate under white type) */
-    --hero-surface-light: #2c3d4c;
-    --hero-surface-dark: #071c2c;
+    /*
+     * Guest hero plane — same family as workflow card/canvas so the landing
+     * doesn't feel like a separate marketing theme. White type still reads.
+     */
+    --hero-surface-light: #3a4552;
+    --hero-surface-dark: #121721;
   }
 
   /* Page canvas is neutral black; cards/accents keep blue-slate colorway */
@@ -200,7 +203,8 @@
     --workout-modal-button-text: 0 0% 100%;
     --workout-modal-button-border: 220 3.1% 19%;
 
-    --hero-surface-dark: #071c2c;
+    /* Align with --card 220 28% 9% (#11151d) — slightly richer for hero depth */
+    --hero-surface-dark: #121721;
   }
 
   /* Dark Black Theme */
@@ -229,6 +233,7 @@
     --glass-fill-strong: rgba(18, 18, 18, 0.82);
     --glass-fill-chrome: rgba(10, 10, 10, 0.78);
     --glass-border: rgba(255, 255, 255, 0.12);
+    --hero-surface-dark: #141414;
   }
 
   /* Dark Blue theme: neutral page bg; blue-tinted surfaces */
@@ -257,6 +262,8 @@
     --glass-fill-strong: rgba(8, 14, 28, 0.8);
     --glass-fill-chrome: rgba(5, 10, 20, 0.76);
     --glass-border: rgba(147, 197, 253, 0.14);
+    /* Match dark-blue card (~220 100% 6%) */
+    --hero-surface-dark: #000a1f;
   }
 }
 
