@@ -1,12 +1,20 @@
 /**
- * Signed-out home / landing (dark): one navy-slate family.
+ * Signed-out home / landing: one navy-slate family with the hero.
  * Keep in sync with `--hero-surface-*` in index.css and Hero.jsx blobs.
  */
 export const HERO_SURFACE_LIGHT = "#2c3d4c";
 export const HERO_SURFACE_DARK = "#071c2c";
 
+/**
+ * Continues the hero plane into Product Preview + features.
+ * Dark: solid hero blue (no near-black jump). Light: soft blue-slate, not zinc-white.
+ */
+export const landingMainCanvas =
+  "bg-gradient-to-b from-slate-200/95 via-slate-100 to-[#f4f6f8] dark:bg-[var(--hero-surface-dark,#071c2c)]";
+
+/** @deprecated use landingMainCanvas — alias for older imports */
 export const landingDarkMainCanvas =
-  "dark:bg-gradient-to-b dark:from-[#050f18] dark:via-[#071c2c] dark:to-[#050f18]";
+  "dark:bg-[var(--hero-surface-dark,#071c2c)]";
 
 /** Feature cards, CTA — consistent raised surface */
 export const landingDarkRaised =

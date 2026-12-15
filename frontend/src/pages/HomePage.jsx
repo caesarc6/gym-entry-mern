@@ -28,7 +28,7 @@ import ClaimedWorkoutsModal from "../components/ClaimedWorkoutsModal";
 import { useCustomToast } from "../hooks/useCustomToast";
 import { getCurrentAuthUser } from "../utils/auth";
 import { cn } from "../lib/utils";
-import { landingDarkMainCanvas } from "../lib/homeLandingDarkTheme";
+import { landingMainCanvas } from "../lib/homeLandingDarkTheme";
 import { isCapacitorNative as getIsCapacitorNative } from "../utils/isNativePlatform";
 import { feedPageLimit } from "../utils/feedPageLimit";
 import WorkoutHabitWidgetPreview from "../components/WorkoutHabitWidgetPreview";
@@ -832,20 +832,18 @@ const HomePage = () => {
         <div className="landing-no-theme-chrome-fade">
           <Suspense fallback={null}>
             <Hero />
-            <ProductPreviewSection />
           </Suspense>
-          <div
-            className={cn(
-              "w-full min-w-0 bg-gradient-to-br from-zinc-200/75 via-zinc-50 to-white",
-              landingDarkMainCanvas,
-            )}
-          >
+          {/* One continuous plane under preview + features so dark hero blue doesn't jump to near-black. */}
+          <div className={cn("w-full min-w-0", landingMainCanvas)}>
+            <Suspense fallback={null}>
+              <ProductPreviewSection />
+            </Suspense>
             <Container maxW="container.xl" className="text-center z-0 relative">
               <Suspense fallback={null}>
                 <HomeLandingSections />
               </Suspense>
             </Container>
-            <footer className="border-t border-slate-200/80 bg-white/80 py-6 dark:border-[#1e3f5c]/50 dark:bg-[#071c2c]/92">
+            <footer className="border-t border-slate-300/70 bg-white/55 py-6 dark:border-[#1e3f5c]/50 dark:bg-[color-mix(in_srgb,var(--hero-surface-dark,#071c2c)_92%,black)]">
               <Container maxW="container.xl">
                 <div className="flex flex-col items-center justify-between gap-3 text-sm text-slate-700 dark:text-slate-300 sm:flex-row">
                   <p>Copyright 2026 Ethereal Gains. All rights reserved.</p>
