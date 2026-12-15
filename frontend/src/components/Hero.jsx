@@ -64,9 +64,9 @@ export const Hero = ({ appGuestMarketing = false }) => {
             speed={10}
           />
         </div>
-        {/* Soft handoff into landing/page canvas (no hard marketing cut). */}
+        {/* Soft handoff into landing/page canvas — keep short so the hero plane stays dominant. */}
         <div
-          className="absolute inset-x-0 bottom-0 h-40 sm:h-52"
+          className="absolute inset-x-0 bottom-0 h-24 sm:h-28"
           style={{
             background:
               "linear-gradient(to bottom, transparent, hsl(var(--landing-canvas, var(--background))))",
@@ -81,7 +81,7 @@ export const Hero = ({ appGuestMarketing = false }) => {
               "relative",
               appGuestMarketing
                 ? "flex min-h-[calc(100dvh-5.5rem-env(safe-area-inset-top,0px))] flex-col justify-center pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 sm:pt-10"
-                : "flex min-h-[90dvh] flex-col justify-center pb-28 pt-28 sm:min-h-[90dvh] sm:pb-32 sm:pt-32",
+                : "flex min-h-dvh flex-col justify-center pb-24 pt-28 sm:pb-28 sm:pt-32",
             )}
           >
             <div className="relative z-10 mx-auto w-full max-w-5xl px-6">
