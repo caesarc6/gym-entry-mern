@@ -4,7 +4,7 @@
  */
 
 export const authCardClassName =
-  "w-full rounded-continuous border-border/70 bg-card p-8 text-left shadow-raised sm:p-10 dark:border-[#1e3f5c]/40 dark:bg-[#0b1926]/92 dark:shadow-float dark:backdrop-blur-glass";
+  "eg-glass-panel w-full border-[color:var(--glass-border-soft)] p-8 text-left sm:p-10 dark:border-[color:var(--glass-border)]";
 
 /** Primary CTA: navy in light; soft slate (not pure white) in dark. */
 export const authPrimaryButtonClassName =
