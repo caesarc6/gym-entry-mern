@@ -484,9 +484,13 @@ const CreatePage = () => {
             h="48px"
             borderRadius="full"
             fontWeight="500"
+            letterSpacing="var(--tracking-tight)"
             color={colors.textPrimary}
             borderColor={colors.borderColor}
+            boxShadow="var(--shadow-soft)"
+            transition={`transform var(--ui-motion-duration) var(--ui-motion-ease), background-color var(--ui-motion-duration) var(--ui-motion-ease), border-color var(--ui-motion-duration) var(--ui-motion-ease)`}
             _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
+            _active={{ transform: "scale(var(--ui-press-scale))" }}
           >
             Log a workout
           </Button>

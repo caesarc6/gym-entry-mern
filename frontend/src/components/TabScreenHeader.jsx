@@ -57,16 +57,8 @@ function headerSurfaceClass(currentTheme, { isGuestHome = false } = {}) {
       ? "border-white/10 bg-[color-mix(in_srgb,var(--hero-surface-light,#2c3d4c)_90%,transparent)]"
       : "border-white/10 bg-[color-mix(in_srgb,var(--hero-surface-dark,#071c2c)_90%,transparent)]";
   }
-  if (currentTheme === "light") {
-    return "border-zinc-200/80 bg-zinc-50/90 shadow-sm";
-  }
-  if (currentTheme === "dark-black") {
-    return "border-neutral-800/55 bg-neutral-950/88";
-  }
-  if (currentTheme === "dark-blue") {
-    return "border-[rgb(39_39_42_/_6%)] bg-zinc-950/85";
-  }
-  return "border-[rgb(39_39_42_/_6%)] bg-zinc-950/88";
+  // Liquid-glass chrome tokens (theme variants inherit via .dark / .dark-black / .dark-blue).
+  return "eg-glass-chrome border-[color:var(--glass-border-soft)]";
 }
 
 /**
@@ -90,7 +82,7 @@ export default function TabScreenHeader({
   const renderBar = () => (
     <div
       className={cn(
-        "w-full border-b px-4 pb-1 pt-[constant(safe-area-inset-top)] pt-[env(safe-area-inset-top,0px)] backdrop-blur-xl",
+        "w-full border-b px-4 pb-1 pt-[constant(safe-area-inset-top)] pt-[env(safe-area-inset-top,0px)]",
         headerSurfaceClass(currentTheme, { isGuestHome }),
       )}
     >
@@ -140,9 +132,9 @@ export function NativeTabScreenHeader() {
   if (!isNative) return null;
 
   const iconBtnClass = cn(
-    "inline-flex h-10 w-10 items-center justify-center rounded-lg transition-colors",
+    "eg-pressable inline-flex h-10 w-10 items-center justify-center rounded-continuous",
     currentTheme === "light"
-      ? "text-gray-700 hover:bg-gray-100"
+      ? "text-gray-700 hover:bg-black/[0.04]"
       : "text-zinc-200/90 hover:bg-white/10 hover:text-white",
   );
 

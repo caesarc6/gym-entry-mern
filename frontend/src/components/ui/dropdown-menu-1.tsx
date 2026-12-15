@@ -29,14 +29,10 @@ export const MENU_ROW_TEXT =
  */
 export function heroNavMenuChrome(appTheme: string) {
   const surface =
-    appTheme === "light"
-      ? "border-zinc-200 bg-white/90 text-zinc-900 shadow-zinc-900/25 backdrop-blur-xl"
-      : appTheme === "dark-blue"
-        ? "border-blue-300/10 bg-slate-950/95 text-blue-50 shadow-black/45 backdrop-blur-xl"
-        : "border-white/10 bg-zinc-950/95 text-zinc-100 shadow-black/45 backdrop-blur-xl";
+    "border-[color:var(--glass-border-soft)] bg-[color:var(--glass-fill-strong)] text-foreground shadow-glass backdrop-blur-glass";
   const item =
     appTheme === "light"
-      ? "text-gray-600 hover:bg-gray-100 hover:text-gray-900 data-[highlighted]:bg-gray-100 data-[highlighted]:text-gray-900 focus:bg-gray-100 focus:text-gray-900"
+      ? "text-gray-600 hover:bg-black/[0.04] hover:text-gray-900 data-[highlighted]:bg-black/[0.04] data-[highlighted]:text-gray-900 focus:bg-black/[0.04] focus:text-gray-900"
       : appTheme === "dark-blue"
         ? "text-blue-100/80 hover:bg-blue-400/10 hover:text-blue-100 data-[highlighted]:bg-blue-400/10 data-[highlighted]:text-blue-100 focus:bg-blue-400/10 focus:text-blue-100"
         : "text-gray-300 hover:bg-white/10 hover:text-blue-300 data-[highlighted]:bg-white/10 data-[highlighted]:text-blue-300 focus:bg-white/10 focus:text-blue-300";

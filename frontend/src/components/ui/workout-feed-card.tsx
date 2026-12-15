@@ -203,7 +203,7 @@ export function WorkoutFeedCard({
     <Card
       className={cn(
         // Black surface like the post options menu; outline matches Log input border token.
-        "max-w-[min(448px,100%)] w-full min-w-0 rounded-2xl border border-workout-border bg-white text-left text-zinc-900 shadow-none dark:bg-zinc-950 dark:text-zinc-100",
+        "max-w-[min(448px,100%)] w-full min-w-0 rounded-2xl border border-workout-border bg-white text-left text-zinc-900 shadow-soft dark:bg-zinc-950 dark:text-zinc-100",
         clipCardShell ? "overflow-hidden" : "overflow-visible",
         onCardClick && "cursor-pointer",
         className,

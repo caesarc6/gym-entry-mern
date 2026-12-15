@@ -5,15 +5,16 @@ import { landingDarkRaised } from "@/lib/homeLandingDarkTheme";
 import { cn } from "@/lib/utils";
 
 const cardVariants = cva(
-  "rounded-2xl border text-card-foreground shadow-[0_1px_2px_rgba(0,0,0,0.04)]",
+  "rounded-continuous border text-card-foreground shadow-soft",
   {
   variants: {
     variant: {
       default: "bg-card",
       mixed: cn(
-        "border-slate-400/55 bg-gradient-to-br from-slate-100 via-slate-200 to-slate-300/95 shadow-sm",
+        "border-slate-400/55 bg-gradient-to-br from-slate-100 via-slate-200 to-slate-300/95 shadow-raised",
         landingDarkRaised
       ),
+      glass: "eg-glass-panel border-[color:var(--glass-border-soft)] text-foreground",
     },
   },
   defaultVariants: {

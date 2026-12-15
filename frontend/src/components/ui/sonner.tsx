@@ -18,7 +18,7 @@ const Toaster = ({ ...props }: ToasterProps) => {
         duration: 2000,
         classNames: {
           toast:
-            "group toast group-[.toaster]:rounded-2xl group-[.toaster]:bg-background/92 group-[.toaster]:text-foreground group-[.toaster]:border-border group-[.toaster]:shadow-sm group-[.toaster]:backdrop-blur-xl",
+            "group toast group-[.toaster]:rounded-continuous group-[.toaster]:bg-[color:var(--glass-fill-strong)] group-[.toaster]:text-foreground group-[.toaster]:border-[color:var(--glass-border-soft)] group-[.toaster]:shadow-glass group-[.toaster]:backdrop-blur-glass",
           description: "group-[.toast]:text-muted-foreground",
           actionButton:
             "group-[.toast]:bg-primary group-[.toast]:text-primary-foreground",

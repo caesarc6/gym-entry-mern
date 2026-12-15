@@ -81,16 +81,12 @@ export const HeroHeader = () => {
 
   const lightNavSurface = !isGuestHome && currentTheme === "light";
   const mobileDrawerSurfaceClassName =
-    currentTheme === "light"
-      ? "border-zinc-200 bg-white/90 text-zinc-900 shadow-zinc-900/20 backdrop-blur-xl"
-      : currentTheme === "dark-blue"
-        ? "border-blue-300/10 bg-slate-950/95 text-blue-50 shadow-black/40 backdrop-blur-xl"
-        : "border-white/10 bg-zinc-950/95 text-zinc-100 shadow-black/40 backdrop-blur-xl";
-  const mobileDrawerOptionTextClassName = "text-xs font-medium";
+    "border-[color:var(--glass-border-soft)] bg-[color:var(--glass-fill-strong)] text-foreground shadow-glass backdrop-blur-glass";
+  const mobileDrawerOptionTextClassName = "text-xs font-medium tracking-eg";
   const mobileDrawerItemClassName = cn(
     mobileDrawerOptionTextClassName,
     isLightTheme
-      ? "text-gray-600 hover:text-gray-900 hover:bg-gray-100"
+      ? "text-gray-600 hover:text-gray-900 hover:bg-black/[0.04]"
       : currentTheme === "dark-blue"
         ? "text-blue-100/80 hover:text-blue-100 hover:bg-blue-400/10"
         : "text-gray-300 hover:text-blue-300 hover:bg-white/10",
@@ -399,22 +395,18 @@ export const HeroHeader = () => {
       <nav ref={navRef} className="fixed z-20 w-full">
         <div
           className={cn(
-            "mx-auto max-w-7xl border-b px-6 py-[1px] pt-[constant(safe-area-inset-top)] pt-[env(safe-area-inset-top)] backdrop-blur-xl lg:px-12",
+            "mx-auto max-w-7xl border-b px-6 py-[1px] pt-[constant(safe-area-inset-top)] pt-[env(safe-area-inset-top)] lg:px-12",
             isGuestHome
-              ? "border-[rgb(39_39_42_/_6%)]"
-              : currentTheme === "light"
-                ? "border-zinc-200/80 shadow-sm"
-                : currentTheme === "dark-black"
-                  ? "border-neutral-800/55"
-                  : currentTheme === "dark-blue"
-                    ? "border-[rgb(39_39_42_/_6%)]"
-                    : "border-[rgb(39_39_42_/_6%)]",
+              ? "border-[rgb(39_39_42_/_6%)] backdrop-blur-xl"
+              : "eg-glass-chrome border-[color:var(--glass-border-soft)]",
           )}
           style={{
-            backgroundColor: hexAlpha(
-              paintHex,
-              !isGuestHome && currentTheme === "light" ? 0.92 : 0.88
-            ),
+            backgroundColor: isGuestHome
+              ? hexAlpha(paintHex, 0.88)
+              : hexAlpha(
+                  paintHex,
+                  currentTheme === "light" ? 0.78 : 0.62
+                ),
             transition:
               prefersReducedMotion || isGuestHome
                 ? undefined

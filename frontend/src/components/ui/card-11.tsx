@@ -60,7 +60,7 @@ const Card11 = ({
           placeholder="Push day"
           value={sessionTitle}
           onChange={(e) => onSessionTitleChange(e.target.value)}
-          className="mt-2 h-12 w-full min-w-0 rounded-full border border-workout-input bg-transparent px-4 text-sm font-medium text-foreground outline-none transition-colors placeholder:font-normal placeholder:text-muted-foreground shadow-sm focus-visible:border-foreground/40 dark:shadow-md"
+          className="mt-2 h-12 w-full min-w-0 rounded-full border border-workout-input bg-transparent px-4 text-sm font-medium tracking-eg text-foreground outline-none transition-colors duration-eg ease-eg placeholder:font-normal placeholder:text-muted-foreground shadow-soft focus-visible:border-foreground/40"
         />
       </div>
 
@@ -70,7 +70,7 @@ const Card11 = ({
           role="button"
           tabIndex={0}
           className={cn(
-            "relative w-full cursor-pointer overflow-hidden rounded-2xl outline-none",
+            "relative w-full cursor-pointer overflow-hidden rounded-continuous outline-none",
             isImageHighlight && "ring-2 ring-foreground/30",
           )}
           style={{ aspectRatio: ENTRY_POST_MEDIA_ASPECT }}
@@ -115,7 +115,7 @@ const Card11 = ({
           placeholder={"Bench press 135lbs - 8 8 6\nDumbbell curls 15lbs - 10 10 10"}
           value={description}
           onChange={(e) => onDescriptionChange(e.target.value)}
-          className="mt-2 min-h-[10rem] w-full resize-y rounded-2xl border border-workout-input bg-transparent px-4 py-3 text-[15px] leading-relaxed text-foreground outline-none transition-colors placeholder:text-muted-foreground shadow-sm focus-visible:border-foreground/40 dark:shadow-md"
+          className="mt-2 min-h-[10rem] w-full resize-y rounded-continuous border border-workout-input bg-transparent px-4 py-3 text-[15px] leading-relaxed tracking-eg text-foreground outline-none transition-colors duration-eg ease-eg placeholder:text-muted-foreground shadow-soft focus-visible:border-foreground/40"
         />
       </div>
 

@@ -729,7 +729,7 @@ const SettingsPage = () => {
                   border="1px solid"
                   borderColor={colors.borderColorInput}
                   borderRadius="full"
-                  boxShadow="0 10px 30px rgba(0, 0, 0, 0.14)"
+                  boxShadow="var(--shadow-raised)"
                   transform={
                     themeThumbWidth
                       ? `translateX(${activeThemeX}px)`
