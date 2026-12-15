@@ -13,7 +13,7 @@ import { landingDarkPill } from "../lib/homeLandingDarkTheme";
 import { cn } from "../lib/utils";
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 16 },
+  hidden: { opacity: 0, y: 22 },
   visible: { opacity: 1, y: 0 },
 };
 
@@ -41,9 +41,9 @@ function Reveal({ children, className, delay = 0 }) {
       variants={fadeUp}
       initial="hidden"
       whileInView="visible"
-      viewport={{ once: true, amount: 0.22 }}
+      viewport={{ once: true, amount: 0.2 }}
       transition={{
-        duration: 0.5,
+        duration: 0.9,
         ease: [0.22, 1, 0.36, 1],
         delay,
       }}
@@ -52,6 +52,9 @@ function Reveal({ children, className, delay = 0 }) {
     </motion.div>
   );
 }
+
+const featureCardClass =
+  "flex h-full min-h-[320px] flex-col justify-between gap-6 overflow-hidden p-6 md:min-h-[340px] md:p-8";
 
 export function HomeLandingFeatures() {
   return (
@@ -75,12 +78,9 @@ export function HomeLandingFeatures() {
           </p>
         </Reveal>
 
-        <div className="mt-12 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-          <Reveal className="h-full p-6 md:p-8" delay={0.04}>
-            <Card
-              variant="mixed"
-              className="flex h-full min-h-[280px] flex-col justify-between gap-6 md:min-h-[340px]"
-            >
+        <div className="mt-12 grid auto-rows-fr grid-cols-1 items-stretch gap-3 md:grid-cols-3">
+          <Reveal className="h-full" delay={0.08}>
+            <Card variant="mixed" className={featureCardClass}>
               <div className="space-y-2">
                 <h3 className="font-medium text-foreground">
                   One flow for training
@@ -124,11 +124,8 @@ export function HomeLandingFeatures() {
             </Card>
           </Reveal>
 
-          <Reveal className="h-full p-6 md:p-8" delay={0.1}>
-            <Card
-              variant="mixed"
-              className="flex h-full min-h-[280px] flex-col justify-between overflow-hidden md:min-h-[340px]"
-            >
+          <Reveal className="h-full" delay={0.18}>
+            <Card variant="mixed" className={featureCardClass}>
               <div className="space-y-2">
                 <h3 className="font-medium text-foreground">
                   Progress you can feel
@@ -147,22 +144,11 @@ export function HomeLandingFeatures() {
             </Card>
           </Reveal>
 
-          {/* On 2-col layouts (sm–lg), the third card sits alone on row 2 — center it */}
-          <Reveal
-            className="sm:col-span-2 lg:col-span-1 flex justify-center px-2 sm:px-4 lg:px-0"
-            delay={0.16}
-          >
-            <Card
-              variant="mixed"
-              className={cn(
-                "p-6 md:p-8",
-                "flex min-h-[280px] w-full flex-col justify-between overflow-hidden md:min-h-[340px]",
-                "sm:max-w-[min(100%,calc((100%-0.75rem)*0.58))] lg:max-w-none",
-              )}
-            >
+          <Reveal className="h-full" delay={0.28}>
+            <Card variant="mixed" className={featureCardClass}>
               <div className="space-y-2">
                 <h3 className="font-medium text-foreground">Simple by design</h3>
-                <p className="mt-2 text-sm text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Fewer menus, faster logging—built for the gym floor.
                 </p>
               </div>

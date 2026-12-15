@@ -11,16 +11,19 @@ const previewTile = cn(
 );
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 18 },
+  hidden: { opacity: 0, y: 24 },
   visible: { opacity: 1, y: 0 },
 };
 
 const stagger = {
   hidden: {},
   visible: {
-    transition: { staggerChildren: 0.08, delayChildren: 0.06 },
+    transition: { staggerChildren: 0.14, delayChildren: 0.12 },
   },
 };
+
+const easeOut = [0.22, 1, 0.36, 1];
+const slowFade = { duration: 0.9, ease: easeOut };
 
 export default function ProductPreviewSection() {
   const reduceMotion = useReducedMotion();
@@ -43,21 +46,21 @@ export default function ProductPreviewSection() {
           >
             <motion.p
               variants={fadeUp}
-              transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+              transition={slowFade}
               className="text-sm font-medium uppercase tracking-wide text-muted-foreground"
             >
               Product preview
             </motion.p>
             <motion.h2
               variants={fadeUp}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              transition={slowFade}
               className="text-balance font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl"
             >
               Train smarter, see real progress
             </motion.h2>
             <motion.p
               variants={fadeUp}
-              transition={{ duration: 0.5, ease: [0.22, 1, 0.36, 1] }}
+              transition={slowFade}
               className="text-balance text-muted-foreground leading-relaxed"
             >
               Quick logging, clear trends, and a social feed that keeps you
@@ -68,7 +71,7 @@ export default function ProductPreviewSection() {
               <motion.div
                 className={previewTile}
                 variants={fadeUp}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                transition={slowFade}
               >
                 <Activity className="h-5 w-5 text-primary" strokeWidth={1.75} />
                 <div>
@@ -83,7 +86,7 @@ export default function ProductPreviewSection() {
               <motion.div
                 className={previewTile}
                 variants={fadeUp}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                transition={slowFade}
               >
                 <BarChart3 className="h-5 w-5 text-primary" strokeWidth={1.75} />
                 <div>
@@ -98,7 +101,7 @@ export default function ProductPreviewSection() {
               <motion.div
                 className={previewTile}
                 variants={fadeUp}
-                transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                transition={slowFade}
               >
                 <Users className="h-5 w-5 text-primary" strokeWidth={1.75} />
                 <div>
@@ -116,7 +119,10 @@ export default function ProductPreviewSection() {
           <motion.div
             {...motionProps}
             variants={fadeUp}
-            transition={{ duration: 0.55, ease: [0.22, 1, 0.36, 1], delay: reduceMotion ? 0 : 0.12 }}
+            transition={{
+              ...slowFade,
+              delay: reduceMotion ? 0 : 0.2,
+            }}
           >
             <Card
               className={cn(
@@ -156,9 +162,9 @@ export default function ProductPreviewSection() {
                     }
                     viewport={{ once: true, amount: 0.6 }}
                     transition={{
-                      duration: 0.65,
-                      ease: [0.22, 1, 0.36, 1],
-                      delay: 0.18,
+                      duration: 1.05,
+                      ease: easeOut,
+                      delay: 0.28,
                     }}
                   />
                   <div className="mt-3 text-xs text-muted-foreground">

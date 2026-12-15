@@ -90,7 +90,8 @@
     --leading-tight: 1.2;
     --leading-snug: 1.35;
 
-    --background: 0 0% 100%;
+    /* Soft cool page canvas — less harsh than pure white (iOS-adjacent). */
+    --background: 215 18% 96.5%;
     --foreground: 210 17.9% 54.1%;
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
@@ -109,6 +110,7 @@
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;
+    --landing-canvas: 215 18% 96.5%;
 
     /* Workout feed — WorkoutCard, pagination (Chakra via useThemeColors) */
     --workout-text-primary: 210 17.9% 54.1%;
@@ -205,6 +207,7 @@
 
     /* Align with --card 220 28% 9% (#11151d) — slightly richer for hero depth */
     --hero-surface-dark: #121721;
+    --landing-canvas: var(--background);
   }
 
   /* Dark Black Theme */

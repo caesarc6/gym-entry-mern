@@ -64,12 +64,12 @@ export const Hero = ({ appGuestMarketing = false }) => {
             speed={10}
           />
         </div>
-        {/* Soft handoff into workflow page background (no hard marketing cut). */}
+        {/* Soft handoff into landing/page canvas (no hard marketing cut). */}
         <div
           className="absolute inset-x-0 bottom-0 h-40 sm:h-52"
           style={{
             background:
-              "linear-gradient(to bottom, transparent, hsl(var(--background)))",
+              "linear-gradient(to bottom, transparent, hsl(var(--landing-canvas, var(--background))))",
           }}
         />
       </div>
