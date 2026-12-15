@@ -13,10 +13,10 @@ export default function AuthScreenLayout({ children, className }) {
       {/* Soft depth plane so frosted auth glass has something to refract. */}
       <div
         aria-hidden
-        className="pointer-events-none absolute inset-0 -z-10 opacity-100 dark:opacity-90"
+        className="pointer-events-none absolute inset-0 -z-10"
         style={{
           background:
-            "radial-gradient(120% 80% at 50% -10%, color-mix(in srgb, var(--hero-surface-dark, #071c2c) 14%, transparent), transparent 58%), radial-gradient(85% 55% at 100% 110%, color-mix(in srgb, var(--hero-surface-light, #2c3d4c) 16%, transparent), transparent 52%)",
+            "radial-gradient(110% 70% at 50% -5%, color-mix(in srgb, var(--hero-surface-light, #2c3d4c) 34%, transparent), transparent 62%), radial-gradient(90% 55% at 0% 100%, color-mix(in srgb, var(--hero-surface-dark, #071c2c) 22%, transparent), transparent 55%), radial-gradient(70% 45% at 100% 80%, color-mix(in srgb, var(--hero-surface-light, #2c3d4c) 18%, transparent), transparent 50%)",
         }}
       />
       <div

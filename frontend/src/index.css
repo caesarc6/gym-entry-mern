@@ -54,10 +54,10 @@
     --glass-blur: var(--blur-xl);
     --overlay-blur: var(--blur-md);
 
-    --glass-fill: rgba(255, 255, 255, 0.52);
-    --glass-fill-strong: rgba(255, 255, 255, 0.74);
+    --glass-fill: rgba(255, 255, 255, 0.42);
+    --glass-fill-strong: rgba(255, 255, 255, 0.58);
     --glass-fill-subtle: rgba(255, 255, 255, 0.22);
-    --glass-fill-chrome: rgba(250, 250, 252, 0.78);
+    --glass-fill-chrome: rgba(250, 250, 252, 0.68);
     --glass-border: rgba(255, 255, 255, 0.42);
     --glass-border-soft: rgba(15, 23, 42, 0.08);
     --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.55);
