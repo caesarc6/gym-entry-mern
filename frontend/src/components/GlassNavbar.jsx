@@ -473,12 +473,13 @@ export default function GlassNavbar({ alwaysVisible = false }) {
 
   const barStyle = prefersReducedMotion
     ? {
-        backgroundColor: hexAlpha(paintHex, 0.45),
-        boxShadow: `0 8px 32px ${hexAlpha(paintHex, 0.25)}`,
+        // Theme paint tints liquid glass without replacing the token stack.
+        backgroundColor: hexAlpha(paintHex, 0.42),
+        boxShadow: "var(--glass-highlight), var(--glass-shadow-dock)",
       }
     : {
-        backgroundColor: hexAlpha(paintHex, 0.45),
-        boxShadow: `0 8px 32px ${hexAlpha(paintHex, 0.25)}`,
+        backgroundColor: hexAlpha(paintHex, 0.42),
+        boxShadow: "var(--glass-highlight), var(--glass-shadow-dock)",
         transition,
       };
 
@@ -500,9 +501,8 @@ export default function GlassNavbar({ alwaysVisible = false }) {
       <div
         className={cn(
           "pointer-events-auto relative inline-flex w-fit items-end justify-center gap-2",
-          "touch-none select-none rounded-[22px] border border-white/25 px-5",
-          "bg-white/12 backdrop-blur-2xl supports-[backdrop-filter]:bg-white/8",
-          "shadow-[inset_0_1px_0_0_rgba(255,255,255,0.32)]",
+          "eg-glass-dock touch-none select-none px-5",
+          "supports-[backdrop-filter]:bg-[color-mix(in_srgb,var(--glass-fill)_70%,transparent)]",
           expanded ? "pb-2 pt-3" : "py-2.5",
         )}
         style={barStyle}

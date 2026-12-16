@@ -23,10 +23,11 @@ const theme = extendTheme({
     },
   },
   radii: {
-    md: "0.75rem",
-    lg: "0.875rem",
-    xl: "1.125rem",
-    "2xl": "1.375rem",
+    md: "var(--radius-sm)",
+    lg: "var(--radius)",
+    xl: "var(--radius-continuous)",
+    "2xl": "var(--radius-2xl)",
+    "3xl": "var(--radius-3xl)",
   },
   colors: {
     silver: {
@@ -109,18 +110,17 @@ const theme = extendTheme({
     Toast: {
       baseStyle: {
         container: {
-          bg: "white",
+          bg: "var(--glass-fill-strong)",
           color: "silver.800",
-          borderRadius: "2xl",
-          boxShadow:
-            "0 10px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04)",
-          border: "1px solid",
-          borderColor: "silver.200",
-          backdropFilter: "blur(10px)",
+          borderRadius: "xl",
+          boxShadow: "var(--glass-highlight-soft), var(--shadow-raised)",
+          border: "1px solid var(--glass-border-soft)",
+          backdropFilter: "blur(var(--glass-blur)) saturate(1.3)",
+          WebkitBackdropFilter: "blur(var(--glass-blur)) saturate(1.3)",
           _dark: {
-            bg: "silver.800",
+            bg: "var(--glass-fill-strong)",
             color: "silver.100",
-            borderColor: "silver.700",
+            borderColor: "var(--glass-border)",
           },
         },
         title: {
@@ -220,22 +220,26 @@ const theme = extendTheme({
     Modal: {
       baseStyle: {
         overlay: {
-          bg: "blackAlpha.700",
-          backdropFilter: "blur(10px)",
+          bg: "var(--overlay-scrim)",
+          backdropFilter: "blur(var(--overlay-blur)) saturate(1.2)",
+          WebkitBackdropFilter: "blur(var(--overlay-blur)) saturate(1.2)",
         },
         dialog: {
           borderRadius: "2xl",
-          border: "1px solid hsl(var(--border))",
-          bg: "hsl(var(--workout-card))",
-          boxShadow: "none",
+          border: "1px solid var(--glass-border-soft)",
+          bg: "color-mix(in srgb, hsl(var(--workout-card)) 88%, transparent)",
+          boxShadow: "var(--glass-highlight-soft), var(--shadow-float)",
+          backdropFilter: "blur(var(--blur-lg)) saturate(1.25)",
+          WebkitBackdropFilter: "blur(var(--blur-lg)) saturate(1.25)",
           maxH: { base: "80vh", md: "85vh" },
           my: { base: 4, md: 10 },
           mx: { base: 4, md: 0 },
+          overflow: "hidden",
         },
         header: {
           fontWeight: "500",
           fontSize: "lg",
-          letterSpacing: "-0.02em",
+          letterSpacing: "var(--tracking-tight)",
           color: "hsl(var(--workout-text-primary))",
           py: { base: 4, md: 5 },
           px: { base: 5, md: 6 },

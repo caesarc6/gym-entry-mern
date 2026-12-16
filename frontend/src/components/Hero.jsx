@@ -7,9 +7,9 @@ import { HERO_OUTLINE_CTA_BUTTON_CLASSNAME } from "../lib/heroCtaButtonClasses";
 import { cn } from "../lib/utils";
 import { useTheme } from "../contexts/ThemeContext";
 
-/** Light: prior blue-950 / blue-300. Dark: muted navy-slate (no washed blue-300 glow). */
-const HERO_BLOB_LIGHT = { primary: "#172554", secondary: "#93c5fd", opacity: 0.55, blur: 88 };
-const HERO_BLOB_DARK = { primary: "#0c1b2a", secondary: "#1e3f5c", opacity: 0.28, blur: 72 };
+/** Blobs stay in the workflow slate family (near card/hero tokens), not a loud blue. */
+const HERO_BLOB_LIGHT = { primary: "#2a3440", secondary: "#8b9aab", opacity: 0.4, blur: 88 };
+const HERO_BLOB_DARK = { primary: "#0e131c", secondary: "#1a2433", opacity: 0.35, blur: 72 };
 
 const GUEST_PREVIEW = [
   {
@@ -46,13 +46,13 @@ export const Hero = ({ appGuestMarketing = false }) => {
 
   return (
     <section
-      className="relative isolate w-full min-w-0 overflow-hidden bg-[var(--hero-surface-light,#2c3d4c)] dark:bg-[var(--hero-surface-dark,#071c2c)]"
+      className="relative isolate w-full min-w-0 overflow-hidden bg-[var(--hero-surface-light,#3a4552)] dark:bg-[var(--hero-surface-dark,#121721)]"
     >
       <div
         aria-hidden="true"
         className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
       >
-        <div className="absolute inset-0 bg-[var(--hero-surface-light,#2c3d4c)] dark:bg-[var(--hero-surface-dark,#071c2c)]">
+        <div className="absolute inset-0 bg-[var(--hero-surface-light,#3a4552)] dark:bg-[var(--hero-surface-dark,#121721)]">
           <LiquidBlob
             className="pointer-events-none"
             interactive={false}
@@ -64,6 +64,14 @@ export const Hero = ({ appGuestMarketing = false }) => {
             speed={10}
           />
         </div>
+        {/* Soft handoff into landing/page canvas — keep short so the hero plane stays dominant. */}
+        <div
+          className="absolute inset-x-0 bottom-0 h-24 sm:h-28"
+          style={{
+            background:
+              "linear-gradient(to bottom, transparent, hsl(var(--landing-canvas, var(--background))))",
+          }}
+        />
       </div>
 
       <main className="relative z-10 overflow-hidden">
@@ -73,7 +81,7 @@ export const Hero = ({ appGuestMarketing = false }) => {
               "relative",
               appGuestMarketing
                 ? "flex min-h-[calc(100dvh-5.5rem-env(safe-area-inset-top,0px))] flex-col justify-center pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 sm:pt-10"
-                : "min-h-[76vh] pb-36 pt-32 sm:min-h-[82vh] sm:pb-44 sm:pt-36",
+                : "flex min-h-dvh flex-col justify-center pb-24 pt-28 sm:pb-28 sm:pt-32",
             )}
           >
             <div className="relative z-10 mx-auto w-full max-w-5xl px-6">

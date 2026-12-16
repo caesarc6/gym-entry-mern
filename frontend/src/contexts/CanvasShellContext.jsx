@@ -17,7 +17,8 @@ import {
 const CanvasShellContext = createContext(null);
 
 export const CANVAS_HEX = {
-  light: "#ebecef",
+  /* Match softened light --background (~215 18% 96.5%) */
+  light: "#f1f3f6",
   dark: "#070708",
   "dark-black": "#080809",
   "dark-blue": "#050508",

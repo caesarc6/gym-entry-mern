@@ -8,13 +8,90 @@
   :root {
     /* Short polish motion for media fades + primary UI transitions. */
     --ui-motion-duration: 200ms;
-    --ui-motion-ease: ease;
+    --ui-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+    --ui-motion-ease-soft: cubic-bezier(0.32, 0.72, 0, 1);
+    --ui-press-scale: 0.985;
 
     /* Instagram Sans is proprietary; Inter is the closest licensed UI match (also ≈ SF Pro). */
     --font-sans: "Instagram Sans", "Inter Variable", "Inter", -apple-system,
       BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, Helvetica, Arial,
       sans-serif;
-    --background: 0 0% 100%;
+
+    /*
+     * iOS 27 / Liquid Glass token set — prefer these over one-off magic numbers.
+     * Spacing (4pt grid), continuous radii, blur, glass fills, depth, type.
+     */
+    --space-1: 0.25rem;
+    --space-2: 0.5rem;
+    --space-3: 0.75rem;
+    --space-4: 1rem;
+    --space-5: 1.25rem;
+    --space-6: 1.5rem;
+    --space-7: 1.75rem;
+    --space-8: 2rem;
+    --space-10: 2.5rem;
+    --space-12: 3rem;
+    --space-16: 4rem;
+
+    --radius-xs: 0.5rem;
+    --radius-sm: 0.75rem;
+    --radius-md: 1rem;
+    --radius-lg: 1.25rem;
+    --radius-xl: 1.5rem;
+    --radius-2xl: 1.75rem;
+    --radius-3xl: 2.125rem;
+    --radius-continuous: 1.375rem;
+    --radius-dock: 1.375rem;
+    --radius-pill: 9999px;
+    /* Shared shadcn radius (Tailwind rounded-lg / Chakra cascade). */
+    --radius: var(--radius-lg);
+
+    --blur-sm: 8px;
+    --blur-md: 16px;
+    --blur-lg: 24px;
+    --blur-xl: 40px;
+    --blur-2xl: 64px;
+    --glass-blur: var(--blur-xl);
+    --overlay-blur: var(--blur-md);
+
+    --glass-fill: rgba(255, 255, 255, 0.42);
+    --glass-fill-strong: rgba(255, 255, 255, 0.58);
+    --glass-fill-subtle: rgba(255, 255, 255, 0.22);
+    --glass-fill-chrome: rgba(250, 250, 252, 0.68);
+    --glass-border: rgba(255, 255, 255, 0.42);
+    --glass-border-soft: rgba(15, 23, 42, 0.08);
+    --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.55);
+    --glass-highlight-soft: inset 0 0.5px 0 0 rgba(255, 255, 255, 0.35);
+    --glass-shadow: 0 10px 40px rgba(15, 23, 42, 0.1),
+      0 2px 8px rgba(15, 23, 42, 0.04);
+    --glass-shadow-dock: 0 12px 40px rgba(15, 23, 42, 0.14),
+      0 2px 10px rgba(15, 23, 42, 0.06);
+
+    --shadow-soft: 0 1px 2px rgba(15, 23, 42, 0.04),
+      0 4px 16px rgba(15, 23, 42, 0.04);
+    --shadow-raised: 0 4px 24px rgba(15, 23, 42, 0.08),
+      0 1px 3px rgba(15, 23, 42, 0.04);
+    --shadow-float: 0 16px 48px rgba(15, 23, 42, 0.14),
+      0 4px 12px rgba(15, 23, 42, 0.06);
+    --shadow-press: 0 1px 2px rgba(15, 23, 42, 0.06);
+
+    --overlay-scrim: rgba(0, 0, 0, 0.42);
+
+    --text-2xs: 0.625rem;
+    --text-xs: 0.6875rem;
+    --text-sm: 0.8125rem;
+    --text-base: 0.9375rem;
+    --text-lg: 1.0625rem;
+    --text-xl: 1.25rem;
+    --text-2xl: 1.5rem;
+    --text-3xl: 1.875rem;
+    --tracking-tight: -0.022em;
+    --tracking-display: -0.03em;
+    --leading-tight: 1.2;
+    --leading-snug: 1.35;
+
+    /* Soft cool page canvas — less harsh than pure white (iOS-adjacent). */
+    --background: 215 18% 96.5%;
     --foreground: 210 17.9% 54.1%;
     --card: 0 0% 100%;
     --card-foreground: 222.2 84% 4.9%;
@@ -33,7 +110,7 @@
     --border: 214.3 31.8% 91.4%;
     --input: 214.3 31.8% 91.4%;
     --ring: 222.2 84% 4.9%;
-    --radius: 0.875rem;
+    --landing-canvas: 215 18% 96.5%;
 
     /* Workout feed — WorkoutCard, pagination (Chakra via useThemeColors) */
     --workout-text-primary: 210 17.9% 54.1%;
@@ -56,9 +133,12 @@
     --workout-modal-button-text: 210 17.9% 54.1%;
     --workout-modal-button-border: 214.3 31.8% 91.4%;
 
-    /* Guest / marketing hero plane (light keeps branded slate under white type) */
-    --hero-surface-light: #2c3d4c;
-    --hero-surface-dark: #071c2c;
+    /*
+     * Guest hero plane — same family as workflow card/canvas so the landing
+     * doesn't feel like a separate marketing theme. White type still reads.
+     */
+    --hero-surface-light: #3a4552;
+    --hero-surface-dark: #121721;
   }
 
   /* Page canvas is neutral black; cards/accents keep blue-slate colorway */
@@ -83,6 +163,28 @@
     --input: 217.2 32.6% 17.5%;
     --ring: 212.7 26.8% 83.9%;
 
+    /* Liquid glass — dark / visionOS-adjacent translucency */
+    --glass-fill: rgba(22, 24, 28, 0.55);
+    --glass-fill-strong: rgba(22, 24, 28, 0.78);
+    --glass-fill-subtle: rgba(255, 255, 255, 0.08);
+    --glass-fill-chrome: rgba(12, 14, 18, 0.72);
+    --glass-border: rgba(255, 255, 255, 0.16);
+    --glass-border-soft: rgba(255, 255, 255, 0.08);
+    --glass-highlight: inset 0 1px 0 0 rgba(255, 255, 255, 0.22);
+    --glass-highlight-soft: inset 0 0.5px 0 0 rgba(255, 255, 255, 0.14);
+    --glass-shadow: 0 12px 40px rgba(0, 0, 0, 0.45),
+      0 2px 8px rgba(0, 0, 0, 0.25);
+    --glass-shadow-dock: 0 14px 44px rgba(0, 0, 0, 0.5),
+      0 2px 10px rgba(0, 0, 0, 0.28);
+    --shadow-soft: 0 1px 2px rgba(0, 0, 0, 0.2),
+      0 6px 20px rgba(0, 0, 0, 0.18);
+    --shadow-raised: 0 8px 28px rgba(0, 0, 0, 0.35),
+      0 2px 6px rgba(0, 0, 0, 0.2);
+    --shadow-float: 0 20px 56px rgba(0, 0, 0, 0.5),
+      0 6px 16px rgba(0, 0, 0, 0.3);
+    --shadow-press: 0 1px 2px rgba(0, 0, 0, 0.35);
+    --overlay-scrim: rgba(0, 0, 0, 0.55);
+
     --workout-text-primary: 0 0% 100%;
     --workout-text-muted: 0 0% 56.9%;
     --workout-text-subtle: 212 6% 48.8%;
@@ -103,7 +205,9 @@
     --workout-modal-button-text: 0 0% 100%;
     --workout-modal-button-border: 220 3.1% 19%;
 
-    --hero-surface-dark: #071c2c;
+    /* Align with --card 220 28% 9% (#11151d) — slightly richer for hero depth */
+    --hero-surface-dark: #121721;
+    --landing-canvas: var(--background);
   }
 
   /* Dark Black Theme */
@@ -127,6 +231,12 @@
     --border: 0 0% 20%;
     --input: 0 0% 20%;
     --ring: 0 0% 83.9%;
+
+    --glass-fill: rgba(18, 18, 18, 0.58);
+    --glass-fill-strong: rgba(18, 18, 18, 0.82);
+    --glass-fill-chrome: rgba(10, 10, 10, 0.78);
+    --glass-border: rgba(255, 255, 255, 0.12);
+    --hero-surface-dark: #141414;
   }
 
   /* Dark Blue theme: neutral page bg; blue-tinted surfaces */
@@ -150,6 +260,13 @@
     --border: 220 80% 16%;
     --input: 220 80% 16%;
     --ring: 220 30% 83.9%;
+
+    --glass-fill: rgba(8, 14, 28, 0.58);
+    --glass-fill-strong: rgba(8, 14, 28, 0.8);
+    --glass-fill-chrome: rgba(5, 10, 20, 0.76);
+    --glass-border: rgba(147, 197, 253, 0.14);
+    /* Match dark-blue card (~220 100% 6%) */
+    --hero-surface-dark: #000a1f;
   }
 }
 
@@ -171,7 +288,8 @@
     min-height: 100%;
     font-family: var(--font-sans);
     font-optical-sizing: auto;
-    letter-spacing: -0.011em;
+    letter-spacing: var(--tracking-tight);
+    font-size: var(--text-base);
   }
 
   button,
@@ -355,10 +473,69 @@ html.theme-chrome-transition .landing-no-theme-chrome-fade *::after {
 
 /* iOS nav titles + Instagram wordmark treatment */
 .nav-wordmark {
-  font-size: 1.0625rem;
+  font-size: var(--text-lg);
   font-weight: 600;
-  letter-spacing: -0.03em;
-  line-height: 1.2;
+  letter-spacing: var(--tracking-display);
+  line-height: var(--leading-tight);
+}
+
+/*
+ * Liquid Glass surfaces — shared chrome (tab bar, headers, panels, toasts).
+ * Prefer these utilities over ad-hoc backdrop-blur / rgba fills.
+ */
+.eg-glass {
+  background-color: var(--glass-fill);
+  border: 1px solid var(--glass-border);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+}
+
+.eg-glass-chrome {
+  background-color: var(--glass-fill-chrome);
+  border-color: var(--glass-border-soft);
+  box-shadow: var(--glass-highlight-soft), var(--shadow-soft);
+  -webkit-backdrop-filter: blur(var(--blur-xl)) saturate(1.4);
+  backdrop-filter: blur(var(--blur-xl)) saturate(1.4);
+}
+
+.eg-glass-dock {
+  background-color: var(--glass-fill);
+  border: 1px solid var(--glass-border);
+  border-radius: var(--radius-dock);
+  box-shadow: var(--glass-highlight), var(--glass-shadow-dock);
+  -webkit-backdrop-filter: blur(var(--blur-2xl)) saturate(1.45);
+  backdrop-filter: blur(var(--blur-2xl)) saturate(1.45);
+}
+
+.eg-glass-panel {
+  background-color: var(--glass-fill-strong);
+  border: 1px solid var(--glass-border-soft);
+  border-radius: var(--radius-continuous);
+  box-shadow: var(--glass-highlight-soft), var(--shadow-raised);
+  -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(1.2);
+  backdrop-filter: blur(var(--blur-lg)) saturate(1.2);
+}
+
+.eg-pressable {
+  transition:
+    transform var(--ui-motion-duration) var(--ui-motion-ease),
+    box-shadow var(--ui-motion-duration) var(--ui-motion-ease),
+    background-color var(--ui-motion-duration) var(--ui-motion-ease),
+    border-color var(--ui-motion-duration) var(--ui-motion-ease),
+    opacity var(--ui-motion-duration) var(--ui-motion-ease);
+}
+
+.eg-pressable:active {
+  transform: scale(var(--ui-press-scale));
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .eg-pressable,
+  .eg-pressable:active {
+    transition: none;
+    transform: none;
+  }
 }
 
 @media (min-width: 768px) {

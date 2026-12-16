@@ -28,7 +28,7 @@ import ClaimedWorkoutsModal from "../components/ClaimedWorkoutsModal";
 import { useCustomToast } from "../hooks/useCustomToast";
 import { getCurrentAuthUser } from "../utils/auth";
 import { cn } from "../lib/utils";
-import { landingDarkMainCanvas } from "../lib/homeLandingDarkTheme";
+import { landingMainCanvas } from "../lib/homeLandingDarkTheme";
 import { isCapacitorNative as getIsCapacitorNative } from "../utils/isNativePlatform";
 import { feedPageLimit } from "../utils/feedPageLimit";
 import WorkoutHabitWidgetPreview from "../components/WorkoutHabitWidgetPreview";
@@ -808,7 +808,7 @@ const HomePage = () => {
           <Suspense fallback={null}>
             <Hero appGuestMarketing />
           </Suspense>
-          <footer className="border-t border-white/10 bg-[var(--hero-surface-light,#2c3d4c)] px-6 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] dark:bg-[var(--hero-surface-dark,#071c2c)]">
+          <footer className="border-t border-white/10 bg-[var(--hero-surface-light,#3a4552)] px-6 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] dark:bg-[var(--hero-surface-dark,#121721)]">
             <div className="mx-auto flex max-w-lg flex-col items-center justify-between gap-3 text-center text-xs text-zinc-300/90 sm:flex-row sm:text-left">
               <p>© 2026 Ethereal Gains</p>
               <div className="flex items-center gap-4">
@@ -832,33 +832,31 @@ const HomePage = () => {
         <div className="landing-no-theme-chrome-fade">
           <Suspense fallback={null}>
             <Hero />
-            <ProductPreviewSection />
           </Suspense>
-          <div
-            className={cn(
-              "w-full min-w-0 bg-gradient-to-br from-zinc-200/75 via-zinc-50 to-white",
-              landingDarkMainCanvas,
-            )}
-          >
+          {/* Same page canvas as Feed / Log / Settings — hero fades into this. */}
+          <div className={cn("w-full min-w-0", landingMainCanvas)}>
+            <Suspense fallback={null}>
+              <ProductPreviewSection />
+            </Suspense>
             <Container maxW="container.xl" className="text-center z-0 relative">
               <Suspense fallback={null}>
                 <HomeLandingSections />
               </Suspense>
             </Container>
-            <footer className="border-t border-slate-200/80 bg-white/80 py-6 dark:border-[#1e3f5c]/50 dark:bg-[#071c2c]/92">
+            <footer className="border-t border-border bg-background/80 py-6">
               <Container maxW="container.xl">
-                <div className="flex flex-col items-center justify-between gap-3 text-sm text-slate-700 dark:text-slate-300 sm:flex-row">
+                <div className="flex flex-col items-center justify-between gap-3 text-sm text-muted-foreground sm:flex-row">
                   <p>Copyright 2026 Ethereal Gains. All rights reserved.</p>
                   <div className="flex items-center gap-4">
                     <Link
                       to="/privacy-policy"
-                      className="font-medium text-slate-900 underline-offset-4 hover:underline dark:text-slate-100"
+                      className="font-medium text-foreground underline-offset-4 hover:underline"
                     >
                       Privacy Policy
                     </Link>
                     <Link
                       to="/terms-of-service"
-                      className="font-medium text-slate-900 underline-offset-4 hover:underline dark:text-slate-100"
+                      className="font-medium text-foreground underline-offset-4 hover:underline"
                     >
                       Terms of Service
                     </Link>
