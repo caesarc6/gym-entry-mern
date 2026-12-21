@@ -185,11 +185,17 @@ export function applyOptimisticWorkoutToSummary(summary, workout) {
 }
 
 /**
- * @param {{ bustCache?: boolean }} [options]
+ * @param {{ bustCache?: boolean, signal?: AbortSignal }} [options]
  * Pass bustCache after create/confirm so a private max-age habit response
  * cannot overwrite an optimistic App Group / in-app streak update.
+ * Cache-bust with a unique query param only. Cache-Control / Pragma request
+ * headers are not CORS-safelisted and the API allow-list omits them, so a
+ * cross-origin refresh (iOS WebView, Vite → deployed API) fails as Network Error.
  */
-export async function fetchWorkoutHabitSummary({ bustCache = false } = {}) {
+export async function fetchWorkoutHabitSummary({
+  bustCache = false,
+  signal,
+} = {}) {
   let calendarTz = "UTC";
   try {
     calendarTz =
@@ -201,11 +207,9 @@ export async function fetchWorkoutHabitSummary({ bustCache = false } = {}) {
   const response = await apiClient.get(API_ENDPOINTS.WORKOUT_HABIT_SUMMARY, {
     headers: {
       "x-workout-calendar-tz": calendarTz,
-      ...(bustCache
-        ? { "Cache-Control": "no-cache", Pragma: "no-cache" }
-        : {}),
     },
     ...(bustCache ? { params: { _ts: Date.now() } } : {}),
+    ...(signal ? { signal } : {}),
   });
   const data = response.data;
 

@@ -28,6 +28,24 @@ const CELL_BORDER_WIDTH = "2px";
 const HIGHLIGHT_BLUE = "var(--chakra-colors-blue-500)";
 const SCRUB_MOVE_THRESHOLD_PX = 6;
 
+const isHabitAbortError = (err, signal) =>
+  err?.code === "ERR_CANCELED" ||
+  err?.name === "CanceledError" ||
+  err?.name === "AbortError" ||
+  (Boolean(signal?.aborted) &&
+    (err?.code === "ERR_NETWORK" || err?.code === "ECONNABORTED"));
+
+const habitLoadErrorMessage = (err) => {
+  if (err?.code === "ERR_NETWORK" || err?.message === "Network Error") {
+    return "Couldn't load the streak tracker. Check your connection and try again.";
+  }
+  return (
+    err?.response?.data?.message ||
+    err?.message ||
+    "Unable to load habit widget"
+  );
+};
+
 const formatDayLabel = (ymdKey) => {
   if (!ymdKey) return "";
   const parts = String(ymdKey).split("-").map(Number);
@@ -164,6 +182,7 @@ export default function WorkoutHabitWidgetPreview({
 
   useEffect(() => {
     let ignore = false;
+    const ac = new AbortController();
     const idleIds = [];
     const timeoutIds = [];
 
@@ -196,7 +215,10 @@ export default function WorkoutHabitWidgetPreview({
           useProductStore.getState().workoutHabitSummary ||
             useProductStore.getState().workoutHabitOptimisticWorkout,
         );
-        const nextSummary = await fetchWorkoutHabitSummary({ bustCache });
+        const nextSummary = await fetchWorkoutHabitSummary({
+          bustCache,
+          signal: ac.signal,
+        });
         if (ignore) return;
         setWorkoutHabitSummary(nextSummary);
         if (!canSyncIosWidget) {
@@ -220,8 +242,13 @@ export default function WorkoutHabitWidgetPreview({
           }
         }, 2500);
       } catch (err) {
-        if (ignore) return;
-        setError(err?.message || "Unable to load habit widget");
+        if (ignore || isHabitAbortError(err, ac.signal)) return;
+        // Refresh already has a grid on screen. Keep that layout; a red
+        // "Network Error" under the tracker made pull-to-refresh look broken.
+        if (useProductStore.getState().workoutHabitSummary) {
+          return;
+        }
+        setError(habitLoadErrorMessage(err));
       } finally {
         if (!ignore) setIsLoading(false);
       }
@@ -234,6 +261,7 @@ export default function WorkoutHabitWidgetPreview({
 
     return () => {
       ignore = true;
+      ac.abort();
       if (typeof window !== "undefined" && "cancelIdleCallback" in window) {
         idleIds.forEach((id) => window.cancelIdleCallback(id));
       }
