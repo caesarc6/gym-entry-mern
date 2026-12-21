@@ -147,6 +147,9 @@ app.use(
       "Content-Type",
       "Authorization",
       "x-workout-calendar-tz",
+      // Older clients still send these on habit cache-bust refreshes.
+      "Cache-Control",
+      "Pragma",
     ],
   })
 );
