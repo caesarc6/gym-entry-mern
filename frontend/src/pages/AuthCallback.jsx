@@ -9,7 +9,7 @@ import {
   VStack,
 } from "@chakra-ui/react";
 import { LoadingIndicator } from "../components/loading";
-import { supabase } from "../supabase/supabase";
+import { supabase, SUPABASE_URL } from "../supabase/supabase";
 import { apiClient } from "../config/api";
 import { maybeMigrateAccount } from "../utils/migration";
 import {
@@ -83,7 +83,7 @@ const AuthCallback = () => {
         search: location.search,
         hash: location.hash,
         origin: window.location.origin,
-        supabaseUrl: import.meta.env.VITE_SUPABASE_URL,
+        supabaseUrl: SUPABASE_URL,
       };
       pushAuthDebug("AuthCallback: location", locationPayload);
 

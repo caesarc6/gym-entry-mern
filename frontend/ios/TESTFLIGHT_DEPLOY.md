@@ -5,6 +5,8 @@ Team: `34M67XKNV4`
 API: `https://gym-entry-mern.vercel.app`  
 Always sync with **no** live-reload: `npm run cap:sync:ios:store`
 
+The store sync builds the web assets on the machine that archives. Vite gitignores `frontend/.env`, so GitHub Actions has no `VITE_SUPABASE_*` unless those public client values are baked as defaults. The frontend falls back to the same public Supabase URL/anon key already used by Vercel and `backend/supabase/supabase.js`. `cap:sync:ios:store` fails if the production bundle is missing that host.
+
 ---
 
 ## 1. Run on your iPhone (USB)

@@ -5,7 +5,7 @@
 
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "../firebase";
-import { supabase } from "../supabase/supabase";
+import { supabase, SUPABASE_URL } from "../supabase/supabase";
 
 const isCapacitorNative =
   typeof window !== "undefined" &&
@@ -29,7 +29,7 @@ const withTimeout = (promise, timeoutMs, label) =>
 
 const getSupabaseStorageKey = () => {
   try {
-    const url = import.meta.env.VITE_SUPABASE_URL;
+    const url = SUPABASE_URL;
     if (!url) return null;
     const ref = new URL(url).hostname.split(".")[0];
     return ref ? `sb-${ref}-auth-token` : null;
