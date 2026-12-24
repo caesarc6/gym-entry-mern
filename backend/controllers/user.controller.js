@@ -363,7 +363,7 @@ export const updateUserPrivacy = async (req, res) => {
     const updatedUser = await User.findOneAndUpdate(
       buildUidQuery(String(req.user.uid || "").trim()),
       { $set: updateFields },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!updatedUser) {
@@ -642,7 +642,7 @@ export const updateUserProfile = async (req, res) => {
         await User.findOneAndUpdate(
           authUserQuery,
           { $set: { picture: profileImageUrl } },
-          { new: true }
+          { returnDocument: 'after' }
         );
         await cleanupReplacedImage({
           bucket: "user_profiles",
@@ -691,7 +691,7 @@ export const updateUserProfile = async (req, res) => {
         await User.findOneAndUpdate(
           authUserQuery,
           { $set: { picture: profileImageUrl } },
-          { new: true }
+          { returnDocument: 'after' }
         );
         await cleanupReplacedImage({
           bucket: "user_profiles",
@@ -726,7 +726,7 @@ export const updateUserProfile = async (req, res) => {
     const user = await User.findOneAndUpdate(
       authUserQuery,
       { $set: updateData },
-      { new: true, lean: true }
+      { returnDocument: 'after', lean: true }
     );
 
     if (!user) {
@@ -1301,7 +1301,7 @@ export const uploadBackgroundPicture = [
       const updatedUser = await User.findOneAndUpdate(
         buildUidQuery(String(user.uid || "").trim()),
         { backgroundPicture: publicUrl },
-        { new: true, lean: true }
+        { returnDocument: 'after', lean: true }
       );
 
       await cleanupReplacedImage({
@@ -1376,7 +1376,7 @@ export const uploadProfilePic = [
       const updatedUser = await User.findOneAndUpdate(
         buildUidQuery(String(user.uid || "").trim()),
         { picture: publicUrl },
-        { new: true, lean: true }
+        { returnDocument: 'after', lean: true }
       );
 
       await cleanupReplacedImage({
@@ -1622,7 +1622,7 @@ export const sendFollowRequest = async (req, res) => {
       },
       {
         upsert: true,
-        new: true,
+        returnDocument: 'after',
         setDefaultsOnInsert: true,
       }
     );
@@ -1712,7 +1712,7 @@ export const acceptFollowRequest = async (req, res) => {
           status: "pending",
         },
         { $set: { status: "approved" } },
-        { new: true }
+        { returnDocument: 'after' }
       )
         .populate("requester", "uid name username picture")
         .populate("recipient", "uid name username picture");

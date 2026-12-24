@@ -57,7 +57,7 @@ async function migrateUserData(firebaseUid, supabaseUid) {
           authProvider: "supabase"
         }
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
     console.log(`✅ Updated user model`);
 

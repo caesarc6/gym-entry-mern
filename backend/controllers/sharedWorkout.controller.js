@@ -529,7 +529,7 @@ export const deleteSharedWorkout = async (req, res) => {
     const template = await SharedWorkout.findOneAndUpdate(
       { _id: sharedWorkoutId, creatorUid: uid },
       { isActive: false },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     if (!template) {
@@ -1551,7 +1551,7 @@ export const claimPendingWorkouts = async (req, res) => {
           isRegisteredUser: true,
           assignedToEmail: normalizedEmail || assignment.assignedToEmail,
         },
-        { new: true }
+        { returnDocument: 'after' }
       ).populate("sharedWorkoutId", "workoutName description image creatorUid creatorName")
     );
 
