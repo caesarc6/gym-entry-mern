@@ -207,7 +207,7 @@ export async function syncWorkoutFromEntry(entry, userId) {
           createdAt: plain.createdAt || new Date(),
         },
       },
-      { upsert: true, new: true, runValidators: true },
+      { upsert: true, returnDocument: 'after', runValidators: true },
     );
   } catch (error) {
     // Concurrent upserts can still race the unique entryId index once.
@@ -215,7 +215,7 @@ export async function syncWorkoutFromEntry(entry, userId) {
       await Workout.findOneAndUpdate(
         { entryId: plain._id },
         { $set: fields },
-        { new: true, runValidators: true },
+        { returnDocument: 'after', runValidators: true },
       );
       return;
     }

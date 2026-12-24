@@ -163,7 +163,7 @@ export const linkFirebaseToSupabase = async (req, res) => {
           authProvider: "supabase",
         },
       },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     const migrationCounts =

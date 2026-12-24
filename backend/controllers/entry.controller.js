@@ -284,7 +284,7 @@ export const updateEntry = async (req, res) => {
     const entryData = await Entry.findByIdAndUpdate(
       pid,
       { $set: updateData, $unset: { editDraft: 1 } },
-      { new: true },
+      { returnDocument: 'after' },
     );
 
     // If this entry is linked to a SharedWorkout, sync the update back to the SharedWorkout
@@ -302,7 +302,7 @@ export const updateEntry = async (req, res) => {
           await SharedWorkout.findByIdAndUpdate(
             existingEntry.sharedWorkoutId,
             { $set: sharedWorkoutUpdates },
-            { new: true }
+            { returnDocument: 'after' }
           );
 
           // Also update all other Entry posts linked to this SharedWorkout
@@ -681,7 +681,7 @@ export const updateEntryPut = async (req, res) => {
     const entryData = await Entry.findByIdAndUpdate(
       id,
       { $set: updateData, $unset: { editDraft: 1 } },
-      { new: true },
+      { returnDocument: 'after' },
     );
 
     // If this entry is linked to a SharedWorkout, sync the update back to the SharedWorkout
@@ -700,7 +700,7 @@ export const updateEntryPut = async (req, res) => {
           await SharedWorkout.findByIdAndUpdate(
             existingEntry.sharedWorkoutId,
             { $set: sharedWorkoutUpdates },
-            { new: true }
+            { returnDocument: 'after' }
           );
 
           // Also update all other Entry posts linked to this SharedWorkout
@@ -1241,7 +1241,7 @@ export const deleteComment = async (req, res) => {
     const updated = await Entry.findOneAndUpdate(
       { _id: entry._id },
       { $pull: { comments: { _id: commentObjectId } } },
-      { new: true, runValidators: false }
+      { returnDocument: 'after', runValidators: false }
     );
 
     const payload = toClientEntry(updated);

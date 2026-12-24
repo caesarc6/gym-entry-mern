@@ -48,7 +48,7 @@ const run = async () => {
     const updated = await User.findByIdAndUpdate(
       user._id,
       { $set: updateFields },
-      { new: true }
+      { returnDocument: 'after' }
     );
 
     console.log("Linked Supabase UID to user:", {

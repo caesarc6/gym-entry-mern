@@ -380,7 +380,7 @@ app.post("/api/protected", verifyIdToken, async (req, res) => {
             user = await User.findOneAndUpdate(
               { _id: user._id },
               { $set: nextUser },
-              { new: true }
+              { returnDocument: 'after' }
             );
             for (const legacyId of legacyIds) {
               await migrateUserData(legacyId, uid);
@@ -426,7 +426,7 @@ app.post("/api/protected", verifyIdToken, async (req, res) => {
           user = await User.findOneAndUpdate(
             { _id: user._id },
             { $set: updateFields },
-            { new: true }
+            { returnDocument: 'after' }
           );
         } catch (updateError) {
           console.error("Error updating user UID fields:", updateError);
