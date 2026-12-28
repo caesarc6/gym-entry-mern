@@ -451,6 +451,18 @@ html.theme-chrome-transition .landing-no-theme-chrome-fade *::after {
   border-radius: 12px;
 }
 
+/* Progress is mostly text on the page canvas, so light mode needs darker type. */
+html:not(.dark) .progress-page {
+  --workout-text-primary: 215 28% 18%;
+  --workout-text-muted: 215 16% 36%;
+  --workout-text-subtle: 215 14% 42%;
+  --workout-muted: 215 22% 91%;
+  --workout-hover: 215 22% 89%;
+  --workout-border: 215 16% 78%;
+  --workout-border-input: 215 16% 72%;
+  --border: 215 16% 78%;
+}
+
 @keyframes progress-bar-rise {
   from {
     transform: scaleY(0.2);

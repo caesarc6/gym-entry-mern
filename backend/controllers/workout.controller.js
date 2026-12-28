@@ -7,8 +7,22 @@ import {
   calculateTotalVolume,
   extractPRs,
 } from "../utils/workoutParser.js";
+import {
+  exerciseNameKey,
+  summarizeExerciseProgress,
+  toExercisePoint,
+} from "../utils/exerciseProgress.js";
+import { sanitizeTextInput } from "../utils/sanitizeInput.js";
 
-const exerciseNameKey = (name) => String(name || "").trim().toLowerCase();
+const logWorkoutError = (route, error) => {
+  console.error(`[workouts/${route}] failed:`, error?.stack || error?.message || error);
+};
+
+const withNameKeys = (exercises) =>
+  exercises.map((exercise) => ({
+    ...exercise,
+    nameKey: exerciseNameKey(sanitizeTextInput(exercise.name)),
+  }));
 
 const timeframeStart = (timeframe) => {
   const now = new Date();
@@ -42,7 +56,7 @@ async function resolveWorkoutUserIds(authUid) {
 const workoutUserIdFilter = (userIds) =>
   userIds.length <= 1 ? userIds[0] : { $in: userIds };
 
-/** Fill nameKey on older workout rows so chart lookups can use the index. */
+/** Fill nameKey on older workout rows so exercise lookups can use the index. */
 async function ensureExerciseNameKeys(userIds) {
   const ids = (Array.isArray(userIds) ? userIds : [userIds]).filter(Boolean);
   if (ids.length === 0) return;
@@ -76,7 +90,9 @@ async function ensureExerciseNameKeys(userIds) {
           },
         },
       },
-    ]
+    ],
+    // Mongoose 9 rejects pipeline updates unless this is set.
+    { updatePipeline: true },
   );
 }
 
@@ -134,7 +150,7 @@ export const processWorkoutEntry = async (req, res) => {
       title: entry.name,
       split: split || undefined,
       gym: gym || undefined,
-      exercises,
+      exercises: withNameKeys(exercises),
       totalVolume,
       workoutDate: entry.createdAt,
     });
@@ -147,6 +163,7 @@ export const processWorkoutEntry = async (req, res) => {
       data: workout,
     });
   } catch (error) {
+    logWorkoutError("process", error);
     res.status(500).json({
       success: false,
       message: "Internal server error",
@@ -191,7 +208,7 @@ export async function syncWorkoutFromEntry(entry, userId) {
     // Persist short gym tags ("Pg"); use undefined (not null) when absent so
     // Mongoose String setters are not called with a null prior/next pair oddly.
     gym: gym || undefined,
-    exercises,
+    exercises: withNameKeys(exercises),
     totalVolume,
     workoutDate: plain.createdAt || new Date(),
     updatedAt: new Date(),
@@ -248,6 +265,7 @@ export const getAllWorkouts = async (req, res) => {
     );
     res.status(200).json(workouts);
   } catch (error) {
+    logWorkoutError("list", error);
     res.status(500).json({
       success: false,
       message: "Internal server error",
@@ -280,38 +298,39 @@ export const getWorkoutAnalytics = async (req, res) => {
       });
     }
 
-    if (nameKey) await ensureExerciseNameKeys(userIds);
-
     const query = {
       userId: workoutUserIdFilter(userIds),
       workoutDate: { $gte: startDate },
     };
 
     if (nameKey) {
+      await ensureExerciseNameKeys(userIds);
       query["exercises.nameKey"] = nameKey;
     }
 
     const workouts = await Workout.find(query)
       .sort({ workoutDate: -1 })
       .select(
-        "workoutDate split gym totalVolume exercises.name exercises.maxWeight exercises.totalReps exercises.totalVolume"
+        "entryId workoutDate split gym totalVolume exercises.name exercises.maxWeight exercises.totalReps exercises.totalVolume exercises.sets.unit"
       )
       .lean();
 
     // Calculate analytics
     const analytics = {
       totalWorkouts: workouts.length,
-      totalVolume: workouts.reduce((sum, w) => sum + w.totalVolume, 0),
-      averageVolumePerWorkout:
-        workouts.length > 0
-          ? workouts.reduce((sum, w) => sum + w.totalVolume, 0) /
-            workouts.length
-          : 0,
+      totalVolume: workouts.reduce(
+        (sum, w) => sum + (Number(w.totalVolume) || 0),
+        0,
+      ),
+      averageVolumePerWorkout: 0,
       exercises: {},
       splits: {},
       gyms: {},
       recentPRs: {},
     };
+
+    analytics.averageVolumePerWorkout =
+      workouts.length > 0 ? analytics.totalVolume / workouts.length : 0;
 
     // Process each workout
     workouts.forEach((workout) => {
@@ -327,8 +346,9 @@ export const getWorkoutAnalytics = async (req, res) => {
       }
 
       // Process exercises
-      workout.exercises.forEach((exercise) => {
-        const exerciseName = exercise.name;
+      (Array.isArray(workout.exercises) ? workout.exercises : []).forEach((exercise) => {
+        const exerciseName = exercise?.name;
+        if (!exerciseName) return;
 
         if (!analytics.exercises[exerciseName]) {
           analytics.exercises[exerciseName] = {
@@ -337,13 +357,14 @@ export const getWorkoutAnalytics = async (req, res) => {
             maxWeight: 0,
             maxReps: 0,
             maxVolume: 0,
+            unit: exercise.sets?.find?.((set) => set?.unit)?.unit || "lbs",
             history: [],
           };
         }
 
         const exerciseStats = analytics.exercises[exerciseName];
         exerciseStats.totalWorkouts++;
-        exerciseStats.totalVolume += exercise.totalVolume;
+        exerciseStats.totalVolume += Number(exercise.totalVolume) || 0;
 
         if (exercise.maxWeight > exerciseStats.maxWeight) {
           exerciseStats.maxWeight = exercise.maxWeight;
@@ -364,6 +385,7 @@ export const getWorkoutAnalytics = async (req, res) => {
           reps: exercise.totalReps,
           volume: exercise.totalVolume,
           workoutId: workout._id,
+          entryId: workout.entryId || null,
         });
       });
     });
@@ -382,6 +404,7 @@ export const getWorkoutAnalytics = async (req, res) => {
       data: analytics,
     });
   } catch (error) {
+    logWorkoutError("analytics", error);
     res.status(500).json({
       success: false,
       message: "Internal server error",
@@ -396,7 +419,7 @@ export const getExerciseProgress = async (req, res) => {
   try {
     const { uid } = req.user;
     const { exercise, timeframe = "30d" } = req.query;
-    const nameKey = exerciseNameKey(exercise);
+    const nameKey = exerciseNameKey(typeof exercise === "string" ? exercise : "");
 
     if (!nameKey) {
       return res.status(400).json({
@@ -405,73 +428,37 @@ export const getExerciseProgress = async (req, res) => {
       });
     }
 
+    const startDate = timeframeStart(timeframe);
     const userIds = await resolveWorkoutUserIds(uid);
     if (userIds.length === 0) {
       return res.status(200).json({
         success: true,
-        data: {
-          exercise,
-          dataPoints: [],
-          maxWeight: 0,
-          maxVolume: 0,
-          maxReps: 0,
-        },
+        data: summarizeExerciseProgress(exercise, [], startDate),
       });
     }
 
-    const startDate = timeframeStart(timeframe);
     await ensureExerciseNameKeys(userIds);
 
-    const rows = await Workout.aggregate([
-      {
-        $match: {
-          userId: workoutUserIdFilter(userIds),
-          workoutDate: { $gte: startDate },
-          "exercises.nameKey": nameKey,
-        },
-      },
-      { $unwind: "$exercises" },
-      { $match: { "exercises.nameKey": nameKey } },
-      { $sort: { workoutDate: 1 } },
-      {
-        $project: {
-          _id: 0,
-          name: "$exercises.name",
-          date: "$workoutDate",
-          weight: "$exercises.maxWeight",
-          reps: "$exercises.totalReps",
-          volume: "$exercises.totalVolume",
-          sets: {
-            $cond: [
-              { $isArray: "$exercises.sets" },
-              { $size: "$exercises.sets" },
-              0,
-            ],
-          },
-          workoutId: "$_id",
-        },
-      },
-    ]);
+    // All-time history: the strongest lift and recent sessions should not
+    // disappear when the selected window has no sessions for this exercise.
+    const workouts = await Workout.find({
+      userId: workoutUserIdFilter(userIds),
+      "exercises.nameKey": nameKey,
+    })
+      .select("entryId title workoutDate exercises")
+      .sort({ workoutDate: 1 })
+      .lean();
 
-    const progress = {
-      exercise: rows[0]?.name || exercise,
-      dataPoints: rows.map(({ date, weight, reps, volume, sets, workoutId }) => ({
-        date,
-        weight,
-        reps,
-        volume,
-        sets,
-        workoutId,
-      })),
-      maxWeight: 0,
-      maxVolume: 0,
-      maxReps: 0,
-    };
-
-    progress.dataPoints.forEach((point) => {
-      if (point.weight > progress.maxWeight) progress.maxWeight = point.weight;
-      if (point.volume > progress.maxVolume) progress.maxVolume = point.volume;
-      if (point.reps > progress.maxReps) progress.maxReps = point.reps;
+    let displayName = exercise;
+    const points = [];
+    workouts.forEach((workout) => {
+      (Array.isArray(workout.exercises) ? workout.exercises : []).forEach(
+        (item) => {
+          if (!item?.name || exerciseNameKey(item.name) !== nameKey) return;
+          displayName = item.name;
+          points.push(toExercisePoint(workout, item));
+        },
+      );
     });
 
     res.setHeader(
@@ -480,9 +467,10 @@ export const getExerciseProgress = async (req, res) => {
     );
     res.status(200).json({
       success: true,
-      data: progress,
+      data: summarizeExerciseProgress(displayName, points, startDate),
     });
   } catch (error) {
+    logWorkoutError("progress", error);
     res.status(500).json({
       success: false,
       message: "Internal server error",
@@ -514,6 +502,14 @@ export const getPersonalRecords = async (req, res) => {
           latest: {
             $first: {
               value: "$exercises.maxWeight",
+              reps: "$exercises.totalReps",
+              unit: {
+                $cond: [
+                  { $isArray: "$exercises.sets" },
+                  { $arrayElemAt: ["$exercises.sets.unit", 0] },
+                  null,
+                ],
+              },
               date: "$workoutDate",
               workoutId: "$_id",
             },
@@ -572,6 +568,8 @@ export const getPersonalRecords = async (req, res) => {
         latest: row.latest
           ? {
               value: row.latest.value,
+              reps: row.latest.reps || 0,
+              unit: row.latest.unit || null,
               date: row.latest.date,
               workoutId: row.latest.workoutId,
             }
@@ -588,6 +586,7 @@ export const getPersonalRecords = async (req, res) => {
       data: prs,
     });
   } catch (error) {
+    logWorkoutError("prs", error);
     res.status(500).json({
       success: false,
       message: "Internal server error",

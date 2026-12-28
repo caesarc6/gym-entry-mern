@@ -7,7 +7,7 @@
   "scripts": {
     "start": "node --require ./polyfills/buffer.cjs api/index.js",
     "dev": "nodemon api/index.js",
-    "test": "node --test utils/workoutParser.test.js utils/sanitizeHtmlLoad.test.js",
+    "test": "node --test utils/workoutParser.test.js utils/sanitizeHtmlLoad.test.js utils/exerciseProgress.test.js",
     "test:parser": "node --test utils/workoutParser.test.js",
     "fix-timezone-dates": "node scripts/fix-timezone-dates.js",
     "ensure-feed-indexes": "node scripts/ensure-feed-indexes.js",

@@ -138,6 +138,8 @@ export const API_ENDPOINTS = {
       )}&timeframe=${timeframe}`,
     ),
   PERSONAL_RECORDS: buildApiUrl("workouts/prs"),
+  WORKOUT_POST: (entryId) =>
+    buildApiUrl(`workouts/post/${encodeURIComponent(entryId)}`),
   WORKOUT_HABIT_SUMMARY: buildApiUrl("workout-habit-summary"),
 
   // Workout sharing endpoints
