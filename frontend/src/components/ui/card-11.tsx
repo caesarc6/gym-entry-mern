@@ -23,7 +23,7 @@ export type Card11Props = {
   uploadSlot: ReactNode;
   previewSubtitle: string;
   /** Lifts Progress already understood from the description. */
-  recognized?: ReadonlyArray<{ name: string; detail: string }>;
+  recognized?: ReadonlyArray<{ name: string; detail: string; reps?: string }>;
 };
 
 const Card11 = ({
@@ -124,14 +124,16 @@ const Card11 = ({
           <p className="text-sm font-medium text-foreground">Progress will track</p>
           <ul className="mt-3 space-y-2">
             {recognized.map((lift, index) => (
-              <li
-                key={`${lift.name}-${index}`}
-                className="flex items-baseline justify-between gap-3 text-sm"
-              >
-                <span className="min-w-0 truncate font-medium text-foreground">
-                  {lift.name}
-                </span>
-                <span className="shrink-0 text-muted-foreground">{lift.detail}</span>
+              <li key={`${lift.name}-${index}`} className="text-sm">
+                <div className="flex items-baseline justify-between gap-3">
+                  <span className="min-w-0 truncate font-medium text-foreground">
+                    {lift.name}
+                  </span>
+                  <span className="shrink-0 text-muted-foreground">{lift.detail}</span>
+                </div>
+                {lift.reps ? (
+                  <p className="mt-0.5 break-words text-muted-foreground">{lift.reps}</p>
+                ) : null}
               </li>
             ))}
           </ul>
