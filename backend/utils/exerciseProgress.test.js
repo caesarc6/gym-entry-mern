@@ -6,6 +6,7 @@ import {
   summarizeExerciseProgress,
   toExercisePoint,
 } from "./exerciseProgress.js";
+import { parseExerciseLine } from "./workoutParser.js";
 
 const point = (day, weight, reps = 10) =>
   toExercisePoint(
@@ -29,6 +30,18 @@ describe("exercise progress", () => {
     assert.equal(p.entryId, "e1");
     assert.equal(p.sets, 1);
     assert.deepEqual(p.setReps, [8]);
+    assert.deepEqual(p.setLabels, ["8"]);
+  });
+
+  it("keeps paused reps in setLabels and numeric totals in setReps", () => {
+    const exercise = parseExerciseLine("Assisted Dips 50lbs - 8 6:2 4:1:1");
+    const p = toExercisePoint(
+      { _id: "w1", entryId: "e1", title: "Push", workoutDate: new Date() },
+      exercise,
+    );
+    assert.equal(p.sets, 3);
+    assert.deepEqual(p.setReps, [8, 8, 6]);
+    assert.deepEqual(p.setLabels, ["8", "6:2", "4:1:1"]);
   });
 
   it("picks the heaviest lift and breaks ties with the latest session", () => {

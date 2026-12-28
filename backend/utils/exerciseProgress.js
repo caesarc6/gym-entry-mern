@@ -1,3 +1,5 @@
+import { formatSetReps } from "./workoutParser.js";
+
 export const RECENT_EXERCISE_LIMIT = 10;
 
 export const exerciseNameKey = (name) => String(name || "").trim().toLowerCase();
@@ -17,6 +19,8 @@ export const toExercisePoint = (workout, exercise) => {
     volume: Number(exercise.totalVolume) || 0,
     sets: sets.length,
     setReps: sets.map((set) => Number(set.reps) || 0),
+    // Same order as setReps; keeps pauses inside a set ("6:2").
+    setLabels: sets.map(formatSetReps),
     unit,
     workoutId: workout._id,
     entryId: workout.entryId ? String(workout.entryId) : null,
