@@ -1021,6 +1021,63 @@ export const getPostsByUID = async (req, res) => {
   }
 };
 
+/** One of the signed-in user's own posts, shaped like the post list. */
+export const getOwnPost = async (req, res) => {
+  try {
+    const { id } = req.params;
+    const requesterUid = String(req.user?.uid || "").trim();
+    if (!requesterUid || !/^[a-f0-9]{24}$/i.test(String(id || ""))) {
+      return res.status(404).json({ success: false, message: "Post not found" });
+    }
+
+    const user = await resolveMongoUserByAuthUid(requesterUid);
+    const ownerUids = [...new Set([requesterUid, ...linkedUidStrings(user)])];
+    const post = await Entry.findOne({ _id: id, uid: { $in: ownerUids } })
+      .select(listEntryProjection)
+      .lean();
+    if (!post) {
+      return res.status(404).json({ success: false, message: "Post not found" });
+    }
+
+    const [profileSnippetMap] = await Promise.all([
+      buildProfileSnippetMap([post.uid, post.trainerUid].filter(Boolean)),
+      attachPopulatedLikesToEntries([post]),
+    ]);
+
+    res.status(200).json({
+      success: true,
+      data: {
+        _id: post._id.toString(),
+        uid: post.uid,
+        name: post.name || "Untitled",
+        description: post.description || "No description",
+        image: post.image || null,
+        likes: (post.likes || []).map((liker) => ({
+          _id: liker._id,
+          uid: liker.uid,
+          name: liker.name,
+          username: liker.username,
+          picture: liker.picture,
+        })),
+        commentsCount: post.commentsCount || 0,
+        createdAt: post.createdAt || new Date().toISOString(),
+        trainerUid: post.trainerUid || null,
+        trainerName: post.trainerName || null,
+        trainerUsername: post.trainerUsername || null,
+        authorProfile:
+          profileSnippetMap.get(post.uid) || buildProfileSnippet(null, post.uid),
+        trainerProfile: post.trainerUid
+          ? profileSnippetMap.get(post.trainerUid) ||
+            buildProfileSnippet(null, post.trainerUid)
+          : null,
+      },
+    });
+  } catch (error) {
+    console.error("[getOwnPost] failed:", error?.stack || error?.message || error);
+    res.status(500).json({ success: false, message: "Internal server error" });
+  }
+};
+
 export const getWorkoutHabitSummary = async (req, res) => {
   try {
     const requesterUid = String(req.user?.uid || "").trim();

@@ -7,6 +7,7 @@ import {
   getPersonalRecords,
   getAllWorkouts,
 } from "../controllers/workout.controller.js";
+import { getOwnPost } from "../controllers/user.controller.js";
 
 const router = express.Router();
 
@@ -24,5 +25,8 @@ router.get("/progress", verifyIdToken, getExerciseProgress);
 
 // Get personal records
 router.get("/prs", verifyIdToken, getPersonalRecords);
+
+// Get the post a workout came from
+router.get("/post/:id", verifyIdToken, getOwnPost);
 
 export default router;

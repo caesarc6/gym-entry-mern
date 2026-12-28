@@ -109,6 +109,10 @@ const buildExerciseSessions = (exercises, loggedEntries) => {
       const session = touch(rawName, date);
       const weight = Number(point.weight) || 0;
       const reps = Number(point.reps) || 0;
+      if (stats.unit === "min") {
+        if (reps > 0) session.minutes = Math.max(session.minutes || 0, reps);
+        return;
+      }
       session.weight = Math.max(session.weight, weight);
       session.reps = Math.max(session.reps, reps);
       if (weight === 0 && reps > 0 && !session.repsText) {

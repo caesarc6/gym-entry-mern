@@ -1,0 +1,246 @@
+import { lazy, Suspense } from "react";
+import PropTypes from "prop-types";
+import { Box, Button, HStack, Text, VStack } from "@chakra-ui/react";
+import { FiChevronRight } from "react-icons/fi";
+import { LoadingIndicator } from "./loading";
+import { useThemeColors } from "../hooks/useThemeColors";
+
+const ExerciseProgressChart = lazy(() => import("./ExerciseProgressChart"));
+
+const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
+
+const formatLiftDate = (value) => {
+  const date = new Date(value);
+  if (!value || Number.isNaN(date.getTime())) return "";
+  return date.toLocaleDateString("en-US", {
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+  });
+};
+
+const weightUnit = (point) => (point.unit === "kg" ? "kg" : "lbs");
+
+const formatMinutes = (minutes) => `${Math.round(minutes * 10) / 10} min`;
+
+const liftHeadline = (point) => {
+  if (point.weight > 0) return `${point.weight} ${weightUnit(point)}`;
+  if (point.unit === "min") return point.reps > 0 ? formatMinutes(point.reps) : "Cardio";
+  return point.reps > 0 ? plural(point.reps, "rep") : "Bodyweight";
+};
+
+const liftDetail = (point) => {
+  if (point.unit === "min") return "";
+  const setReps = (point.setReps || []).filter((reps) => reps > 0);
+  const reps = setReps.length
+    ? `${setReps.join(", ")} ${setReps.length === 1 && setReps[0] === 1 ? "rep" : "reps"}`
+    : point.reps > 0
+      ? plural(point.reps, "rep")
+      : "";
+  const sets = point.sets > 0 ? plural(point.sets, "set") : "";
+  return [reps, sets].filter(Boolean).join(" · ");
+};
+
+const LiftRow = ({ point, featured, onOpenPost, opening }) => {
+  const colors = useThemeColors();
+  const canOpen = Boolean(point.entryId);
+  const detail = liftDetail(point);
+  const date = formatLiftDate(point.date);
+
+  return (
+    <HStack
+      as={canOpen ? "button" : "div"}
+      type={canOpen ? "button" : undefined}
+      w="full"
+      justify="space-between"
+      align="center"
+      spacing={3}
+      textAlign="left"
+      bg={featured ? colors.bgMuted : "transparent"}
+      border={featured ? "1px solid" : "none"}
+      borderColor={colors.borderColor}
+      borderRadius={featured ? "2xl" : undefined}
+      px={featured ? 5 : 0}
+      py={featured ? 5 : 3}
+      cursor={canOpen ? "pointer" : "default"}
+      opacity={opening ? 0.6 : 1}
+      transition="opacity 0.15s ease, background 0.15s ease"
+      _hover={canOpen ? { bg: colors.bgMuted } : undefined}
+      _active={canOpen ? { opacity: 0.55 } : undefined}
+      aria-label={
+        canOpen
+          ? `${liftHeadline(point)}, ${[detail, date].filter(Boolean).join(", ")}. Open post`
+          : undefined
+      }
+      onClick={canOpen ? () => onOpenPost(point.entryId) : undefined}
+    >
+      <Box minW={0} flex="1">
+        <Text
+          fontSize={featured ? { base: "2xl", md: "3xl" } : "md"}
+          fontWeight="500"
+          color={colors.textPrimary}
+          lineHeight="1.2"
+        >
+          {liftHeadline(point)}
+        </Text>
+        {detail ? (
+          <Text
+            mt={featured ? 2 : 1}
+            fontSize="sm"
+            color={featured ? colors.textPrimary : colors.textMuted}
+            overflowWrap="anywhere"
+          >
+            {detail}
+          </Text>
+        ) : null}
+        <Text mt={1} fontSize="sm" color={colors.textMuted} noOfLines={1}>
+          {featured ? date : [date, point.title].filter(Boolean).join(" · ")}
+        </Text>
+      </Box>
+      {canOpen ? (
+        <Box color={colors.textMuted} flexShrink={0} aria-hidden>
+          {opening ? <LoadingIndicator variant="compact" /> : <FiChevronRight size={18} />}
+        </Box>
+      ) : null}
+    </HStack>
+  );
+};
+
+LiftRow.propTypes = {
+  point: PropTypes.object.isRequired,
+  featured: PropTypes.bool,
+  onOpenPost: PropTypes.func.isRequired,
+  opening: PropTypes.bool,
+};
+
+const SectionLabel = ({ children }) => {
+  const colors = useThemeColors();
+  return (
+    <Text
+      fontSize="xs"
+      letterSpacing="0.18em"
+      textTransform="uppercase"
+      color={colors.textMuted}
+      mb={3}
+    >
+      {children}
+    </Text>
+  );
+};
+
+SectionLabel.propTypes = { children: PropTypes.node };
+
+const ExerciseDetail = ({
+  progress,
+  loading,
+  error,
+  onRetry,
+  onOpenPost,
+  openingEntryId,
+  periodPhrase,
+}) => {
+  const colors = useThemeColors();
+
+  if (loading) {
+    return (
+      <Box color={colors.textPrimary} py={6}>
+        <LoadingIndicator variant="inline" />
+      </Box>
+    );
+  }
+
+  if (error) {
+    return (
+      <VStack align="flex-start" spacing={3} py={4} role="alert">
+        <Text fontSize="sm" color={colors.textMuted}>
+          Couldn&apos;t load this exercise.
+        </Text>
+        <Button
+          size="sm"
+          variant="outline"
+          borderRadius="full"
+          color={colors.textPrimary}
+          borderColor={colors.borderColor}
+          fontWeight="500"
+          _hover={{ bg: colors.bgHover }}
+          onClick={onRetry}
+        >
+          Try again
+        </Button>
+      </VStack>
+    );
+  }
+
+  const strongest = progress?.strongest;
+  if (!strongest) {
+    return (
+      <Text py={3} fontSize="sm" color={colors.textMuted}>
+        Nothing for this one yet.
+      </Text>
+    );
+  }
+
+  const recent = progress.recent || [];
+  const chartPoints = (progress.dataPoints || []).filter((point) => point.weight > 0);
+
+  return (
+    <Box>
+      <SectionLabel>{strongest.weight > 0 ? "Strongest lift" : "Best session"}</SectionLabel>
+      <LiftRow
+        point={strongest}
+        featured
+        onOpenPost={onOpenPost}
+        opening={Boolean(openingEntryId) && openingEntryId === strongest.entryId}
+      />
+
+      <Box
+        role="separator"
+        h="1px"
+        bg={colors.borderColor}
+        opacity={0.7}
+        my={7}
+      />
+
+      <SectionLabel>Recent workouts</SectionLabel>
+      <VStack align="stretch" spacing={0}>
+        {recent.map((point, index) => (
+          <LiftRow
+            key={`${point.workoutId}-${index}`}
+            point={point}
+            onOpenPost={onOpenPost}
+            opening={Boolean(openingEntryId) && openingEntryId === point.entryId}
+          />
+        ))}
+      </VStack>
+
+      {chartPoints.length > 1 ? (
+        <Box mt={10}>
+          <SectionLabel>Trend {periodPhrase}</SectionLabel>
+          <Suspense
+            fallback={
+              <Box color={colors.textPrimary} py={4}>
+                <LoadingIndicator variant="inline" />
+              </Box>
+            }
+          >
+            <ExerciseProgressChart
+              exerciseProgress={{ ...progress, dataPoints: chartPoints }}
+            />
+          </Suspense>
+        </Box>
+      ) : null}
+    </Box>
+  );
+};
+
+ExerciseDetail.propTypes = {
+  progress: PropTypes.object,
+  loading: PropTypes.bool,
+  error: PropTypes.bool,
+  onRetry: PropTypes.func.isRequired,
+  onOpenPost: PropTypes.func.isRequired,
+  openingEntryId: PropTypes.string,
+  periodPhrase: PropTypes.string,
+};
+
+export default ExerciseDetail;
