@@ -1,4 +1,5 @@
 import {
+  formatSetReps,
   parseCardioLine,
   parseExerciseLine,
   stripGymOrLocationTagsFromLine,
@@ -129,19 +130,17 @@ const buildExerciseSessions = (exercises, loggedEntries) => {
       if (!trimmed) return;
       const exercise = parseExerciseLine(trimmed);
       if (exercise) {
-        const reps = exercise.sets
-          .map((set) => set.reps)
-          .filter((value) => value > 0);
+        const sets = exercise.sets.filter((set) => set.reps > 0);
         const session = touch(exercise.name, date);
         if (exercise.maxWeight > 0) {
           session.weight = Math.max(session.weight, exercise.maxWeight);
         }
-        if (reps.length > 0) {
+        if (sets.length > 0) {
           session.reps = Math.max(
             session.reps,
-            reps.reduce((sum, value) => sum + value, 0),
+            sets.reduce((sum, set) => sum + set.reps, 0),
           );
-          session.repsText = `${reps.join(", ")} reps`;
+          session.repsText = `${sets.map(formatSetReps).join(", ")} reps`;
         }
         return;
       }

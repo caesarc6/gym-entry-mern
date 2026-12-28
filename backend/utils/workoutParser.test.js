@@ -5,35 +5,43 @@ import {
   parseExerciseLine,
   parseWorkoutDescription,
   cleanExerciseName,
+  formatSetReps,
+  hasPausedSet,
 } from "./workoutParser.js";
 
 const setReps = (exercise) => (exercise?.sets || []).map((s) => s.reps);
+const setText = (exercise) => (exercise?.sets || []).map(formatSetReps);
 
-describe("workoutParser colon set schemes", () => {
-  it("parses mixed plain + assisted colon tokens (Chest bicep pattern)", () => {
+describe("workoutParser colon pauses inside a set", () => {
+  it("keeps each colon pause inside one set (Chest bicep pattern)", () => {
     const exercise = parseExerciseLine("Assisted Dips 50lbs - 8 6:2 6:2");
     assert.ok(exercise, "expected exercise to parse");
-    assert.deepEqual(setReps(exercise), [8, 6, 2, 6, 2]);
+    assert.deepEqual(setReps(exercise), [8, 8, 8]);
+    assert.deepEqual(setText(exercise), ["8", "6:2", "6:2"]);
+    assert.equal(exercise.sets[0].repSegments, undefined);
+    assert.deepEqual(exercise.sets[1].repSegments, [6, 2]);
+    assert.equal(exercise.totalVolume, 50 * 24);
     assert.equal(exercise.maxWeight, 50);
     assert.equal(exercise.totalReps, 24);
     // Line weight applied to every segment — no invented assist/drop weights
     assert.ok(exercise.sets.every((s) => s.weight === 50 && s.unit === "lbs"));
   });
 
-  it("parses working:assist tokens like 10:1 and 7:1", () => {
+  it("sums paused reps like 10:1 and 7:1 into one set each", () => {
     const exercise = parseExerciseLine("Assisted Pull Ups 80lbs - 10:1 7:1");
     assert.ok(exercise);
-    assert.deepEqual(setReps(exercise), [10, 1, 7, 1]);
+    assert.deepEqual(setReps(exercise), [11, 8]);
     assert.equal(exercise.totalReps, 19);
     assert.equal(exercise.maxWeight, 80);
   });
 
-  it("parses multi-part drop-set colon tokens like 9:3 / 4:1:1 (Back tri legs)", () => {
+  it("keeps multi-pause tokens like 9:3 / 4:1:1 as one set each (Back tri legs)", () => {
     const exercise = parseExerciseLine(
       "Cable Tricep Pulldown 70lbs - 9:3 7:2 4:1:1",
     );
     assert.ok(exercise);
-    assert.deepEqual(setReps(exercise), [9, 3, 7, 2, 4, 1, 1]);
+    assert.deepEqual(setReps(exercise), [12, 9, 6]);
+    assert.deepEqual(exercise.sets[2].repSegments, [4, 1, 1]);
     assert.equal(exercise.totalReps, 27);
     assert.ok(exercise.sets.every((s) => s.weight === 70));
   });
@@ -41,13 +49,15 @@ describe("workoutParser colon set schemes", () => {
   it("parses colon schemes without a dash between weight and reps", () => {
     const exercise = parseExerciseLine("Assisted Dips 50lbs 10:1 7:1");
     assert.ok(exercise);
-    assert.deepEqual(setReps(exercise), [10, 1, 7, 1]);
+    assert.deepEqual(setReps(exercise), [11, 8]);
   });
 
   it("parses bodyweight lines that only use colon schemes", () => {
     const exercise = parseExerciseLine("Pull Ups - 6:2 6:2");
     assert.ok(exercise);
-    assert.deepEqual(setReps(exercise), [6, 2, 6, 2]);
+    assert.deepEqual(setReps(exercise), [8, 8]);
+    assert.deepEqual(setText(exercise), ["6:2", "6:2"]);
+    assert.equal(exercise.totalVolume, 16);
     assert.equal(exercise.maxWeight, 0);
   });
 
@@ -62,8 +72,8 @@ describe("workoutParser colon set schemes", () => {
       ].join("\n"),
     );
     assert.ok(chestBicep.length >= 2);
-    assert.deepEqual(setReps(chestBicep[0]), [8, 6, 2, 6, 2]);
-    assert.deepEqual(setReps(chestBicep[1]), [10, 1, 7, 1]);
+    assert.deepEqual(setReps(chestBicep[0]), [8, 8, 8]);
+    assert.deepEqual(setReps(chestBicep[1]), [11, 8]);
 
     const backTriLegs = parseWorkoutDescription(
       [
@@ -73,9 +83,9 @@ describe("workoutParser colon set schemes", () => {
       ].join("\n"),
     );
     assert.equal(backTriLegs.length, 3);
-    assert.deepEqual(setReps(backTriLegs[0]), [9, 3]);
-    assert.deepEqual(setReps(backTriLegs[1]), [7, 2]);
-    assert.deepEqual(setReps(backTriLegs[2]), [4, 1, 1]);
+    assert.deepEqual(setReps(backTriLegs[0]), [12]);
+    assert.deepEqual(setReps(backTriLegs[1]), [9]);
+    assert.deepEqual(setReps(backTriLegs[2]), [6]);
   });
 });
 
@@ -108,7 +118,7 @@ describe("workoutParser existing formats still work", () => {
   it("parses mixed plain and multiply tokens with colon nearby", () => {
     const exercise = parseExerciseLine("Row Machine 100lbs - 8x2, 6:2");
     assert.ok(exercise);
-    assert.deepEqual(setReps(exercise), [8, 8, 6, 2]);
+    assert.deepEqual(setText(exercise), ["8", "8", "6:2"]);
   });
 });
 
@@ -165,5 +175,116 @@ describe("workoutParser cardio name cleanup (Tier A)", () => {
       cleanExerciseName("cable side raise", 15),
       "Cable Lateral Raise",
     );
+  });
+});
+
+describe("workoutParser pause details", () => {
+  it("tolerates spaces around the pause colon", () => {
+    const exercise = parseExerciseLine("Bench Press 135lbs - 6 : 2, 5: 3");
+    assert.deepEqual(setText(exercise), ["6:2", "5:3"]);
+    assert.equal(hasPausedSet(exercise.sets), true);
+  });
+
+  it("repeats a paused set with multiply notation", () => {
+    const exercise = parseExerciseLine("Bench Press 100lbs - 6:2x2");
+    assert.deepEqual(setText(exercise), ["6:2", "6:2"]);
+  });
+
+  it("keeps two-digit pauses on lifts as reps", () => {
+    assert.deepEqual(
+      setText(parseExerciseLine("Bench Press 135lbs - 12:10")),
+      ["12:10"],
+    );
+    assert.deepEqual(setText(parseExerciseLine("Push Ups - 20:10")), ["20:10"]);
+  });
+
+  it("does not flag plain sets as paused", () => {
+    const exercise = parseExerciseLine("Bench Press 135lbs - 8 8");
+    assert.equal(hasPausedSet(exercise.sets), false);
+  });
+});
+
+describe("workoutParser colon durations", () => {
+  it("reads bare clock values on timed exercises as minutes", () => {
+    for (const [line, name, minutes] of [
+      ["Treadmill - 12:00", "Treadmill", 12],
+      ["Treadmill 12:00", "Treadmill", 12],
+      ["treadmill , 12:00", "Treadmill", 12],
+      ["Plank - 1:30", "Plank", 1.5],
+      ["Plank - 1:30 1:30", "Plank", 3],
+      ["Stair Master - 25:09", "Stair Master", 25.15],
+    ]) {
+      assert.equal(parseExerciseLine(line), null, line);
+      const [entry] = parseWorkoutDescription(line);
+      assert.equal(entry.name, name, line);
+      assert.equal(entry.sets.length, 1, line);
+      assert.equal(entry.sets[0].unit, "min", line);
+      assert.ok(Math.abs(entry.minutes - minutes) < 0.01, line);
+    }
+  });
+
+  it("keeps unit-labelled clock durations", () => {
+    assert.equal(parseCardioLine("Treadmill - 12:00 mins").minutes, 12);
+    assert.equal(parseCardioLine("Plank 1:30 min").minutes, 1.5);
+  });
+
+  it("treats zero-padded clock values as durations", () => {
+    const [entry] = parseWorkoutDescription("Sled Push - 2:00");
+    assert.equal(entry.sets[0].unit, "min");
+    assert.equal(entry.minutes, 2);
+  });
+
+  it("ignores a time of day in free text", () => {
+    assert.deepEqual(parseWorkoutDescription("Workout at 12:00"), []);
+    assert.deepEqual(parseWorkoutDescription("12:00"), []);
+  });
+});
+
+describe("workoutParser comma separators", () => {
+  it("strips trailing commas when normalizing names", () => {
+    assert.equal(cleanExerciseName("treadmill ,"), "Treadmill");
+    assert.equal(cleanExerciseName("bench press,"), "Bench Press");
+    assert.equal(cleanExerciseName("new lift , ,"), "New Lift");
+  });
+
+  it("accepts a comma between the name and reps or weight", () => {
+    for (const [line, name, reps] of [
+      ["Pull Ups, 10 8", "Pull-Ups", [10, 8]],
+      ["Pull Ups , - 10 8", "Pull-Ups", [10, 8]],
+      ["Bench Press, 135lbs - 10 8", "Bench Press", [10, 8]],
+      ["Bench Press 135lbs, 10 8", "Bench Press", [10, 8]],
+      ["Bench Press 135lbs - 10, 8,", "Bench Press", [10, 8]],
+      ["Pull Ups , 6:2", "Pull-Ups", [8]],
+    ]) {
+      const exercise = parseExerciseLine(line);
+      assert.ok(exercise, line);
+      assert.equal(exercise.name, name, line);
+      assert.deepEqual(setReps(exercise), reps, line);
+    }
+  });
+
+  it("strips the comma before cardio time", () => {
+    const cardio = parseCardioLine("treadmill , 20 min");
+    assert.equal(cardio.name, "Treadmill");
+    assert.equal(cardio.minutes, 20);
+  });
+});
+
+describe("Workout model pause storage", () => {
+  it("stores repSegments only on paused sets", async () => {
+    const { default: Workout } = await import("../models/workout.model.js");
+    const exercises = parseWorkoutDescription("Assisted Dips 50lbs - 8 6:2");
+    const doc = new Workout({
+      entryId: "64b000000000000000000000",
+      userId: "u",
+      title: "Push",
+      exercises,
+      totalVolume: exercises[0].totalVolume,
+      workoutDate: new Date(),
+    }).toObject();
+    const [plain, paused] = doc.exercises[0].sets;
+    assert.equal(plain.repSegments, undefined);
+    assert.deepEqual(paused.repSegments, [6, 2]);
+    assert.equal(paused.reps, 8);
   });
 });

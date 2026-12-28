@@ -37,8 +37,8 @@ export const stripGymOrLocationTagsFromLine = (text) => {
 // run into the weight token so "35lbs" cannot be swallowed as part of the name.
 const EXERCISE_NAME = String.raw`(?:\d+\s+)?[A-Za-z](?:[A-Za-z\s\-']|\([^)]*\))*`;
 
-// Rep tokens: plain "12", multiply "8x2", or colon schemes "6:2" / "4:1:1"
-// (assisted working:assist or multi-part drop sets), space/comma separated.
+// Rep tokens: plain "12", multiply "8x2", or colon pauses "6:2" / "4:1:1"
+// (one set with a short pause inside it), space/comma separated.
 const REPS_SEQUENCE = String.raw`(?:\d+(?:\s*[:x]\s*\d+)*(?:\s*,\s*|\s+))*\d+(?:\s*[:x]\s*\d+)*`;
 
 // More flexible exercise patterns to handle real-world variations
@@ -696,6 +696,8 @@ export const cleanExerciseName = (name, weight = 0) => {
     .replace(/\s+/g, " ")
     .replace(/\d+(?:st|nd|rd|th)\s+(?:tile|floor|level)/gi, "")
     .replace(/\s+-\s*$/, "")
+    // A trailing comma only separates the name from time/reps ("treadmill ,").
+    .replace(/(?:\s*,)+\s*$/, "")
     .trim();
 
   const inputTokens = nameTokens(cleaned);
@@ -716,35 +718,50 @@ export const cleanExerciseName = (name, weight = 0) => {
   if (tokenMatch) return tokenMatch;
 
   // New or unmatched name: track as written (abbreviations expanded, equipment kept).
-  return titleCaseExerciseName(cleaned) || withoutLocation.trim().replace(/\s+/g, " ");
+  return (
+    titleCaseExerciseName(cleaned) ||
+    withoutLocation
+      .replace(/(?:\s*,)+\s*$/, "")
+      .trim()
+      .replace(/\s+/g, " ")
+  );
 };
 
 /**
  * Parse complex rep patterns like "8x2, 7x1, 8x1", "12 12 10 8",
- * or colon set schemes "6:2" / "4:1:1" (assisted / drop-set parts).
- * Colon segments become separate sets at the line weight — no invented drop weights.
+ * or colon pauses "6:2" / "4:1:1".
+ * A colon marks a short pause inside one set: "6:2" is a single 8-rep set
+ * whose repSegments keep the [6, 2] breakdown.
  * @param {string} repsStr - String containing rep information
- * @returns {Array} Array of rep numbers
+ * @returns {{ reps: number, repSegments?: number[] }[]} Parsed sets
  */
 const parseReps = (repsStr) => {
   const reps = [];
   const parts = String(repsStr || "")
+    .replace(/\s*:\s*/g, ":")
     .split(/[,\s]+/)
     .filter((part) => part.trim());
 
   for (const part of parts) {
-    // Assisted / drop-set schemes: "6:2", "10:1", "4:1:1"
-    if (part.includes(":")) {
-      const segments = part.split(":").map((seg) => Number.parseInt(seg, 10));
-      if (
-        segments.length >= 2 &&
-        segments.every((n) => Number.isFinite(n) && n >= 0)
-      ) {
-        for (const n of segments) {
-          if (n > 0) reps.push(n);
+    // Pause inside one set: "6:2", "10:1", "4:1:1", optionally repeated "6:2x2"
+    const pauseMatch = part.match(/^(\d+(?::\d+)+)(?:x(\d+))?$/i);
+    if (pauseMatch) {
+      const segments = pauseMatch[1]
+        .split(":")
+        .map((seg) => Number.parseInt(seg, 10))
+        .filter((n) => n > 0);
+      const total = segments.reduce((sum, n) => sum + n, 0);
+      const repeat = pauseMatch[2] ? Number.parseInt(pauseMatch[2], 10) : 1;
+      if (total > 0) {
+        for (let i = 0; i < repeat; i += 1) {
+          reps.push(
+            segments.length > 1
+              ? { reps: total, repSegments: [...segments] }
+              : { reps: total },
+          );
         }
-        continue;
       }
+      continue;
     }
 
     // Multiply notation: "8x2" → two sets of 8
@@ -753,7 +770,7 @@ const parseReps = (repsStr) => {
       const repsNum = Number.parseInt(xMatch[1], 10);
       const setsNum = Number.parseInt(xMatch[2], 10);
       for (let i = 0; i < setsNum; i += 1) {
-        reps.push(repsNum);
+        reps.push({ reps: repsNum });
       }
       continue;
     }
@@ -761,11 +778,82 @@ const parseReps = (repsStr) => {
     // Plain rep count: "12"
     const repNum = Number.parseInt(part, 10);
     if (!Number.isNaN(repNum)) {
-      reps.push(repNum);
+      reps.push({ reps: repNum });
     }
   }
 
   return reps;
+};
+
+/** Show a set's reps, keeping any pause inside it ("6:2"). */
+export const formatSetReps = (set) =>
+  Array.isArray(set?.repSegments) && set.repSegments.length > 1
+    ? set.repSegments.join(":")
+    : String(set?.reps ?? 0);
+
+/** True when at least one set has a pause inside it. */
+export const hasPausedSet = (sets) =>
+  (sets || []).some(
+    (set) => Array.isArray(set?.repSegments) && set.repSegments.length > 1,
+  );
+
+const sumReps = (parsed) => parsed.reduce((sum, set) => sum + set.reps, 0);
+
+const toSets = (parsed, weight, unit) =>
+  parsed.map((set) => ({ ...set, weight, unit, completed: true }));
+
+// Bare clock durations: "1:30", "12:00", "1:05:00".
+const CLOCK_TOKEN = /^(\d+):([0-5]\d)(?::([0-5]\d))?$/;
+
+const TIMED_EXERCISE =
+  /\b(?:treadmills?|teadmill|tredmill|stair\s*masters?|stairmasters?|stair\s*climbers?|stepper|elliptical|bike|biking|cycling|spin|rower|rowing|erg|run|running|jog|jogging|sprints?|walk|walking|hike|hiking|swim|swimming|cardio|hiit|jump\s*rope|skipping|planks?|holds?|wall\s*sit|dead\s*hang|stretch(?:ing)?|rest|sauna|carry|carries)\b/i;
+
+const isTimedExercise = (name) =>
+  TIMED_EXERCISE.test(name) && !/\blunges?\b/i.test(name);
+
+// "12:00", "25:09", and "0:45" are clock values; rep pauses never look like that.
+const isUnambiguousClock = (token) => {
+  const match = token.match(CLOCK_TOKEN);
+  return Boolean(match) && (Number(match[1]) === 0 || match[2].startsWith("0"));
+};
+
+const clockMinutes = (token) => {
+  const [, first, second, third] = token.match(CLOCK_TOKEN).map(Number);
+  if (Number.isFinite(third)) return first * 60 + second + third / 60;
+  return first + second / 60;
+};
+
+const splitTokens = (text) =>
+  String(text || "")
+    .split(/[,\s]+/)
+    .filter(Boolean);
+
+/**
+ * True when an unweighted line's tokens are durations ("Plank - 1:30",
+ * "Treadmill - 12:00") rather than rep pauses.
+ */
+const isDurationSequence = (exerciseName, tokens) =>
+  tokens.length > 0 &&
+  tokens.every((token) => CLOCK_TOKEN.test(token)) &&
+  (isTimedExercise(exerciseName) || tokens.some(isUnambiguousClock));
+
+/**
+ * Treat a comma after the exercise name or weight as a separator
+ * ("Pull Ups, 10 10", "Bench Press, 135lbs - 10", "Bench Press 135lbs, 10").
+ */
+const normalizeCommaSeparators = (line) => {
+  let next = line.replace(/(?:\s*,)+\s*$/, "");
+  next = next.replace(/(\d\s*(?:lbs?|kg))\s*,+\s*(?=\d)/i, "$1 ");
+  const match = next.match(
+    new RegExp(`^(${EXERCISE_NAME})\\s*,+\\s*(.+)$`, "i"),
+  );
+  if (!match) return next;
+  const name = match[1].trim();
+  const rest = match[2].trim();
+  if (rest.startsWith("-") || /^\d+(?:\.\d+)?\s*(?:lbs?|kg)\b/i.test(rest)) {
+    return `${name} ${rest}`;
+  }
+  return `${name} - ${rest}`;
 };
 
 /**
@@ -779,7 +867,13 @@ export const parseExerciseLine = (line) => {
     /[–—]/g,
     "-",
   );
+  const parsed = matchExerciseLine(trimmedLine);
+  if (parsed || !trimmedLine.includes(",")) return parsed;
+  const normalized = normalizeCommaSeparators(trimmedLine);
+  return normalized === trimmedLine ? null : matchExerciseLine(normalized);
+};
 
+const matchExerciseLine = (trimmedLine) => {
   for (const pattern of EXERCISE_PATTERNS) {
     const match = trimmedLine.match(pattern);
     if (match) {
@@ -796,38 +890,35 @@ export const parseExerciseLine = (line) => {
           const weightNum = parseFloat(weight);
           const unitLower = unit.toLowerCase();
           const finalUnit = unitLower === "lb" ? "lbs" : unitLower;
+          const totalReps = sumReps(reps);
 
           return {
             name: cleanExerciseName(exerciseName, weightNum),
-            sets: reps.map((rep) => ({
-              reps: rep,
-              weight: weightNum,
-              unit: finalUnit,
-              completed: true,
-            })),
-            totalVolume: weightNum * reps.reduce((sum, rep) => sum + rep, 0),
+            sets: toSets(reps, weightNum, finalUnit),
+            totalVolume: weightNum * totalReps,
             maxWeight: weightNum,
-            totalReps: reps.reduce((sum, rep) => sum + rep, 0),
+            totalReps,
           };
         } else if (match.length === 3) {
           // Simple format: Exercise reps reps reps (bodyweight)
           const [, exerciseName, repsStr] = match;
 
+          // Durations belong to the cardio parser.
+          if (isDurationSequence(exerciseName, splitTokens(repsStr))) {
+            return null;
+          }
+
           // Parse reps using the flexible parser
           const reps = parseReps(repsStr);
           if (reps.length === 0) continue;
+          const totalReps = sumReps(reps);
 
           return {
             name: cleanExerciseName(exerciseName, 0),
-            sets: reps.map((rep) => ({
-              reps: rep,
-              weight: 0,
-              unit: "bodyweight",
-              completed: true,
-            })),
-            totalVolume: reps.reduce((sum, rep) => sum + rep, 0),
+            sets: toSets(reps, 0, "bodyweight"),
+            totalVolume: totalReps,
             maxWeight: 0,
-            totalReps: reps.reduce((sum, rep) => sum + rep, 0),
+            totalReps,
           };
         }
       } catch (error) {
@@ -896,6 +987,27 @@ export const parseCardioLine = (line) => {
   for (const match of withoutClock.matchAll(timePattern)) {
     sawTime = true;
     minutes += minutesFromUnit(match[1], match[2]);
+  }
+
+  // Bare durations without a unit: "Treadmill - 12:00", "Plank, 1:30".
+  if (!sawTime) {
+    const bare = withoutClock
+      .replace(/[–—]/g, "-")
+      .match(new RegExp(`^(${EXERCISE_NAME})([\\s,]*?)(\\d+:\\d.*)$`, "i"));
+    if (bare && (bare[2] || /[\s-]$/.test(bare[1]))) {
+      const name = bare[1].replace(/[\s-]+$/, "");
+      const hasSeparator = bare[2].includes(",") || /-\s*$/.test(bare[1]);
+      const tokens = splitTokens(bare[3]);
+      if (
+        name &&
+        isDurationSequence(name, tokens) &&
+        (hasSeparator || isTimedExercise(name))
+      ) {
+        sawTime = true;
+        minutes = tokens.reduce((sum, token) => sum + clockMinutes(token), 0);
+        withoutClock = name;
+      }
+    }
   }
 
   const inclineMatch =
@@ -977,6 +1089,13 @@ const summarizeExercise = (exercise) => {
     exercise.maxWeight > 0 && unit && unit !== "bodyweight"
       ? `${exercise.maxWeight} ${unit} · ${setLabel}`
       : setLabel;
+  if (hasPausedSet(exercise.sets)) {
+    return {
+      name: exercise.name,
+      detail,
+      reps: `${exercise.sets.map(formatSetReps).join(", ")} reps`,
+    };
+  }
   return { name: exercise.name, detail };
 };
 
@@ -995,7 +1114,7 @@ const summarizeCardio = (cardio) => {
  * Lines Progress will chart, in the order they were written.
  * Unrecognized lines are omitted so the composer stays quiet about them.
  * @param {string} description
- * @returns {{ name: string, detail: string }[]}
+ * @returns {{ name: string, detail: string, reps?: string }[]}
  */
 export const recognizeWorkoutLines = (description) => {
   if (!description || typeof description !== "string") return [];

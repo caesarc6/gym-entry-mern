@@ -2982,14 +2982,21 @@ const WorkoutCard = memo(function WorkoutCard({
                   </Text>
                   <VStack align="stretch" spacing={2} mt={3}>
                     {recognizedEditLifts.map((lift, index) => (
-                      <Flex key={`${lift.name}-${index}`} justify="space-between" gap={3}>
-                        <Text fontSize="sm" fontWeight="500" color={colors.textPrimary} noOfLines={1}>
-                          {lift.name}
-                        </Text>
-                        <Text fontSize="sm" color={colors.textMuted} flexShrink={0}>
-                          {lift.detail}
-                        </Text>
-                      </Flex>
+                      <Box key={`${lift.name}-${index}`}>
+                        <Flex justify="space-between" gap={3}>
+                          <Text fontSize="sm" fontWeight="500" color={colors.textPrimary} noOfLines={1}>
+                            {lift.name}
+                          </Text>
+                          <Text fontSize="sm" color={colors.textMuted} flexShrink={0}>
+                            {lift.detail}
+                          </Text>
+                        </Flex>
+                        {lift.reps ? (
+                          <Text mt={0.5} fontSize="sm" color={colors.textMuted} overflowWrap="anywhere">
+                            {lift.reps}
+                          </Text>
+                        ) : null}
+                      </Box>
                     ))}
                   </VStack>
                 </Box>

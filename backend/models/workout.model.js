@@ -6,6 +6,8 @@ const sanitizeString = (value) => sanitizeTextInput(value);
 
 const setSchema = new mongoose.Schema({
   reps: { type: Number, required: true },
+  // Reps on each side of a pause inside this set ("6:2" → [6, 2]).
+  repSegments: { type: [Number], default: undefined },
   weight: { type: Number, required: true },
   unit: { type: String, default: "lbs", set: sanitizeString },
   completed: { type: Boolean, default: true },

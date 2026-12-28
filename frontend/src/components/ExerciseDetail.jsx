@@ -31,9 +31,11 @@ const liftHeadline = (point) => {
 
 const liftDetail = (point) => {
   if (point.unit === "min") return "";
-  const setReps = (point.setReps || []).filter((reps) => reps > 0);
+  const setReps = (point.setReps || [])
+    .map((value, index) => ({ value, label: point.setLabels?.[index] ?? value }))
+    .filter(({ value }) => value > 0);
   const reps = setReps.length
-    ? `${setReps.join(", ")} ${setReps.length === 1 && setReps[0] === 1 ? "rep" : "reps"}`
+    ? `${setReps.map(({ label }) => label).join(", ")} ${setReps.length === 1 && setReps[0].value === 1 ? "rep" : "reps"}`
     : point.reps > 0
       ? plural(point.reps, "rep")
       : "";

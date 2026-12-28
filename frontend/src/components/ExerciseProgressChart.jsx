@@ -115,6 +115,9 @@ const ExerciseProgressChart = ({ exerciseProgress }) => {
               `${dataPoint.weight} lbs`,
               `${dataPoint.reps} reps`,
               `${dataPoint.sets} sets`,
+              ...(dataPoint.setLabels?.some((label) => String(label).includes(":"))
+                ? [`${dataPoint.setLabels.join(", ")} reps`]
+                : []),
             ];
           },
         },
