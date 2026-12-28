@@ -29,7 +29,9 @@ const getCssHsl = (variableName, fallback, alpha) => {
   if (typeof window === "undefined") return fallback;
 
   const value = window
-    .getComputedStyle(document.documentElement)
+    .getComputedStyle(
+      document.querySelector(".progress-page") || document.documentElement
+    )
     .getPropertyValue(`--${variableName}`)
     .trim();
 

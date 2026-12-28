@@ -620,6 +620,7 @@ const AnalyticsPage = () => {
     : bestLifts.slice(0, BEST_LIFTS_PREVIEW);
   const workoutCount = analytics?.totalWorkouts ?? 0;
   const pageShellProps = {
+    className: "progress-page",
     maxW: "800px",
     pt: isCapacitorNative() ? 4 : { base: "6.5rem", md: 28 },
     pb: { base: 10, md: 16 },
