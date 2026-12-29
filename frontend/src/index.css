@@ -451,8 +451,13 @@ html.theme-chrome-transition .landing-no-theme-chrome-fade *::after {
   border-radius: 12px;
 }
 
+.progress-page {
+  --progress-improved: 150 40% 68%;
+}
+
 /* Progress is mostly text on the page canvas, so light mode needs darker type. */
 html:not(.dark) .progress-page {
+  --progress-improved: 152 50% 26%;
   --workout-text-primary: 215 28% 18%;
   --workout-text-muted: 215 16% 36%;
   --workout-text-subtle: 215 14% 42%;
@@ -475,6 +480,16 @@ html:not(.dark) .progress-page {
 .progress-bar {
   transform-origin: bottom center;
   animation: progress-bar-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+/* Horizontal drags scrub across bars; vertical swipes still scroll the page. */
+.progress-bar-chart,
+.progress-bar-button {
+  touch-action: pan-y;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
 }
 
 @media (prefers-reduced-motion: reduce) {

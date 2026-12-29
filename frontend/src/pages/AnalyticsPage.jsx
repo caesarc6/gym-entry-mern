@@ -14,7 +14,7 @@ import {
   InputLeftElement,
   InputRightElement,
 } from "@chakra-ui/react";
-import { FiArrowLeft, FiSearch, FiX } from "react-icons/fi";
+import { FiArrowLeft, FiSearch, FiTrendingUp, FiX } from "react-icons/fi";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { isCapacitorNative } from "../utils/isNativePlatform";
 import { LoadingIndicator } from "../components/loading";
@@ -29,8 +29,10 @@ import { getCurrentAuthUser } from "../utils/auth";
 import { useProductStore } from "../store/product";
 import SignedOutTabPrompt from "../components/SignedOutTabPrompt";
 import ExerciseDetail from "../components/ExerciseDetail";
+import SessionBarChart from "../components/SessionBarChart";
 import { useThemeColors } from "../hooks/useThemeColors";
 import { gainsForBuckets } from "../utils/liftProgress.js";
+import { buildSessionBuckets, collectSessions } from "../utils/sessionBuckets.js";
 
 const WorkoutCard = lazy(() => import("../components/WorkoutCard"));
 
@@ -52,91 +54,6 @@ const nameKeyOf = (name) => displayName(String(name || "")).trim().toLowerCase()
 const lightTick = () => {
   if (!isCapacitorNative()) return;
   Haptics.impact({ style: ImpactStyle.Light }).catch(() => {});
-};
-
-const startOfDay = (date) => {
-  const next = new Date(date);
-  next.setHours(0, 0, 0, 0);
-  return next;
-};
-
-const addDays = (date, days) => {
-  const next = new Date(date);
-  next.setDate(next.getDate() + days);
-  return next;
-};
-
-const collectSessions = (exercises) => {
-  const byId = new Map();
-  Object.values(exercises || {}).forEach((stats) => {
-    (stats.history || []).forEach((point) => {
-      const date = new Date(point.date);
-      if (Number.isNaN(date.getTime())) return;
-      const id = String(point.workoutId || date.toISOString());
-      if (!byId.has(id)) byId.set(id, date);
-    });
-  });
-  return [...byId.values()];
-};
-
-const buildSessionBuckets = (timeframe, sessions, now = new Date()) => {
-  const today = startOfDay(now);
-  let buckets = [];
-
-  if (timeframe === "7d") {
-    buckets = Array.from({ length: 7 }, (_, index) => {
-      const start = addDays(today, index - 6);
-      return {
-        label: start.toLocaleDateString("en-US", { weekday: "narrow" }),
-        start,
-        end: addDays(start, 1),
-      };
-    });
-  } else if (timeframe === "30d") {
-    // Five week bars so the chart covers the full rolling ~30-day API window
-    // (four bars previously started at today-27 and dropped the oldest sessions).
-    buckets = Array.from({ length: 5 }, (_, index) => {
-      const start = addDays(today, (index - 4) * 7 - 6);
-      return {
-        label: start.toLocaleDateString("en-US", {
-          month: "short",
-          day: "numeric",
-        }),
-        start,
-        end: addDays(start, 7),
-      };
-    });
-  } else if (timeframe === "90d") {
-    // Four calendar months so early days of a rolling 90d window are not clipped.
-    buckets = Array.from({ length: 4 }, (_, index) => {
-      const start = new Date(today.getFullYear(), today.getMonth() - (3 - index), 1);
-      return {
-        label: start.toLocaleDateString("en-US", { month: "short" }),
-        start,
-        end: new Date(start.getFullYear(), start.getMonth() + 1, 1),
-      };
-    });
-  } else {
-    buckets = Array.from({ length: 12 }, (_, index) => {
-      const start = new Date(
-        today.getFullYear(),
-        today.getMonth() - (11 - index),
-        1,
-      );
-      return {
-        label: start.toLocaleDateString("en-US", { month: "narrow" }),
-        start,
-        end: new Date(start.getFullYear(), start.getMonth() + 1, 1),
-      };
-    });
-  }
-
-  return buckets.map((bucket) => ({
-    ...bucket,
-    count: sessions.filter(
-      (date) => date >= bucket.start && date < bucket.end,
-    ).length,
-  }));
 };
 
 const emptyLift = (name, sourceName) => ({
@@ -255,6 +172,7 @@ const AnalyticsPage = () => {
   const [liftQuery, setLiftQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [timeframe, setTimeframe] = useState("30d");
+  const [selectedBar, setSelectedBar] = useState(null);
   const [selectedExercise, setSelectedExercise] = useState(null);
   const [exerciseProgress, setExerciseProgress] = useState(null);
   const [progressLoading, setProgressLoading] = useState(false);
@@ -294,6 +212,7 @@ const AnalyticsPage = () => {
     analyticsRequestRef.current += 1;
     workoutsRequestRef.current = null;
     setTimeframe("30d");
+    setSelectedBar(null);
     setAnalytics(null);
     setAnalyticsError(false);
     setPersonalRecords(null);
@@ -581,6 +500,7 @@ const AnalyticsPage = () => {
   const changeTimeframe = (next) => {
     if (next === timeframe) return;
     lightTick();
+    setSelectedBar(null);
     setTimeframe(next);
     if (activeUidRef.current) fetchAnalytics(activeUidRef.current, next);
   };
@@ -668,10 +588,6 @@ const AnalyticsPage = () => {
       improvedLifts.push(gain);
     });
   }
-  const busiest = Math.max(
-    1,
-    ...sessionBuckets.map((bucket) => bucket.count),
-  );
 
   const rowButtonProps = {
     as: "button",
@@ -1039,46 +955,33 @@ const AnalyticsPage = () => {
               </Button>
             </HStack>
           ) : null}
-          <HStack key={timeframe} align="flex-end" spacing={1} mt={8}>
-            {sessionBuckets.map((bucket, index) => {
-              const barHeight =
-                bucket.count === 0
-                  ? 6
-                  : Math.max(18, Math.round((bucket.count / busiest) * 104));
-              return (
-                <VStack
-                  key={bucket.start.toISOString()}
-                  flex="1"
-                  spacing={2}
-                  minW={0}
-                >
-                  <Box
-                    className="progress-bar"
-                    w="full"
-                    maxW="22px"
-                    h={`${barHeight}px`}
-                    borderRadius="full"
-                    bg={bucket.count > 0 ? colors.primary : colors.bgMuted}
-                    style={{ animationDelay: `${index * 35}ms` }}
-                  />
-                  <Text
-                    fontSize="10px"
-                    color={mutedText}
-                    lineHeight="1"
-                    noOfLines={1}
-                  >
-                    {bucket.label}
-                  </Text>
-                </VStack>
-              );
-            })}
-          </HStack>
+          <SessionBarChart
+            key={timeframe}
+            buckets={sessionBuckets}
+            selectedKey={selectedBar}
+            onSelect={(key) => {
+              if (key) lightTick();
+              setSelectedBar(key);
+            }}
+          />
         </Box>
       ) : null}
 
       {!liftSearch && improvedLifts.length > 0 && (
         <Box>
-          <Heading size="sm" color={colors.textPrimary} fontWeight="500">
+          <Heading
+            as="h2"
+            display="flex"
+            alignItems="center"
+            gap={2}
+            fontSize="xs"
+            fontWeight="600"
+            letterSpacing="0.18em"
+            lineHeight="1.5"
+            textTransform="uppercase"
+            color="hsl(var(--progress-improved))"
+          >
+            <FiTrendingUp size={14} aria-hidden />
             Improved
           </Heading>
           <Text fontSize="sm" color={colors.textMuted} mt={2} mb={2} lineHeight="1.7">
