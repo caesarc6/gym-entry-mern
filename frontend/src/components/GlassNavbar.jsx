@@ -10,6 +10,7 @@ import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { cn } from "../lib/utils";
 import { hexAlpha, useCanvasShell } from "../contexts/CanvasShellContext.jsx";
 import { useIsSignedIn } from "../hooks/useIsSignedIn";
+import { useNavbarCompact } from "../hooks/useNavbarCompact";
 import { isCapacitorNative as getIsCapacitorNative } from "../utils/isNativePlatform";
 import { Home, PlusSquare, BarChart3, User } from "lucide-react";
 
@@ -37,6 +38,10 @@ const ICON_SIZE = 44;
 const MAX_SCALE = 1.55;
 const MAGNETIC_DISTANCE = 120;
 const SPRING = { damping: 20, stiffness: 300, mass: 0.5 };
+const COMPACT_SCALE = 0.84;
+const COMPACT_MOTION = "600ms cubic-bezier(0.4, 0, 0.2, 1)";
+const compactTransition = (...props) =>
+  props.map((prop) => `${prop} ${COMPACT_MOTION}`).join(", ");
 
 function isActivePath(pathname, to) {
   if (to === "/") return pathname === "/" || pathname === "";
@@ -49,6 +54,7 @@ function DockItem({
   active,
   focused,
   magnifying,
+  compact,
   prefersReducedMotion,
 }) {
   const ref = useRef(null);
@@ -73,8 +79,17 @@ function DockItem({
   const y = useTransform(smoothScale, (s) => (s - 1) * -6);
   const smoothY = useSpring(y, SPRING);
 
+  const labelStyle = {
+    maxHeight: compact ? 0 : 10,
+    marginTop: compact ? 0 : 2,
+    opacity: compact ? 0 : 1,
+    transition: prefersReducedMotion
+      ? undefined
+      : compactTransition("max-height", "margin-top", "opacity"),
+  };
+
   const labelClass = cn(
-    "mt-0.5 max-w-[4.5rem] truncate text-center text-[10px] leading-none tracking-wide",
+    "max-w-[4.5rem] truncate text-center text-[10px] leading-none tracking-wide",
     focused || active
       ? "font-semibold text-foreground"
       : "font-medium text-muted-foreground",
@@ -103,7 +118,9 @@ function DockItem({
           <TopIndicator visible={showIndicator} />
           <ItemFace Icon={Icon} focused={focused} active={active} />
         </div>
-        <span className={labelClass}>{label}</span>
+        <span className={labelClass} style={labelStyle}>
+        {label}
+      </span>
       </button>
     );
   }
@@ -128,7 +145,9 @@ function DockItem({
         <TopIndicator visible={showIndicator} />
         <ItemFace Icon={Icon} focused={focused} active={active} />
       </motion.div>
-      <span className={labelClass}>{label}</span>
+      <span className={labelClass} style={labelStyle}>
+        {label}
+      </span>
     </button>
   );
 }
@@ -196,6 +215,11 @@ export default function GlassNavbar({ alwaysVisible = false }) {
   const [keyboardOpen, setKeyboardOpen] = useState(false);
 
   const expanded = scrubbing || hovered;
+  const [scrollCompact, expandDock] = useNavbarCompact(
+    location.key,
+    isSignedIn && !keyboardOpen,
+  );
+  const compact = scrollCompact && !expanded;
 
   const clearHoldTimer = useCallback(() => {
     if (holdTimerRef.current != null) {
@@ -272,6 +296,7 @@ export default function GlassNavbar({ alwaysVisible = false }) {
   const activateTab = useCallback(
     (tab) => {
       if (!tab) return;
+      expandDock();
       void nativeTick(ImpactStyle.Light);
       if (isActivePath(location.pathname, tab.to)) {
         if (tab.to === "/") {
@@ -281,7 +306,7 @@ export default function GlassNavbar({ alwaysVisible = false }) {
       }
       navigate(tab.to);
     },
-    [location.pathname, navigate],
+    [expandDock, location.pathname, navigate],
   );
 
   const endInteraction = useCallback(
@@ -471,17 +496,16 @@ export default function GlassNavbar({ alwaysVisible = false }) {
     };
   }, []);
 
-  const barStyle = prefersReducedMotion
-    ? {
-        // Theme paint tints liquid glass without replacing the token stack.
-        backgroundColor: hexAlpha(paintHex, 0.42),
-        boxShadow: "var(--glass-highlight), var(--glass-shadow-dock)",
-      }
-    : {
-        backgroundColor: hexAlpha(paintHex, 0.42),
-        boxShadow: "var(--glass-highlight), var(--glass-shadow-dock)",
-        transition,
-      };
+  const barStyle = {
+    // Theme paint tints liquid glass without replacing the token stack.
+    backgroundColor: hexAlpha(paintHex, 0.42),
+    boxShadow: "var(--glass-highlight), var(--glass-shadow-dock)",
+    transformOrigin: "50% 100%",
+    transform: compact ? `scale(${COMPACT_SCALE})` : "scale(1)",
+    transition: prefersReducedMotion
+      ? undefined
+      : `${transition}, ${compactTransition("transform")}`,
+  };
 
   // Guests never see Log / Progress / Profile dock tabs (Instagram-style).
   if (!isSignedIn || keyboardOpen) {
@@ -492,6 +516,8 @@ export default function GlassNavbar({ alwaysVisible = false }) {
     <nav
       role="navigation"
       aria-label="Glass mobile navigation"
+      data-eg-dock=""
+      data-compact={compact ? "true" : "false"}
       className={cn(
         "fixed inset-x-0 bottom-0 z-50 flex justify-center",
         !alwaysVisible && "md:hidden",
@@ -531,6 +557,7 @@ export default function GlassNavbar({ alwaysVisible = false }) {
                 active={active}
                 focused={focused}
                 magnifying={expanded}
+                compact={compact}
                 prefersReducedMotion={prefersReducedMotion}
               />
             </div>
