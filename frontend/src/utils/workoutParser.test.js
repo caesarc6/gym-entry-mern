@@ -1,3 +1,5 @@
+// Registered here so the existing test script runs these cases.
+import "./navbarScroll.test.js";
 import assert from "node:assert/strict";
 import { describe, it } from "node:test";
 import * as server from "../../../backend/utils/workoutParser.js";
