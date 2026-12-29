@@ -14,6 +14,7 @@ import {
   useState,
 } from "react";
 import { useThemeColors } from "../hooks/useThemeColors";
+import ChartPopup from "./ChartPopup";
 import { useProductStore } from "../store/product";
 import {
   addGregorianDaysToDateKey,
@@ -612,36 +613,17 @@ export default function WorkoutHabitWidgetPreview({
               ))}
             </Box>
             {activeDay && activeDayIndex >= 0 ? (
-              <Box
+              <ChartPopup
                 ref={popupRef}
-                position="absolute"
-                zIndex={2}
                 left={
                   popupLeftPx == null
                     ? `${((activeDayIndex % 10) + 0.5) * 10}%`
                     : `${popupLeftPx}px`
                 }
                 top={`${(Math.floor(activeDayIndex / 10) + 0.15) * (100 / Math.ceil(days.length / 10))}%`}
-                style={{ transform: "translate(-50%, -110%)" }}
-                px={2.5}
-                py={1.5}
-                borderRadius="6px"
-                border="1px solid"
-                borderColor={colors.borderColor}
-                bg={colors.bgCard}
-                color={colors.textPrimary}
-                shadow="md"
-                w="max-content"
-                maxW={{ base: "min(15rem, calc(100vw - 1.25rem))", md: "14rem" }}
-                pointerEvents="none"
-              >
-                <Text fontSize="xs" fontWeight="semibold" noOfLines={2}>
-                  {popupTitle}
-                </Text>
-                <Text fontSize="xs" color={colors.textMuted} mt={0.5}>
-                  {formatDayLabel(activeDay.date)}
-                </Text>
-              </Box>
+                title={popupTitle}
+                subtitle={formatDayLabel(activeDay.date)}
+              />
             ) : null}
           </Box>
         </Skeleton>

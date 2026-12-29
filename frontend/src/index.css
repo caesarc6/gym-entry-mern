@@ -482,8 +482,10 @@ html:not(.dark) .progress-page {
   animation: progress-bar-rise 0.55s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+/* Horizontal drags scrub across bars; vertical swipes still scroll the page. */
+.progress-bar-chart,
 .progress-bar-button {
-  touch-action: manipulation;
+  touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;
   user-select: none;
