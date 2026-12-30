@@ -49,10 +49,17 @@ import {
   graphemeLength,
   MIN_PEOPLE_SEARCH_CHARS,
 } from "../utils/graphemeLength";
+import {
+  HERO_SURFACE_DARK,
+  HERO_SURFACE_LIGHT,
+} from "../lib/homeLandingDarkTheme";
 
 export const HeroHeader = () => {
   const [menuState, setMenuState] = React.useState(false);
   const [scrolled, setScrolled] = React.useState(false);
+  /** Guest desktop: hide the full-bleed bar while scrolling down; reveal on up. */
+  const [guestNavHidden, setGuestNavHidden] = React.useState(false);
+  const lastScrollYRef = useRef(0);
   const [isSignedIn, setIsSignedIn] = React.useState(false);
   const [uid, setUid] = React.useState(null);
   const [isLoading, setIsLoading] = React.useState(true);
@@ -68,15 +75,18 @@ export const HeroHeader = () => {
   const navigate = useNavigate();
   const location = useLocation();
   const isHome = location.pathname === "/";
+  // Guest landing keeps hero chrome; signed-in feed matches Log / Profile banners.
+  // Wait for auth so a returning user never flashes the blue guest tint on feed.
+  const isGuestHome = isHome && !isLoading && !isSignedIn;
 
   const authNavOutlineClassName =
-    currentTheme === "light"
+    !isGuestHome && currentTheme === "light"
       ? NAV_OUTLINE_AUTH_BUTTON_LIGHT_CLASSNAME
       : HERO_OUTLINE_CTA_BUTTON_CLASSNAME;
 
   const isLightTheme = currentTheme === "light";
 
-  const lightNavSurface = currentTheme === "light";
+  const lightNavSurface = !isGuestHome && currentTheme === "light";
   const mobileDrawerSurfaceClassName =
     "border-[color:var(--glass-border-soft)] bg-[color:var(--glass-fill-strong)] text-foreground shadow-glass backdrop-blur-glass";
   const mobileDrawerOptionTextClassName = "text-xs font-medium tracking-eg";
@@ -363,6 +373,28 @@ export const HeroHeader = () => {
     return () => unsubscribe();
   }, [scrollYProgress]);
 
+  React.useEffect(() => {
+    if (!isGuestHome || prefersReducedMotion) {
+      setGuestNavHidden(false);
+      return undefined;
+    }
+    const onScroll = () => {
+      const y = window.scrollY || 0;
+      const prev = lastScrollYRef.current;
+      const delta = y - prev;
+      lastScrollYRef.current = y;
+      if (y < 48) {
+        setGuestNavHidden(false);
+        return;
+      }
+      if (delta > 6) setGuestNavHidden(true);
+      else if (delta < -6) setGuestNavHidden(false);
+    };
+    lastScrollYRef.current = window.scrollY || 0;
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, [isGuestHome, prefersReducedMotion]);
+
   const handleAuthNavigate = (path) => {
     navigate(path);
     closeMenu();
@@ -387,22 +419,44 @@ export const HeroHeader = () => {
     window.dispatchEvent(new CustomEvent("eg:home-retap"));
   };
 
+  const guestOverHero = isGuestHome && !scrolled;
+  const guestHeroTint =
+    currentTheme === "light" ? HERO_SURFACE_LIGHT : HERO_SURFACE_DARK;
+  const guestNavBackground = guestOverHero
+    ? hexAlpha(guestHeroTint, 0.28)
+    : hexAlpha(guestHeroTint, currentTheme === "light" ? 0.78 : 0.72);
+
   return (
     <header>
       <nav
         ref={navRef}
-        className="fixed inset-x-0 top-0 z-20 w-full"
+        className={cn(
+          "fixed inset-x-0 top-0 z-20 w-full",
+          "transition-transform duration-eg ease-eg-soft",
+          isGuestHome && guestNavHidden && "md:-translate-y-full",
+        )}
       >
         <div
-          className="eg-glass-chrome w-full border-b border-[color:var(--glass-border-soft)] py-[1px] pt-[constant(safe-area-inset-top)] pt-[env(safe-area-inset-top)]"
+          className={cn(
+            "w-full border-b py-[1px] pt-[constant(safe-area-inset-top)] pt-[env(safe-area-inset-top)]",
+            isGuestHome
+              ? guestOverHero
+                ? "border-white/10 backdrop-blur-xl"
+                : "eg-glass-chrome border-[color:var(--glass-border-soft)]"
+              : "eg-glass-chrome border-[color:var(--glass-border-soft)]",
+          )}
           style={{
-            backgroundColor: hexAlpha(
-              paintHex,
-              currentTheme === "light" ? 0.78 : 0.62
-            ),
+            backgroundColor: isGuestHome
+              ? guestNavBackground
+              : hexAlpha(
+                  paintHex,
+                  currentTheme === "light" ? 0.78 : 0.62
+                ),
             transition: prefersReducedMotion
               ? undefined
-              : THEME_SHELL_BG_BORDER_TRANSITION,
+              : isGuestHome
+                ? "background-color 220ms var(--ui-motion-ease), border-color 220ms var(--ui-motion-ease), backdrop-filter 220ms var(--ui-motion-ease)"
+                : THEME_SHELL_BG_BORDER_TRANSITION,
           }}
         >
           <motion.div
@@ -419,7 +473,14 @@ export const HeroHeader = () => {
                 className="flex items-center space-x-2"
                 onClick={onHomeClick}
               >
-                <span className="nav-wordmark nav-wordmark-lg text-foreground">
+                <span
+                  className={cn(
+                    "nav-wordmark nav-wordmark-lg",
+                    guestOverHero
+                      ? "text-zinc-100"
+                      : "text-foreground",
+                  )}
+                >
                   Ethereal Gains
                 </span>
               </a>

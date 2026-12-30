@@ -464,20 +464,6 @@ html.theme-chrome-transition .landing-no-theme-chrome-fade *::after {
   letter-spacing: var(--tracking-tight);
 }
 
-/* Signed-out home sits on the same canvas and type as signed-in tabs. */
-.landing-page,
-.landing-page button,
-.landing-page a {
-  font-family: var(--font-sans);
-  letter-spacing: var(--tracking-tight);
-}
-
-html:not(.dark) .landing-page {
-  --foreground: 215 28% 18%;
-  --muted-foreground: 215 16% 36%;
-  --card-foreground: 215 28% 18%;
-}
-
 /* Profile and Progress are text-forward on the page canvas, so light mode needs darker type. */
 html:not(.dark) .profile-page,
 html:not(.dark) .progress-page {
