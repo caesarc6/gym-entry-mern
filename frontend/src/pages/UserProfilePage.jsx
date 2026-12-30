@@ -20,6 +20,7 @@ import { feedPageLimit } from "../utils/feedPageLimit";
 import ProfileHeader from "../components/ProfileHeader";
 import ProfileMediaGrid from "../components/ProfileMediaGrid";
 import { followActionLabel } from "../utils/profileDisplay";
+import { profileActionButtonProps } from "../utils/profileActionButton";
 
 const isCapacitorNative = getIsCapacitorNative();
 const PROFILE_POSTS_PAGE_SIZE = feedPageLimit();
@@ -522,18 +523,12 @@ const UserProfilePage = () => {
               onClick={
                 isOwnProfile ? () => navigate("/settings") : handleFollow
               }
-              variant="outline"
-              color={colors.textPrimary}
-              borderColor={colors.borderColor}
-              borderRadius="full"
-              fontWeight="500"
+              {...profileActionButtonProps(colors)}
               flex={{ base: 1, md: "0 0 auto" }}
               minW={{ md: "168px" }}
-              minH="44px"
               isLoading={isOwnProfile ? false : isFollowingLoading}
               isDisabled={isOwnProfile ? false : isFollowingLoadingInitial}
               spinner={<ButtonLoadingSpinner />}
-              _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
             >
               {followActionLabel({
                 isOwn: isOwnProfile,
@@ -546,15 +541,11 @@ const UserProfilePage = () => {
           {!isOwnProfile && !blockedViewer ? (
             <Button
               onClick={handleBlock}
-              variant="outline"
-              color={viewerHasBlocked ? colors.textPrimary : colors.textMuted}
-              borderColor={colors.borderColor}
-              borderRadius="full"
-              fontWeight="500"
+              {...profileActionButtonProps(colors, {
+                color: viewerHasBlocked ? colors.textPrimary : colors.textMuted,
+              })}
               flex={{ base: 1, md: "0 0 auto" }}
               minW={{ md: "140px" }}
-              minH="44px"
-              _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
               isLoading={isBlockLoading}
               spinner={<ButtonLoadingSpinner />}
             >
@@ -567,12 +558,12 @@ const UserProfilePage = () => {
   );
 
   const renderPosts = () => (
-    <Box w="full" pt={5}>
+    <Box w="full" pt={{ base: 8, md: 10 }}>
       <Box
         borderTopWidth="1px"
         borderColor={colors.borderColorLight}
-        px={{ base: 4, md: 6 }}
-        py={3}
+        px={{ base: 5, md: 8 }}
+        py={4}
         maxW="935px"
         mx="auto"
       >
@@ -602,7 +593,7 @@ const UserProfilePage = () => {
         </Center>
       ) : (
         <>
-          <Box w="full" px={{ base: 0, md: 4 }}>
+          <Box w="full" px={{ base: 3, md: 6 }} pb={4}>
             <ProfileMediaGrid
               entries={entries}
               onSelect={(entry) => setDetailEntry(entry)}
@@ -668,7 +659,7 @@ const UserProfilePage = () => {
         <>
       {renderProfile()}
       {currentUser?.uid !== userId && (viewerHasBlocked || blockedViewer) ? (
-        <Center py={8} px={4}>
+        <Center py={10} px={5}>
           <Box
             maxW="580px"
             w="full"
@@ -687,7 +678,7 @@ const UserProfilePage = () => {
       !userProfile.allowsPostView &&
       !hasFollowRequest &&
       currentUser?.uid !== userId ? (
-        <Center py={8} px={4}>
+        <Center py={10} px={5}>
           <Box
             maxW="580px"
             w="full"
@@ -702,17 +693,11 @@ const UserProfilePage = () => {
             {currentUser && (
               <Button
                 onClick={handleFollow}
-                variant="outline"
-                color={colors.textPrimary}
-                borderColor={colors.borderColor}
-                borderRadius="full"
-                fontWeight="500"
-                minH="44px"
+                {...profileActionButtonProps(colors)}
                 isLoading={isFollowingLoading}
                 isDisabled={isFollowingLoadingInitial}
                 spinner={<ButtonLoadingSpinner />}
                 loadingText="Sending Request..."
-                _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
               >
                 {isFollowingLoadingInitial
                   ? "Loading..."
@@ -722,7 +707,7 @@ const UserProfilePage = () => {
           </Box>
         </Center>
       ) : hasFollowRequest && !isFollowing ? (
-        <Center py={8} px={4}>
+        <Center py={10} px={5}>
           <Box
             maxW="580px"
             w="full"
@@ -736,16 +721,10 @@ const UserProfilePage = () => {
             </Text>
             <Button
               onClick={handleFollow}
-              variant="outline"
-              color={colors.textPrimary}
-              borderColor={colors.borderColor}
-              borderRadius="full"
-              fontWeight="500"
-              minH="44px"
+              {...profileActionButtonProps(colors)}
               isLoading={isFollowingLoading}
               spinner={<ButtonLoadingSpinner />}
               loadingText="Canceling Request..."
-              _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
             >
               Cancel Request
             </Button>

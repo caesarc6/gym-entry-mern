@@ -49,6 +49,7 @@ import SignedOutTabPrompt from "../components/SignedOutTabPrompt";
 import { isCapacitorNative as getIsCapacitorNative } from "../utils/isNativePlatform";
 import { feedPageLimit } from "../utils/feedPageLimit";
 import { useMirrorPostList } from "../hooks/useMirrorPostList";
+import { profileActionButtonProps } from "../utils/profileActionButton";
 
 const isCapacitorNative = getIsCapacitorNative();
 const PROFILE_POSTS_PAGE_SIZE = feedPageLimit();
@@ -938,30 +939,18 @@ const ProfilePage = () => {
           <>
             <Button
               onClick={onProfileOpen}
-              variant="outline"
-              color={colors.textPrimary}
-              borderColor={colors.borderColor}
-              borderRadius="full"
-              fontWeight="500"
+              {...profileActionButtonProps(colors)}
               flex={{ base: 1, md: "0 0 auto" }}
               minW={{ md: "168px" }}
-              minH="44px"
-              _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
             >
               Edit profile
             </Button>
             {followRequests.length > 0 ? (
               <Button
                 onClick={() => setIsFollowersOpen(true)}
-                variant="outline"
-                color={colors.textPrimary}
-                borderColor={colors.borderColor}
-                borderRadius="full"
-                fontWeight="500"
+                {...profileActionButtonProps(colors)}
                 flex={{ base: 1, md: "0 0 auto" }}
                 minW={{ md: "168px" }}
-                minH="44px"
-                _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
               >
                 {followRequests.length} follow {followRequests.length === 1 ? "request" : "requests"}
               </Button>
@@ -970,12 +959,12 @@ const ProfilePage = () => {
         }
       />
 
-      <VStack spacing={0} mt={5} align="stretch">
+      <VStack spacing={0} mt={{ base: 8, md: 10 }} align="stretch">
         <Box
           borderTopWidth="1px"
           borderColor={colors.borderColorLight}
-          px={{ base: 4, md: 6 }}
-          py={3}
+          px={{ base: 5, md: 8 }}
+          py={4}
         >
           <Text
             fontSize="xs"
@@ -1001,7 +990,7 @@ const ProfilePage = () => {
           </Box>
         ) : entries.length > 0 ? (
           <>
-            <Box w="full" px={{ base: 0, md: 4 }}>
+            <Box w="full" px={{ base: 3, md: 6 }} pb={4}>
               <ProfileMediaGrid
                 entries={entries}
                 onSelect={(entry) => setDetailEntry(entry)}
@@ -1064,14 +1053,7 @@ const ProfilePage = () => {
             <Button
               as={Link}
               to="/create"
-              variant="outline"
-              color={colors.textPrimary}
-              borderColor={colors.borderColor}
-              borderRadius="full"
-              fontWeight="500"
-              minH="44px"
-              px={6}
-              _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
+              {...profileActionButtonProps(colors)}
             >
               Log a workout
             </Button>

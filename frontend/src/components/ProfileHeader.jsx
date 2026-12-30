@@ -74,7 +74,7 @@ export default function ProfileHeader({
     <Box w="full" maxW="935px" mx="auto">
       {cover ? (
         <Box
-          mx={{ base: 0, md: 4 }}
+          mx={{ base: 0, md: 6 }}
           mt={{ base: 0, md: 2 }}
           overflow="hidden"
           borderRadius={{ base: 0, md: "var(--radius-continuous)" }}
@@ -93,9 +93,9 @@ export default function ProfileHeader({
 
       <Flex
         align="center"
-        gap={{ base: 4, md: 8 }}
-        px={{ base: 4, md: 6 }}
-        pt={{ base: 4, md: 6 }}
+        gap={{ base: 5, md: 10 }}
+        px={{ base: 5, md: 8 }}
+        pt={{ base: 6, md: 8 }}
       >
         <ProfileAvatar
           name={name}
@@ -122,7 +122,7 @@ export default function ProfileHeader({
         </Flex>
       </Flex>
 
-      <Box px={{ base: 4, md: 6 }} pt={4}>
+      <Box px={{ base: 5, md: 8 }} pt={{ base: 5, md: 6 }} pb={{ base: 1, md: 2 }}>
         <Flex align="baseline" gap={2} wrap="wrap">
           <Text
             fontWeight="600"
@@ -140,21 +140,21 @@ export default function ProfileHeader({
           ) : null}
         </Flex>
         {username ? (
-          <Text mt={0.5} fontSize="sm" color={colors.textMuted}>
+          <Text mt={1} fontSize="sm" color={colors.textMuted}>
             @{username}
           </Text>
         ) : null}
         {meta ? (
-          <Text mt={2} fontSize="sm" color={colors.textMuted} lineHeight="1.5">
+          <Text mt={3} fontSize="sm" color={colors.textMuted} lineHeight="1.65">
             {meta}
           </Text>
         ) : null}
         {bio ? (
           <Text
-            mt={1.5}
+            mt={2}
             fontSize="sm"
             color={colors.textPrimary}
-            lineHeight="1.55"
+            lineHeight="1.7"
             whiteSpace="pre-wrap"
           >
             {bio}
@@ -162,7 +162,7 @@ export default function ProfileHeader({
         ) : null}
         {notice}
         {actions ? (
-          <Flex mt={4} gap={2} wrap="wrap">
+          <Flex mt={{ base: 6, md: 7 }} gap={3} wrap="wrap">
             {actions}
           </Flex>
         ) : null}

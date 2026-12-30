@@ -43,7 +43,7 @@ export default function ProfileMediaGrid({ entries, onSelect }) {
   return (
     <SimpleGrid
       columns={3}
-      spacing={{ base: "2px", md: "4px" }}
+      spacing={{ base: "4px", md: "8px" }}
       w="full"
       maxW="935px"
       mx="auto"
