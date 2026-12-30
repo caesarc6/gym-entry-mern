@@ -9,7 +9,11 @@ import {
 import { motion, useReducedMotion } from "framer-motion";
 
 import { Card } from "./ui/card";
-import { landingDarkPill } from "../lib/homeLandingDarkTheme";
+import {
+  landingDarkPill,
+  landingEyebrowClassName,
+  landingHeadingClassName,
+} from "../lib/homeLandingDarkTheme";
 import { cn } from "../lib/utils";
 
 const fadeUp = {
@@ -59,21 +63,24 @@ const featureCardClass =
 export function HomeLandingFeatures() {
   return (
     <section
-      className="w-full bg-transparent py-16 sm:py-20"
+      className="w-full bg-transparent py-10 sm:py-12"
       aria-labelledby="landing-features-heading"
     >
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <Reveal className="mx-auto max-w-2xl text-center sm:text-left">
-          <p className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
+          <p className={landingEyebrowClassName}>
             What you get
           </p>
           <h2
             id="landing-features-heading"
-            className="mt-3 text-balance font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl"
+            className={cn(
+              "mt-3 text-balance text-2xl sm:text-3xl",
+              landingHeadingClassName,
+            )}
           >
             Built for how you actually train
           </h2>
-          <p className="mt-4 text-balance text-muted-foreground">
+          <p className="mt-3 text-balance text-sm leading-relaxed tracking-eg text-muted-foreground sm:text-base">
             Workout logging, trends, and a social feed—without app overload.
           </p>
         </Reveal>
@@ -82,10 +89,10 @@ export function HomeLandingFeatures() {
           <Reveal className="h-full" delay={0.08}>
             <Card variant="mixed" className={featureCardClass}>
               <div className="space-y-2">
-                <h3 className="font-medium text-foreground">
+                <h3 className="font-medium tracking-eg text-foreground">
                   One flow for training
                 </h3>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm leading-relaxed tracking-eg text-muted-foreground">
                   Workouts, feed, and plans stay connected in one flow.
                 </p>
               </div>
@@ -127,10 +134,10 @@ export function HomeLandingFeatures() {
           <Reveal className="h-full" delay={0.18}>
             <Card variant="mixed" className={featureCardClass}>
               <div className="space-y-2">
-                <h3 className="font-medium text-foreground">
+                <h3 className="font-medium tracking-eg text-foreground">
                   Progress you can feel
                 </h3>
-                <p className="text-sm text-muted-foreground">
+                <p className="text-sm leading-relaxed tracking-eg text-muted-foreground">
                   Trends and volume come together as you log.
                 </p>
               </div>
@@ -147,8 +154,8 @@ export function HomeLandingFeatures() {
           <Reveal className="h-full" delay={0.28}>
             <Card variant="mixed" className={featureCardClass}>
               <div className="space-y-2">
-                <h3 className="font-medium text-foreground">Simple by design</h3>
-                <p className="text-sm text-muted-foreground">
+                <h3 className="font-medium tracking-eg text-foreground">Simple by design</h3>
+                <p className="text-sm leading-relaxed tracking-eg text-muted-foreground">
                   Fewer menus, faster logging—built for the gym floor.
                 </p>
               </div>

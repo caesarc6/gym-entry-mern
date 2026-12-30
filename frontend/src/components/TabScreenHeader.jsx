@@ -49,15 +49,9 @@ function screenMeta(pathname) {
   return { title: "Ethereal Gains", key: "app", backTo: -1 };
 }
 
-function headerSurfaceClass(currentTheme, { isGuestHome = false } = {}) {
-  // Guest landing hero is a branded slate plane — never paint zinc-50 over it.
-  // Signed-in feed matches Log / Profile / other tab banners (no blue hero tint).
-  if (isGuestHome) {
-    return currentTheme === "light"
-      ? "border-white/10 bg-[color-mix(in_srgb,var(--hero-surface-light,#3a4552)_90%,transparent)]"
-      : "border-white/10 bg-[color-mix(in_srgb,var(--hero-surface-dark,#121721)_90%,transparent)]";
-  }
-  // Liquid-glass chrome tokens (theme variants inherit via .dark / .dark-black / .dark-blue).
+function headerSurfaceClass() {
+  // Guest home now sits on the same canvas as signed-in tabs, so the bar
+  // uses the shared liquid-glass chrome instead of a marketing slate tint.
   return "eg-glass-chrome border-[color:var(--glass-border-soft)]";
 }
 
@@ -73,17 +67,15 @@ export default function TabScreenHeader({
   title,
   leading = null,
   trailing = null,
-  isGuestHome = false,
 }) {
   const isNative = getIsCapacitorNative();
-  const { currentTheme } = useTheme();
   if (!isNative) return null;
 
   const renderBar = () => (
     <div
       className={cn(
         "w-full border-b px-4 pb-1 pt-[constant(safe-area-inset-top)] pt-[env(safe-area-inset-top,0px)]",
-        headerSurfaceClass(currentTheme, { isGuestHome }),
+        headerSurfaceClass(),
       )}
     >
       <div className="mx-auto w-full max-w-7xl">
@@ -92,12 +84,7 @@ export default function TabScreenHeader({
             {leading}
           </div>
           <div className="pointer-events-none absolute inset-x-12 top-1/2 z-0 -translate-y-1/2 text-center">
-            <span
-              className={cn(
-                "nav-wordmark block truncate",
-                isGuestHome ? "text-zinc-100" : "text-foreground",
-              )}
-            >
+            <span className="nav-wordmark block truncate text-foreground">
               {title}
             </span>
           </div>
@@ -183,15 +170,11 @@ export function NativeTabScreenHeader() {
       </button>
     ) : null;
 
-  const isHome = location.pathname === "/" || location.pathname === "";
-  const isGuestHome = isHome && !isSignedIn;
-
   return (
     <TabScreenHeader
       title={meta.title}
       leading={leading}
       trailing={trailing}
-      isGuestHome={isGuestHome}
     />
   );
 }

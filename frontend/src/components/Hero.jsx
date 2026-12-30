@@ -1,7 +1,7 @@
-import React, { useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { Button } from "./ui/button";
-import { Activity, BarChart3, ChevronRight, Rss } from "lucide-react";
+import { Activity, BarChart3, Rss } from "lucide-react";
 import { LiquidBlob } from "@/components/ui/liquid-blob";
 import { HERO_OUTLINE_CTA_BUTTON_CLASSNAME } from "../lib/heroCtaButtonClasses";
 import { cn } from "../lib/utils";
@@ -29,6 +29,9 @@ const GUEST_PREVIEW = [
   },
 ];
 
+const HERO_PRIMARY_CTA =
+  "eg-pressable h-12 rounded-continuous bg-zinc-900 px-6 text-sm font-semibold tracking-eg text-zinc-50 shadow-soft hover:bg-zinc-800 dark:bg-[#d5dde6] dark:text-[#071c2c] dark:hover:bg-[#e8eef4]";
+
 export const Hero = ({ appGuestMarketing = false }) => {
   const [blobSize, setBlobSize] = useState(420);
   const { isDark } = useTheme();
@@ -45,147 +48,147 @@ export const Hero = ({ appGuestMarketing = false }) => {
   }, []);
 
   return (
-    <section
-      className="relative isolate w-full min-w-0 overflow-hidden bg-[var(--hero-surface-light,#3a4552)] dark:bg-[var(--hero-surface-dark,#121721)]"
-    >
+    <section className="landing-page w-full min-w-0 bg-background">
       <div
-        aria-hidden="true"
-        className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+        className={cn(
+          "mx-auto w-full max-w-6xl",
+          appGuestMarketing
+            ? "px-4 pb-4 pt-3 sm:px-6"
+            : "px-4 pb-2 pt-[5.75rem] sm:px-6 md:pt-28",
+        )}
       >
-        <div className="absolute inset-0 bg-[var(--hero-surface-light,#3a4552)] dark:bg-[var(--hero-surface-dark,#121721)]">
-          <LiquidBlob
-            className="pointer-events-none"
-            interactive={false}
-            color={blob.primary}
-            secondaryColor={blob.secondary}
-            size={blobSize}
-            blur={blob.blur}
-            opacity={blob.opacity}
-            speed={10}
-          />
-        </div>
-        {/* Soft handoff into landing/page canvas — keep short so the hero plane stays dominant. */}
         <div
-          className="absolute inset-x-0 bottom-0 h-24 sm:h-28"
-          style={{
-            background:
-              "linear-gradient(to bottom, transparent, hsl(var(--landing-canvas, var(--background))))",
-          }}
-        />
-      </div>
+          className={cn(
+            "relative isolate overflow-hidden rounded-continuous bg-[var(--hero-surface-light,#3a4552)] shadow-raised dark:bg-[var(--hero-surface-dark,#121721)]",
+            appGuestMarketing
+              ? "min-h-[calc(100dvh-7.25rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))]"
+              : "min-h-[28rem] sm:min-h-[32rem]",
+          )}
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute inset-0 z-0 overflow-hidden"
+          >
+            <div className="absolute inset-0 bg-[var(--hero-surface-light,#3a4552)] dark:bg-[var(--hero-surface-dark,#121721)]">
+              <LiquidBlob
+                className="pointer-events-none"
+                interactive={false}
+                color={blob.primary}
+                secondaryColor={blob.secondary}
+                size={blobSize}
+                blur={blob.blur}
+                opacity={blob.opacity}
+                speed={10}
+              />
+            </div>
+          </div>
 
-      <main className="relative z-10 overflow-hidden">
-        <section>
           <div
             className={cn(
-              "relative",
+              "relative z-10 flex flex-col justify-center",
               appGuestMarketing
-                ? "flex min-h-[calc(100dvh-5.5rem-env(safe-area-inset-top,0px))] flex-col justify-center pb-[max(2rem,env(safe-area-inset-bottom))] pt-8 sm:pt-10"
-                : "flex min-h-dvh flex-col justify-center pb-24 pt-28 sm:pb-28 sm:pt-32",
+                ? "min-h-[calc(100dvh-7.25rem-env(safe-area-inset-top,0px)-env(safe-area-inset-bottom,0px))] px-6 py-10"
+                : "min-h-[28rem] px-6 py-14 sm:min-h-[32rem] sm:px-10 sm:py-16",
             )}
           >
-            <div className="relative z-10 mx-auto w-full max-w-5xl px-6">
-              <div
+            <div
+              className={cn(
+                "mx-auto text-center",
+                appGuestMarketing ? "max-w-lg" : "max-w-xl",
+              )}
+            >
+              {appGuestMarketing ? (
+                <p className="font-sans text-2xl font-semibold tracking-display text-white sm:text-3xl">
+                  Ethereal Gains
+                </p>
+              ) : null}
+              <h1
                 className={cn(
-                  "mx-auto text-center",
-                  appGuestMarketing ? "max-w-lg" : "mt-6 max-w-md",
+                  "text-balance font-sans font-medium tracking-display text-white",
+                  appGuestMarketing
+                    ? "mt-4 text-2xl sm:text-3xl"
+                    : "text-[1.85rem] leading-tight sm:text-4xl",
                 )}
               >
-                {appGuestMarketing ? (
-                  <p className="font-serif text-3xl font-medium tracking-tight text-white sm:text-4xl">
-                    Ethereal Gains
-                  </p>
-                ) : null}
-                <h1
-                  className={cn(
-                    "text-balance font-serif font-medium text-white",
-                    appGuestMarketing
-                      ? "mt-4 text-2xl sm:text-3xl"
-                      : "text-4xl sm:text-5xl",
-                  )}
-                >
-                  {appGuestMarketing
-                    ? "Training, progress, and your crew — after you join."
-                    : "Train with clarity. Progress with purpose."}
-                </h1>
-                <p className="mt-4 text-balance text-zinc-200/95 leading-relaxed">
-                  {appGuestMarketing
-                    ? "Create an account to log sessions, read honest trends, and follow people you lift with."
-                    : "Log workouts, dig into analytics, and stay connected with your crew. Built for momentum without the noise."}
-                </p>
+                {appGuestMarketing
+                  ? "Training, progress, and your crew — after you join."
+                  : "Train with clarity. Progress with purpose."}
+              </h1>
+              <p className="mt-4 text-balance text-sm leading-relaxed tracking-eg text-zinc-200/95 sm:text-base">
+                {appGuestMarketing
+                  ? "Create an account to log sessions, read honest trends, and follow people you lift with."
+                  : "Log workouts, dig into analytics, and stay connected with your crew. Built for momentum without the noise."}
+              </p>
 
-                {appGuestMarketing ? (
-                  <ul
-                    className="mx-auto mt-8 max-w-sm space-y-4 text-left"
-                    aria-label="What you get after creating an account"
-                  >
-                    {GUEST_PREVIEW.map(({ Icon, label, detail }) => (
-                      <li key={label} className="flex items-start gap-3">
-                        <Icon
-                          className="mt-0.5 h-4 w-4 shrink-0 text-zinc-200/90"
-                          strokeWidth={1.75}
-                          aria-hidden
-                        />
-                        <span>
-                          <span className="block text-sm font-semibold tracking-wide text-white">
-                            {label}
-                          </span>
-                          <span className="mt-0.5 block text-sm leading-relaxed text-zinc-300/95">
-                            {detail}
-                          </span>
+              {appGuestMarketing ? (
+                <ul
+                  className="mx-auto mt-8 max-w-sm space-y-3 text-left"
+                  aria-label="What you get after creating an account"
+                >
+                  {GUEST_PREVIEW.map(({ Icon, label, detail }) => (
+                    <li
+                      key={label}
+                      className="eg-glass-panel flex items-start gap-3 border-[color:var(--glass-border)] px-4 py-3"
+                    >
+                      <Icon
+                        className="mt-0.5 h-4 w-4 shrink-0 text-zinc-100"
+                        strokeWidth={1.75}
+                        aria-hidden
+                      />
+                      <span>
+                        <span className="block text-sm font-semibold tracking-eg text-white">
+                          {label}
                         </span>
-                      </li>
-                    ))}
-                  </ul>
-                ) : null}
+                        <span className="mt-0.5 block text-sm leading-relaxed text-zinc-300/95">
+                          {detail}
+                        </span>
+                      </span>
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
 
-                <div
-                  className={cn(
-                    "mt-6 flex flex-wrap items-center justify-center gap-3",
-                    appGuestMarketing && "mt-8 flex-col gap-4",
-                  )}
-                >
+              <div
+                className={cn(
+                  "mt-8 flex flex-wrap items-center justify-center gap-3",
+                  appGuestMarketing && "flex-col gap-4",
+                )}
+              >
+                <Button asChild className={HERO_PRIMARY_CTA}>
+                  <Link to="/signup">
+                    <span className="text-nowrap">
+                      {appGuestMarketing
+                        ? "Create account"
+                        : "Start Training Free"}
+                    </span>
+                  </Link>
+                </Button>
+                {appGuestMarketing ? (
+                  <Link
+                    to="/login"
+                    className="text-sm font-medium tracking-eg text-zinc-300/90 underline-offset-4 transition-colors hover:text-white hover:underline"
+                  >
+                    Log in
+                  </Link>
+                ) : (
                   <Button
                     asChild
+                    variant="outline"
                     className={cn(
-                      "pr-1.5",
-                      appGuestMarketing &&
-                        "bg-zinc-900 text-zinc-50 hover:bg-zinc-800 dark:bg-[#d5dde6] dark:text-[#071c2c] dark:hover:bg-[#e8eef4]",
+                      "h-12 rounded-full px-6 text-sm font-medium tracking-eg",
+                      HERO_OUTLINE_CTA_BUTTON_CLASSNAME,
                     )}
                   >
-                    <Link to="/signup">
-                      <span className="text-nowrap">
-                        {appGuestMarketing
-                          ? "Create account"
-                          : "Start Training Free"}
-                      </span>
-                      <ChevronRight className="size-4 shrink-0" />
+                    <Link to="/login">
+                      <span className="text-nowrap">Log In</span>
                     </Link>
                   </Button>
-                  {appGuestMarketing ? (
-                    <Link
-                      to="/login"
-                      className="text-sm text-zinc-300/90 underline-offset-4 transition-colors hover:text-white hover:underline"
-                    >
-                      Log in
-                    </Link>
-                  ) : (
-                    <Button
-                      asChild
-                      variant="outline"
-                      className={cn(HERO_OUTLINE_CTA_BUTTON_CLASSNAME)}
-                    >
-                      <Link to="/login">
-                        <span className="text-nowrap">Log In</span>
-                      </Link>
-                    </Button>
-                  )}
-                </div>
+                )}
               </div>
             </div>
           </div>
-        </section>
-      </main>
+        </div>
+      </div>
     </section>
   );
 };
