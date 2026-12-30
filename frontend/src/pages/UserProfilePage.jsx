@@ -1,15 +1,11 @@
 import {
   Container,
   Text,
-  VStack,
   Button,
-  Heading,
   Center,
-  Flex,
   Box,
 } from "@chakra-ui/react";
 import { ButtonLoadingSpinner, LoadingIndicator } from "../components/loading";
-import { Image } from "@chakra-ui/react";
 import { lazy, Suspense, useEffect, useState, useCallback, useRef } from "react";
 import { useParams, useNavigate } from "react-router-dom";
 import { supabase } from "../supabase/supabase";
@@ -21,8 +17,9 @@ import { useProductStore } from "../store/product";
 import { useMirrorPostList } from "../hooks/useMirrorPostList";
 import { isCapacitorNative as getIsCapacitorNative } from "../utils/isNativePlatform";
 import { feedPageLimit } from "../utils/feedPageLimit";
-import ProfileAvatar from "../components/ProfileAvatar";
+import ProfileHeader from "../components/ProfileHeader";
 import ProfileMediaGrid from "../components/ProfileMediaGrid";
+import { followActionLabel } from "../utils/profileDisplay";
 
 const isCapacitorNative = getIsCapacitorNative();
 const PROFILE_POSTS_PAGE_SIZE = feedPageLimit();
@@ -511,160 +508,91 @@ const UserProfilePage = () => {
     [dropIfPresent]
   );
 
+  const isOwnProfile = currentUser?.uid === userId;
+  const hideFollowActions =
+    !isOwnProfile && (viewerHasBlocked || blockedViewer);
+
   const renderProfile = () => (
-    <Box maxW="800px" mx="auto" w="full">
-      <Box borderRadius="2xl" overflow="hidden" bg={colors.bgMuted}>
-        {userProfile.backgroundPicture ? (
-          <Image
-            h={{ base: "140px", md: "168px" }}
-            w="full"
-            src={userProfile.backgroundPicture}
-            objectFit="cover"
-            alt="Background"
-            fallback={
-              <Box h={{ base: "140px", md: "168px" }} w="full" bg={colors.bgMuted} />
-            }
-          />
-        ) : (
-          <Box h={{ base: "140px", md: "168px" }} w="full" bg={colors.bgMuted} />
-        )}
-      </Box>
-      <Flex justify="center" mt={-12}>
-        <ProfileAvatar
-          size="xl"
-          name={userProfile.name || userProfile.username}
-          src={userProfile.profileImage || undefined}
-          bg={colors.bgMuted}
-          color={colors.textPrimary}
-          css={{
-            border: "4px solid hsl(var(--background))",
-          }}
-        />
-      </Flex>
-      <Box textAlign="center" pt={5}>
-        <Heading
-          size={{ base: "lg", md: "xl" }}
-          color={colors.textPrimary}
-          fontWeight="500"
-        >
-          {userProfile.name}
-        </Heading>
-        {userProfile.username ? (
-          <Text mt={2} fontSize="sm" color={colors.textMuted}>
-            @{userProfile.username}
-          </Text>
-        ) : null}
-        <Text
-          maxW="460px"
-          mx="auto"
-          mt={4}
-          fontSize="sm"
-          color={colors.textMuted}
-          lineHeight="1.8"
-        >
-          {[userProfile.goal, userProfile.gymName].filter(Boolean).join(" · ")}
-        </Text>
-        {userProfile.bio ? (
-          <Text
-            maxW="460px"
-            mx="auto"
-            mt={2}
-            fontSize="sm"
-            color={colors.textMuted}
-            lineHeight="1.8"
-          >
-            {userProfile.bio}
-          </Text>
-        ) : null}
-        <Flex justify="center" gap={{ base: 8, md: 12 }} mt={8}>
-          <Box textAlign="center">
-            <Text fontWeight="500" color={colors.textPrimary}>
-              {userProfile.followersCount}
-            </Text>
-            <Text fontSize="sm" color={colors.textMuted} mt={1}>
-              Followers
-            </Text>
-          </Box>
-          <Box textAlign="center">
-            <Text fontWeight="500" color={colors.textPrimary}>
-              {userProfile.followingCount}
-            </Text>
-            <Text fontSize="sm" color={colors.textMuted} mt={1}>
-              Following
-            </Text>
-          </Box>
-          <Box textAlign="center">
-            <Text fontWeight="500" color={colors.textPrimary}>
-              {userProfile.postsCount || 0}
-            </Text>
-            <Text fontSize="sm" color={colors.textMuted} mt={1}>
-              Workouts
-            </Text>
-          </Box>
-        </Flex>
-        <Button
-          mt={8}
-          onClick={
-            currentUser?.uid === userId
-              ? () => navigate("/settings")
-              : handleFollow
-          }
-          display={
-            currentUser?.uid !== userId && (viewerHasBlocked || blockedViewer)
-              ? "none"
-              : undefined
-          }
-          variant="outline"
-          color={colors.textPrimary}
-          borderColor={colors.borderColor}
-          borderRadius="full"
-          fontWeight="500"
-          minW="180px"
-          isLoading={currentUser?.uid === userId ? false : isFollowingLoading}
-          isDisabled={
-            currentUser?.uid === userId ? false : isFollowingLoadingInitial
-          }
-          spinner={<ButtonLoadingSpinner />}
-          _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
-        >
-          {currentUser?.uid === userId
-            ? "Edit profile"
-            : isFollowingLoadingInitial
-              ? "Loading..."
-              : isFollowing
-                ? "Following"
-                : hasFollowRequest
-                  ? "Cancel request"
-                  : "Follow"}
-        </Button>
-        {currentUser?.uid !== userId && !blockedViewer ? (
-          <Button
-            mt={viewerHasBlocked ? 8 : 3}
-            onClick={handleBlock}
-            variant="ghost"
-            color={colors.textMuted}
-            borderRadius="full"
-            fontWeight="500"
-            minW="180px"
-            isLoading={isBlockLoading}
-            spinner={<ButtonLoadingSpinner />}
-          >
-            {viewerHasBlocked ? "Unblock" : "Block"}
-          </Button>
-        ) : null}
-      </Box>
-    </Box>
+    <ProfileHeader
+      profile={userProfile}
+      actions={
+        <>
+          {hideFollowActions ? null : (
+            <Button
+              onClick={
+                isOwnProfile ? () => navigate("/settings") : handleFollow
+              }
+              variant="outline"
+              color={colors.textPrimary}
+              borderColor={colors.borderColor}
+              borderRadius="full"
+              fontWeight="500"
+              flex={{ base: 1, md: "0 0 auto" }}
+              minW={{ md: "168px" }}
+              minH="44px"
+              isLoading={isOwnProfile ? false : isFollowingLoading}
+              isDisabled={isOwnProfile ? false : isFollowingLoadingInitial}
+              spinner={<ButtonLoadingSpinner />}
+              _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
+            >
+              {followActionLabel({
+                isOwn: isOwnProfile,
+                isFollowing,
+                hasFollowRequest,
+                isFollowingLoadingInitial,
+              })}
+            </Button>
+          )}
+          {!isOwnProfile && !blockedViewer ? (
+            <Button
+              onClick={handleBlock}
+              variant="outline"
+              color={viewerHasBlocked ? colors.textPrimary : colors.textMuted}
+              borderColor={colors.borderColor}
+              borderRadius="full"
+              fontWeight="500"
+              flex={{ base: 1, md: "0 0 auto" }}
+              minW={{ md: "140px" }}
+              minH="44px"
+              _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
+              isLoading={isBlockLoading}
+              spinner={<ButtonLoadingSpinner />}
+            >
+              {viewerHasBlocked ? "Unblock" : "Block"}
+            </Button>
+          ) : null}
+        </>
+      }
+    />
   );
 
   const renderPosts = () => (
-    <Container maxW="container.xl" py={8}>
+    <Box w="full" pt={5}>
+      <Box
+        borderTopWidth="1px"
+        borderColor={colors.borderColorLight}
+        px={{ base: 4, md: 6 }}
+        py={3}
+        maxW="935px"
+        mx="auto"
+      >
+        <Text
+          fontSize="xs"
+          fontWeight="600"
+          letterSpacing="0.16em"
+          textTransform="uppercase"
+          color={colors.textMuted}
+        >
+          Workouts
+        </Text>
+      </Box>
       {isLoading ? (
-        <Center>
+        <Center py={10}>
           <LoadingIndicator variant="hero" />
         </Center>
       ) : entries.length === 0 ? (
-        <Center>
-          <Text fontSize="lg" color={colors.textMuted}>
+        <Center py={10} px={4}>
+          <Text fontSize="sm" color={colors.textMuted} textAlign="center">
             {userProfile.isPrivate &&
             !userProfile.allowsPostView &&
             currentUser?.uid !== userId
@@ -674,7 +602,7 @@ const UserProfilePage = () => {
         </Center>
       ) : (
         <>
-          <Box w="full" px={{ base: 0, md: 2 }}>
+          <Box w="full" px={{ base: 0, md: 4 }}>
             <ProfileMediaGrid
               entries={entries}
               onSelect={(entry) => setDetailEntry(entry)}
@@ -721,28 +649,34 @@ const UserProfilePage = () => {
           ) : null}
         </>
       )}
-    </Container>
+    </Box>
   );
 
   return (
     <Container
-      maxW="container.xl"
-      pt={isCapacitorNative ? 4 : 12}
-      pb={12}
+      className="profile-page"
+      maxW="935px"
+      px={0}
+      pt={isCapacitorNative ? 2 : { base: "5.75rem", md: 24 }}
+      pb={{ base: 8, md: 16 }}
     >
+      {isLoading && !userProfile.name ? (
+        <Center minH="40vh">
+          <LoadingIndicator variant="page" />
+        </Center>
+      ) : (
+        <>
       {renderProfile()}
       {currentUser?.uid !== userId && (viewerHasBlocked || blockedViewer) ? (
-        <Center py={6}>
+        <Center py={8} px={4}>
           <Box
             maxW="580px"
             w="full"
-            bg={colors.bgCard}
-            boxShadow="sm"
-            rounded="2xl"
+            className="eg-glass-panel"
             p={6}
             textAlign="center"
           >
-            <Text fontSize="lg" color={colors.textMuted}>
+            <Text fontSize="sm" color={colors.textMuted} lineHeight="1.6">
               {viewerHasBlocked
                 ? "You blocked this member. Their workouts stay hidden until you unblock them."
                 : "This member isn't available."}
@@ -753,28 +687,32 @@ const UserProfilePage = () => {
       !userProfile.allowsPostView &&
       !hasFollowRequest &&
       currentUser?.uid !== userId ? (
-        <Center py={6}>
+        <Center py={8} px={4}>
           <Box
-            maxW={"580px"}
-            w={"full"}
-            bg={colors.bgCard}
-            boxShadow="sm"
-            rounded="2xl"
+            maxW="580px"
+            w="full"
+            className="eg-glass-panel"
             p={6}
             textAlign="center"
           >
-            <Text fontSize={"lg"} color={colors.textMuted} mb={4}>
+            <Text fontSize="sm" color={colors.textMuted} mb={4} lineHeight="1.6">
               This profile is private. Send a follow request to view their
               workout posts.
             </Text>
             {currentUser && (
               <Button
                 onClick={handleFollow}
-                colorScheme="blue"
+                variant="outline"
+                color={colors.textPrimary}
+                borderColor={colors.borderColor}
+                borderRadius="full"
+                fontWeight="500"
+                minH="44px"
                 isLoading={isFollowingLoading}
                 isDisabled={isFollowingLoadingInitial}
                 spinner={<ButtonLoadingSpinner />}
                 loadingText="Sending Request..."
+                _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
               >
                 {isFollowingLoadingInitial
                   ? "Loading..."
@@ -784,27 +722,30 @@ const UserProfilePage = () => {
           </Box>
         </Center>
       ) : hasFollowRequest && !isFollowing ? (
-        <Center py={6}>
+        <Center py={8} px={4}>
           <Box
-            maxW={"580px"}
-            w={"full"}
-            bg={colors.bgCard}
-            boxShadow="sm"
-            rounded="2xl"
+            maxW="580px"
+            w="full"
+            className="eg-glass-panel"
             p={6}
             textAlign="center"
           >
-            <Text fontSize={"lg"} color={colors.textMuted} mb={4}>
-              Follow request sent! You'll be able to see their posts once they
+            <Text fontSize="sm" color={colors.textMuted} mb={4} lineHeight="1.6">
+              Follow request sent. You will be able to see their posts once they
               accept your request.
             </Text>
             <Button
               onClick={handleFollow}
-              colorScheme="whiteAlpha"
               variant="outline"
+              color={colors.textPrimary}
+              borderColor={colors.borderColor}
+              borderRadius="full"
+              fontWeight="500"
+              minH="44px"
               isLoading={isFollowingLoading}
               spinner={<ButtonLoadingSpinner />}
               loadingText="Canceling Request..."
+              _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
             >
               Cancel Request
             </Button>
@@ -812,6 +753,8 @@ const UserProfilePage = () => {
         </Center>
       ) : (
         renderPosts()
+      )}
+        </>
       )}
     </Container>
   );
