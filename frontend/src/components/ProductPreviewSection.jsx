@@ -1,7 +1,11 @@
 import { motion, useReducedMotion } from "framer-motion";
 import { Activity, BarChart3, Users } from "lucide-react";
 
-import { landingDarkRaised } from "../lib/homeLandingDarkTheme";
+import {
+  landingDarkRaised,
+  landingEyebrowClassName,
+  landingHeadingClassName,
+} from "../lib/homeLandingDarkTheme";
 import { cn } from "../lib/utils";
 import { Card } from "./ui/card";
 
@@ -36,7 +40,7 @@ export default function ProductPreviewSection() {
       };
 
   return (
-    <section className="w-full bg-transparent py-14 sm:py-18">
+    <section className="w-full bg-transparent py-10 sm:py-12">
       <div className="mx-auto w-full max-w-6xl px-4 sm:px-6">
         <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
           <motion.div
@@ -47,21 +51,24 @@ export default function ProductPreviewSection() {
             <motion.p
               variants={fadeUp}
               transition={slowFade}
-              className="text-sm font-medium uppercase tracking-wide text-muted-foreground"
+              className={landingEyebrowClassName}
             >
               Product preview
             </motion.p>
             <motion.h2
               variants={fadeUp}
               transition={slowFade}
-              className="text-balance font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl"
+              className={cn(
+                "text-balance text-2xl sm:text-3xl",
+                landingHeadingClassName,
+              )}
             >
               Train smarter, see real progress
             </motion.h2>
             <motion.p
               variants={fadeUp}
               transition={slowFade}
-              className="text-balance text-muted-foreground leading-relaxed"
+              className="text-balance text-sm leading-relaxed tracking-eg text-muted-foreground sm:text-base"
             >
               Quick logging, clear trends, and a social feed that keeps you
               consistent—without the clutter.
@@ -75,10 +82,10 @@ export default function ProductPreviewSection() {
               >
                 <Activity className="h-5 w-5 text-primary" strokeWidth={1.75} />
                 <div>
-                  <div className="font-medium text-foreground">
+                  <div className="font-medium tracking-eg text-foreground">
                     Log workouts fast
                   </div>
-                  <div className="text-sm text-muted-foreground">
+                  <div className="text-sm leading-relaxed tracking-eg text-muted-foreground">
                     Track sets, reps, and weight without slowing down.
                   </div>
                 </div>
@@ -90,10 +97,10 @@ export default function ProductPreviewSection() {
               >
                 <BarChart3 className="h-5 w-5 text-primary" strokeWidth={1.75} />
                 <div>
-                  <div className="font-medium text-foreground">
+                  <div className="font-medium tracking-eg text-foreground">
                     Analytics that help
                   </div>
-                  <div className="text-sm text-muted-foreground">
+                  <div className="text-sm leading-relaxed tracking-eg text-muted-foreground">
                     See volume and strength trends over time.
                   </div>
                 </div>
@@ -105,10 +112,10 @@ export default function ProductPreviewSection() {
               >
                 <Users className="h-5 w-5 text-primary" strokeWidth={1.75} />
                 <div>
-                  <div className="font-medium text-foreground">
+                  <div className="font-medium tracking-eg text-foreground">
                     Share with your crew
                   </div>
-                  <div className="text-sm text-muted-foreground">
+                  <div className="text-sm leading-relaxed tracking-eg text-muted-foreground">
                     Stay accountable with a social training feed.
                   </div>
                 </div>
@@ -126,7 +133,7 @@ export default function ProductPreviewSection() {
           >
             <Card
               className={cn(
-                "relative overflow-hidden rounded-continuous border border-border bg-card p-6 shadow-soft sm:p-8",
+                "relative overflow-hidden rounded-continuous border border-border bg-card p-5 shadow-soft sm:p-6",
                 landingDarkRaised,
               )}
               aria-label="App preview placeholder"
