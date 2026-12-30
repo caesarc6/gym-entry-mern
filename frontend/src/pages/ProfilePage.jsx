@@ -968,8 +968,8 @@ const ProfilePage = () => {
         >
           <Text
             fontSize="xs"
-            fontWeight="600"
-            letterSpacing="0.16em"
+            fontWeight="500"
+            letterSpacing="0.22em"
             textTransform="uppercase"
             color={colors.textMuted}
           >
@@ -1044,10 +1044,10 @@ const ProfilePage = () => {
           </>
         ) : (
           <VStack spacing={3} py={10} px={4}>
-            <Text fontWeight="600" color={colors.textPrimary}>
+            <Text fontWeight="500" color={colors.textPrimary} letterSpacing="var(--tracking-tight)">
               No workouts yet
             </Text>
-            <Text fontSize="sm" color={colors.textMuted} textAlign="center">
+            <Text fontSize="sm" color={colors.textMuted} textAlign="center" lineHeight="1.8">
               Logged sessions show up here as a grid.
             </Text>
             <Button
@@ -1108,7 +1108,7 @@ const ProfilePage = () => {
                         <Link to={`/user/${request.requester.uid}`}>
                           <Box flex={1}>
                             <Text
-                              fontWeight="medium"
+                              fontWeight="500"
                               fontSize="md"
                               color={colors.textPrimary}
                               _hover={{ textDecoration: "underline" }}
@@ -1205,7 +1205,7 @@ const ProfilePage = () => {
                       <Link to={`/user/${user.uid}`}>
                         <Box>
                           <Text
-                            fontWeight="medium"
+                            fontWeight="500"
                             color={colors.textPrimary}
                             _hover={{ textDecoration: "underline" }}
                           >
@@ -1279,7 +1279,7 @@ const ProfilePage = () => {
                       <Link to={`/user/${user.uid}`}>
                         <Box>
                           <Text
-                            fontWeight="medium"
+                            fontWeight="500"
                             color={colors.textPrimary}
                             _hover={{ textDecoration: "underline" }}
                           >

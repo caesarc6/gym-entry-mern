@@ -455,6 +455,15 @@ html.theme-chrome-transition .landing-no-theme-chrome-fade *::after {
   --progress-improved: 150 40% 68%;
 }
 
+/* Profile uses the same Inter / tracking stack as the rest of the signed-in app. */
+.profile-page,
+.profile-page button,
+.profile-page input,
+.profile-page textarea {
+  font-family: var(--font-sans);
+  letter-spacing: var(--tracking-tight);
+}
+
 /* Profile and Progress are text-forward on the page canvas, so light mode needs darker type. */
 html:not(.dark) .profile-page,
 html:not(.dark) .progress-page {

@@ -569,8 +569,8 @@ const UserProfilePage = () => {
       >
         <Text
           fontSize="xs"
-          fontWeight="600"
-          letterSpacing="0.16em"
+          fontWeight="500"
+          letterSpacing="0.22em"
           textTransform="uppercase"
           color={colors.textMuted}
         >
@@ -583,7 +583,7 @@ const UserProfilePage = () => {
         </Center>
       ) : entries.length === 0 ? (
         <Center py={10} px={4}>
-          <Text fontSize="sm" color={colors.textMuted} textAlign="center">
+          <Text fontSize="sm" color={colors.textMuted} textAlign="center" lineHeight="1.8">
             {userProfile.isPrivate &&
             !userProfile.allowsPostView &&
             currentUser?.uid !== userId
@@ -667,7 +667,7 @@ const UserProfilePage = () => {
             p={6}
             textAlign="center"
           >
-            <Text fontSize="sm" color={colors.textMuted} lineHeight="1.6">
+            <Text fontSize="sm" color={colors.textMuted} lineHeight="1.8">
               {viewerHasBlocked
                 ? "You blocked this member. Their workouts stay hidden until you unblock them."
                 : "This member isn't available."}
@@ -686,7 +686,7 @@ const UserProfilePage = () => {
             p={6}
             textAlign="center"
           >
-            <Text fontSize="sm" color={colors.textMuted} mb={4} lineHeight="1.6">
+            <Text fontSize="sm" color={colors.textMuted} mb={4} lineHeight="1.8">
               This profile is private. Send a follow request to view their
               workout posts.
             </Text>
@@ -715,7 +715,7 @@ const UserProfilePage = () => {
             p={6}
             textAlign="center"
           >
-            <Text fontSize="sm" color={colors.textMuted} mb={4} lineHeight="1.6">
+            <Text fontSize="sm" color={colors.textMuted} mb={4} lineHeight="1.8">
               Follow request sent. You will be able to see their posts once they
               accept your request.
             </Text>
