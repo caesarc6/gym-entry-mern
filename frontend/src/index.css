@@ -455,7 +455,8 @@ html.theme-chrome-transition .landing-no-theme-chrome-fade *::after {
   --progress-improved: 150 40% 68%;
 }
 
-/* Progress is mostly text on the page canvas, so light mode needs darker type. */
+/* Profile and Progress are text-forward on the page canvas, so light mode needs darker type. */
+html:not(.dark) .profile-page,
 html:not(.dark) .progress-page {
   --progress-improved: 152 50% 26%;
   --workout-text-primary: 215 28% 18%;

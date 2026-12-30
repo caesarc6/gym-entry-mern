@@ -7,7 +7,6 @@ import {
   Heading,
   Center,
   Flex,
-  Image,
   useDisclosure,
   Modal,
   ModalOverlay,
@@ -35,6 +34,7 @@ import { Link, useLocation, useNavigate } from "react-router-dom";
 import { useProductStore } from "../store/product";
 import { FileUploader } from "../components/FileUploader";
 import ProfileAvatar from "../components/ProfileAvatar";
+import ProfileHeader from "../components/ProfileHeader";
 import ProfileMediaGrid from "../components/ProfileMediaGrid";
 import { PROFILE_IMAGE_ASPECT } from "../constants/imageAspectRatios";
 import { UI_MODAL_MOTION_PRESET } from "../constants/uiMotion.js";
@@ -49,6 +49,7 @@ import SignedOutTabPrompt from "../components/SignedOutTabPrompt";
 import { isCapacitorNative as getIsCapacitorNative } from "../utils/isNativePlatform";
 import { feedPageLimit } from "../utils/feedPageLimit";
 import { useMirrorPostList } from "../hooks/useMirrorPostList";
+import { profileActionButtonProps } from "../utils/profileActionButton";
 
 const isCapacitorNative = getIsCapacitorNative();
 const PROFILE_POSTS_PAGE_SIZE = feedPageLimit();
@@ -86,6 +87,7 @@ const ProfilePage = () => {
     bio: "",
     followersCount: 0,
     followingCount: 0,
+    isPrivate: false,
   });
   const { dropIfPresent, entriesRef } = useMirrorPostList({
     entries,
@@ -372,6 +374,7 @@ const ProfilePage = () => {
           bio: "",
           followersCount: 0,
           followingCount: 0,
+          isPrivate: false,
         });
       }
       setIsLoading(false);
@@ -578,6 +581,7 @@ const ProfilePage = () => {
         backgroundPicture: userData.backgroundPicture || "",
         followersCount,
         followingCount,
+        isPrivate: Boolean(userData.isPrivate),
       };
       setUserProfile(nextProfile);
 
@@ -913,149 +917,65 @@ const ProfilePage = () => {
     <>
       <div ref={profileDialogHostRef} />
       <Container
-        maxW="container.xl"
-        pt={isCapacitorNative ? 4 : { base: "6.5rem", md: 28 }}
-        pb={12}
+        className="profile-page"
+        maxW="935px"
+        px={0}
+        pt={isCapacitorNative ? 2 : { base: "5.75rem", md: 24 }}
+        pb={{ base: 8, md: 16 }}
       >
-      <Box maxW="800px" mx="auto" w="full" pt={{ base: 2, md: 4 }}>
-        <Box borderRadius="2xl" overflow="hidden" bg={colors.bgMuted}>
-          {userProfile.backgroundPicture ? (
-            <Image
-              h={{ base: "140px", md: "168px" }}
-              w="full"
-              src={userProfile.backgroundPicture}
-              objectFit="cover"
-              alt="Background"
-              fallback={
-                <Box h={{ base: "140px", md: "168px" }} w="full" bg={colors.bgMuted} />
-              }
-            />
-          ) : (
-            <Box h={{ base: "140px", md: "168px" }} w="full" bg={colors.bgMuted} />
-          )}
-        </Box>
-
-        <Flex justify="center" mt={-12}>
-          <ProfileAvatar
-            size="xl"
-            name={userProfile.name || userProfile.username}
-            src={userProfile.profileImage || undefined}
-            bg={colors.bgMuted}
-            color={colors.textPrimary}
-            css={{
-              border: "4px solid hsl(var(--background))",
-            }}
-          />
-        </Flex>
-
-        <Box textAlign="center" pt={5}>
-          <Heading
-            size={{ base: "lg", md: "xl" }}
-            color={colors.textPrimary}
-            fontWeight="500"
-          >
-            {userProfile.name}
-          </Heading>
-          {userProfile.username ? (
-            <Text mt={2} fontSize="sm" color={colors.textMuted}>
-              @{userProfile.username}
-            </Text>
-          ) : null}
-          <Text
-            maxW="460px"
-            mx="auto"
-            mt={4}
-            fontSize="sm"
-            color={colors.textMuted}
-            lineHeight="1.8"
-          >
-            {[userProfile.goal, userProfile.gymName].filter(Boolean).join(" · ")}
-          </Text>
-          {userProfile.bio ? (
-            <Text
-              maxW="460px"
-              mx="auto"
-              mt={2}
-              fontSize="sm"
-              color={colors.textMuted}
-              lineHeight="1.8"
-            >
-              {userProfile.bio}
-            </Text>
-          ) : null}
-
-          <Flex justify="center" gap={{ base: 8, md: 12 }} mt={8}>
-            <Box
-              as="button"
-              type="button"
-              textAlign="center"
-              onClick={async () => {
-                const followers = await getFollowers(uid);
-                setFollowersList(followers);
-                setIsFollowersOpen(true);
-              }}
-            >
-              <Text fontWeight="500" color={colors.textPrimary}>
-                {userProfile.followersCount}
-              </Text>
-              <Text fontSize="sm" color={colors.textMuted} mt={1}>
-                Followers
-              </Text>
-            </Box>
-            <Box
-              as="button"
-              type="button"
-              textAlign="center"
-              onClick={async () => {
-                const following = await getFollowing(uid);
-                setFollowingList(following);
-                setIsFollowingOpen(true);
-              }}
-            >
-              <Text fontWeight="500" color={colors.textPrimary}>
-                {userProfile.followingCount}
-              </Text>
-              <Text fontSize="sm" color={colors.textMuted} mt={1}>
-                Following
-              </Text>
-            </Box>
-            <Box textAlign="center">
-              <Text fontWeight="500" color={colors.textPrimary}>
-                {userProfile.postsCount || 0}
-              </Text>
-              <Text fontSize="sm" color={colors.textMuted} mt={1}>
-                Workouts
-              </Text>
-            </Box>
-          </Flex>
-
-          {followRequests.length > 0 && (
+      <ProfileHeader
+        profile={userProfile}
+        onFollowers={async () => {
+          const followers = await getFollowers(uid);
+          setFollowersList(followers);
+          setIsFollowersOpen(true);
+        }}
+        onFollowing={async () => {
+          const following = await getFollowing(uid);
+          setFollowingList(following);
+          setIsFollowingOpen(true);
+        }}
+        actions={
+          <>
             <Button
-              mt={8}
-              onClick={() => setIsFollowersOpen(true)}
-              variant="outline"
-              color={colors.textPrimary}
-              borderColor={colors.borderColor}
-              borderRadius="full"
-              fontWeight="500"
-              _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
+              onClick={onProfileOpen}
+              {...profileActionButtonProps(colors)}
+              flex={{ base: 1, md: "0 0 auto" }}
+              minW={{ md: "168px" }}
             >
-              {followRequests.length} follow {followRequests.length === 1 ? "request" : "requests"}
+              Edit profile
             </Button>
-          )}
-        </Box>
-      </Box>
+            {followRequests.length > 0 ? (
+              <Button
+                onClick={() => setIsFollowersOpen(true)}
+                {...profileActionButtonProps(colors)}
+                flex={{ base: 1, md: "0 0 auto" }}
+                minW={{ md: "168px" }}
+              >
+                {followRequests.length} follow {followRequests.length === 1 ? "request" : "requests"}
+              </Button>
+            ) : null}
+          </>
+        }
+      />
 
-      {/* Posts Section */}
-      <VStack spacing={8} mt={6}>
-        <Heading
-          size="md"
-          fontWeight="500"
-          color={colors.textPrimary}
-          letterSpacing="-0.02em"
+      <VStack spacing={0} mt={{ base: 8, md: 10 }} align="stretch">
+        <Box
+          borderTopWidth="1px"
+          borderColor={colors.borderColorLight}
+          px={{ base: 5, md: 8 }}
+          py={4}
         >
-          Workouts
-        </Heading>
+          <Text
+            fontSize="xs"
+            fontWeight="600"
+            letterSpacing="0.16em"
+            textTransform="uppercase"
+            color={colors.textMuted}
+          >
+            Workouts
+          </Text>
+        </Box>
         {isLoading ? (
           <Box
             display="flex"
@@ -1070,7 +990,7 @@ const ProfilePage = () => {
           </Box>
         ) : entries.length > 0 ? (
           <>
-            <Box w="full" px={{ base: 0, md: 2 }}>
+            <Box w="full" px={{ base: 3, md: 6 }} pb={4}>
               <ProfileMediaGrid
                 entries={entries}
                 onSelect={(entry) => setDetailEntry(entry)}
@@ -1123,19 +1043,17 @@ const ProfilePage = () => {
             ) : null}
           </>
         ) : (
-          <VStack spacing={3} py={6}>
-            <Text>No workouts yet</Text>
+          <VStack spacing={3} py={10} px={4}>
+            <Text fontWeight="600" color={colors.textPrimary}>
+              No workouts yet
+            </Text>
+            <Text fontSize="sm" color={colors.textMuted} textAlign="center">
+              Logged sessions show up here as a grid.
+            </Text>
             <Button
               as={Link}
               to="/create"
-              variant="outline"
-              color={colors.textPrimary}
-              borderColor={colors.borderColor}
-              borderRadius="full"
-              fontWeight="500"
-              h="48px"
-              px={6}
-              _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
+              {...profileActionButtonProps(colors)}
             >
               Log a workout
             </Button>

@@ -31,24 +31,21 @@ function thumbnailLabel(entry) {
 }
 
 /**
- * Instagram / Pinterest-style profile thumbnail grid.
+ * Instagram-style profile thumbnail grid.
  * Tap opens the existing workout detail via onSelect(entry).
  */
 export default function ProfileMediaGrid({ entries, onSelect }) {
-  const colors = useThemeColors();
-  const isLight = colors.currentTheme === "light";
-  const borderColor = isLight
-    ? "rgba(59, 130, 246, 0.35)"
-    : "rgba(96, 165, 250, 0.45)";
+  const { currentTheme } = useThemeColors();
+  const isLight = currentTheme === "light";
 
   if (!Array.isArray(entries) || entries.length === 0) return null;
 
   return (
     <SimpleGrid
       columns={3}
-      spacing={{ base: 1, md: "6px" }}
+      spacing={{ base: "4px", md: "8px" }}
       w="full"
-      maxW="680px"
+      maxW="935px"
       mx="auto"
     >
       {entries.map((entry) => {
@@ -63,15 +60,16 @@ export default function ProfileMediaGrid({ entries, onSelect }) {
             type="button"
             position="relative"
             w="full"
+            minH="44px"
             aspectRatio={PROFILE_MEDIA_GRID_ASPECT}
             overflow="hidden"
-            borderRadius="md"
+            borderRadius={{ base: 0, md: "6px" }}
             borderWidth="1px"
             borderStyle="solid"
-            borderColor={borderColor}
-            backgroundColor="#09090b"
+            borderColor={isLight ? "rgba(15, 23, 42, 0.08)" : "rgba(255, 255, 255, 0.1)"}
+            backgroundColor={isLight ? "#1b2330" : "#16181d"}
             transition="transform var(--ui-motion-duration, 200ms) var(--ui-motion-ease, ease), opacity var(--ui-motion-duration, 200ms) var(--ui-motion-ease, ease)"
-            _active={{ transform: "scale(0.98)", opacity: 0.92 }}
+            _active={{ transform: "scale(0.985)", opacity: 0.92 }}
             _focusVisible={{
               outline: "2px solid",
               outlineColor: "blue.400",
