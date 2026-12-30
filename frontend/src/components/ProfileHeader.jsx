@@ -82,7 +82,7 @@ export default function ProfileHeader({
       {cover ? (
         <Box
           mx={{ base: 0, md: 6 }}
-          mt={{ base: 0, md: 2 }}
+          mt={0}
           overflow="hidden"
           borderRadius={{ base: 0, md: "var(--radius-continuous)" }}
           bg={colors.bgMuted}

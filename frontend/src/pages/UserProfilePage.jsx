@@ -21,6 +21,7 @@ import ProfileHeader from "../components/ProfileHeader";
 import ProfileMediaGrid from "../components/ProfileMediaGrid";
 import { followActionLabel } from "../utils/profileDisplay";
 import { profileActionButtonProps } from "../utils/profileActionButton";
+import { profilePagePaddingTop } from "../utils/profilePageOffset";
 
 const isCapacitorNative = getIsCapacitorNative();
 const PROFILE_POSTS_PAGE_SIZE = feedPageLimit();
@@ -648,7 +649,10 @@ const UserProfilePage = () => {
       className="profile-page"
       maxW="935px"
       px={0}
-      pt={isCapacitorNative ? 2 : { base: "5.75rem", md: 24 }}
+      pt={profilePagePaddingTop({
+        isNative: isCapacitorNative,
+        hasBanner: Boolean(userProfile.backgroundPicture),
+      })}
       pb={{ base: 8, md: 16 }}
     >
       {isLoading && !userProfile.name ? (
