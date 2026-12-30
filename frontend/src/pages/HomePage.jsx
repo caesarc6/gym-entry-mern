@@ -3,6 +3,7 @@ import {
   SimpleGrid,
   Text,
   VStack,
+  HStack,
   Box,
   Button,
   useColorModeValue,
@@ -19,6 +20,8 @@ import {
   useState,
 } from "react";
 import { Link } from "react-router-dom";
+import { Activity, BarChart3 } from "lucide-react";
+import { IconPill } from "../components/landingGraphics";
 import { useProductStore } from "../store/product";
 import { supabase } from "../supabase/supabase";
 import axios from "axios";
@@ -773,6 +776,14 @@ const HomePage = () => {
                   ) : null}
                   {entries.length === 0 && (
                     <VStack spacing={3} py={8} px={4}>
+                      <HStack spacing={3} aria-hidden>
+                        <IconPill>
+                          <Activity strokeWidth={1.75} />
+                        </IconPill>
+                        <IconPill>
+                          <BarChart3 strokeWidth={1.75} />
+                        </IconPill>
+                      </HStack>
                       <Text fontSize="lg" fontWeight="semibold">
                         No workouts yet
                       </Text>

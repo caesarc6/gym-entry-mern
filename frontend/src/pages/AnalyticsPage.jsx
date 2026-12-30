@@ -14,7 +14,9 @@ import {
   InputLeftElement,
   InputRightElement,
 } from "@chakra-ui/react";
-import { FiArrowLeft, FiSearch, FiTrendingUp, FiX } from "react-icons/fi";
+import { FiArrowLeft, FiSearch, FiX } from "react-icons/fi";
+import { Activity, BarChart3, Dumbbell, TrendingUp } from "lucide-react";
+import { IconPill, ProgressRings } from "../components/landingGraphics";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { isCapacitorNative } from "../utils/isNativePlatform";
 import { LoadingIndicator } from "../components/loading";
@@ -603,6 +605,29 @@ const AnalyticsPage = () => {
     _active: { opacity: 0.55 },
   };
 
+  const progressCardProps = {
+    position: "relative",
+    overflow: "hidden",
+    borderRadius: "var(--radius-continuous)",
+    border: "1px solid",
+    borderColor: colors.borderColor,
+    bg: colors.bgCard,
+    boxShadow: "var(--shadow-soft)",
+    px: { base: 4, md: 5 },
+    py: { base: 4, md: 5 },
+  };
+
+  const liftTileProps = {
+    ...rowButtonProps,
+    px: 3,
+    py: 3,
+    borderRadius: "var(--radius-continuous)",
+    border: "1px solid",
+    borderColor: colors.borderColor,
+    bg: colors.bgMuted,
+    _hover: { bg: colors.bgHover },
+  };
+
   const timeframeChips = (
     <HStack
       spacing={0}
@@ -935,10 +960,23 @@ const AnalyticsPage = () => {
       </Box>
 
       {!liftSearch ? (
-        <Box>
-          {timeframeChips}
+        <Box {...progressCardProps}>
+          <HStack spacing={3} mb={4} position="relative">
+            <IconPill>
+              <BarChart3 strokeWidth={1.75} />
+            </IconPill>
+            <Box>
+              <Text fontSize="sm" fontWeight="500" color={cardText}>
+                Sessions over time
+              </Text>
+              <Text fontSize="sm" color={mutedText}>
+                Tap a bar to read that stretch.
+              </Text>
+            </Box>
+          </HStack>
+          <Box position="relative">{timeframeChips}</Box>
           {analyticsError ? (
-            <HStack mt={4} justify="space-between" role="alert">
+            <HStack mt={4} justify="space-between" role="alert" position="relative">
               <Text fontSize="sm" color={mutedText}>
                 Couldn&apos;t refresh progress.
               </Text>
@@ -955,59 +993,82 @@ const AnalyticsPage = () => {
               </Button>
             </HStack>
           ) : null}
-          <SessionBarChart
-            key={timeframe}
-            buckets={sessionBuckets}
-            selectedKey={selectedBar}
-            onSelect={(key) => {
-              if (key) lightTick();
-              setSelectedBar(key);
-            }}
-          />
+          <Box position="relative" overflow="hidden" mt={2}>
+            <Box
+              position="absolute"
+              inset={0}
+              opacity={0.38}
+              pointerEvents="none"
+              aria-hidden
+            >
+              <ProgressRings className="absolute inset-x-0 -bottom-6 h-36" />
+            </Box>
+            <Box position="relative">
+              <SessionBarChart
+                key={timeframe}
+                buckets={sessionBuckets}
+                selectedKey={selectedBar}
+                onSelect={(key) => {
+                  if (key) lightTick();
+                  setSelectedBar(key);
+                }}
+              />
+            </Box>
+          </Box>
         </Box>
       ) : null}
 
       {!liftSearch && improvedLifts.length > 0 && (
-        <Box>
-          <Heading
-            as="h2"
-            display="flex"
-            alignItems="center"
-            gap={2}
-            fontSize="xs"
-            fontWeight="600"
-            letterSpacing="0.18em"
-            lineHeight="1.5"
-            textTransform="uppercase"
-            color="hsl(var(--progress-improved))"
-          >
-            <FiTrendingUp size={14} aria-hidden />
-            Improved
-          </Heading>
-          <Text fontSize="sm" color={colors.textMuted} mt={2} mb={2} lineHeight="1.7">
-            Lifts that went up {periodPhrase}.
-          </Text>
-          {improvedLifts.map((gain) => (
-            <HStack
-              key={gain.name}
-              {...rowButtonProps}
-              justify="space-between"
-              align="center"
-              onClick={() => {
-                const match = exercisesByName.find(
-                  (stats) => nameKeyOf(stats.name) === nameKeyOf(gain.name),
-                );
-                openExercise(match?.sourceName || gain.name);
-              }}
-            >
-              <Text fontWeight="500" noOfLines={1} pr={3}>
-                {gain.name}
+        <Box {...progressCardProps}>
+          <HStack spacing={3} mb={3}>
+            <IconPill>
+              <TrendingUp strokeWidth={1.75} />
+            </IconPill>
+            <Box>
+              <Heading
+                as="h2"
+                fontSize="xs"
+                fontWeight="600"
+                letterSpacing="0.18em"
+                lineHeight="1.5"
+                textTransform="uppercase"
+                color="hsl(var(--progress-improved))"
+              >
+                Improved
+              </Heading>
+              <Text fontSize="sm" color={colors.textMuted} mt={1} lineHeight="1.7">
+                Lifts that went up {periodPhrase}.
               </Text>
-              <Text color={mutedText} whiteSpace="nowrap">
-                {gain.to}
-              </Text>
-            </HStack>
-          ))}
+            </Box>
+          </HStack>
+          <VStack align="stretch" spacing={2}>
+            {improvedLifts.map((gain) => (
+              <HStack
+                key={gain.name}
+                {...liftTileProps}
+                justify="space-between"
+                align="center"
+                onClick={() => {
+                  const match = exercisesByName.find(
+                    (stats) => nameKeyOf(stats.name) === nameKeyOf(gain.name),
+                  );
+                  openExercise(match?.sourceName || gain.name);
+                }}
+              >
+                <HStack spacing={3} minW={0}>
+                  <IconPill>
+                    <Activity strokeWidth={1.75} />
+                  </IconPill>
+                  <Text fontWeight="500" noOfLines={1}>
+                    {gain.name}
+                  </Text>
+                </HStack>
+                <Text color={mutedText} whiteSpace="nowrap">
+                  {gain.to}
+                </Text>
+              </HStack>
+            ))}
+          </VStack>
         </Box>
       )}
 
@@ -1029,34 +1090,44 @@ const AnalyticsPage = () => {
       )}
 
       {!liftSearch && bestLifts.length > 0 && (
-        <Box>
-          <Heading size="sm" color={colors.textPrimary} fontWeight="500">
-            Strongest
-          </Heading>
-          <Text fontSize="sm" color={colors.textMuted} mt={2} mb={2} lineHeight="1.7">
-            The heaviest weight on each lift.
-          </Text>
-          {visibleBests.map((stats) => (
-            <HStack
-              key={stats.sourceName}
-              {...rowButtonProps}
-              justify="space-between"
-              align="center"
-              onClick={() => openExercise(stats.sourceName)}
-            >
-              <Text fontWeight="500" noOfLines={1} pr={3}>
-                {stats.name}
+        <Box {...progressCardProps}>
+          <HStack spacing={3} mb={3}>
+            <IconPill>
+              <Dumbbell strokeWidth={1.75} />
+            </IconPill>
+            <Box>
+              <Heading size="sm" color={colors.textPrimary} fontWeight="500">
+                Strongest
+              </Heading>
+              <Text fontSize="sm" color={colors.textMuted} mt={1} lineHeight="1.7">
+                The heaviest weight on each lift.
               </Text>
-              <Text color={mutedText} whiteSpace="nowrap">
-                {stats.maxWeight} lbs
-              </Text>
-            </HStack>
-          ))}
+            </Box>
+          </HStack>
+          <VStack align="stretch" spacing={2}>
+            {visibleBests.map((stats) => (
+              <HStack
+                key={stats.sourceName}
+                {...liftTileProps}
+                justify="space-between"
+                align="center"
+                onClick={() => openExercise(stats.sourceName)}
+              >
+                <Text fontWeight="500" noOfLines={1} pr={3}>
+                  {stats.name}
+                </Text>
+                <Text color={mutedText} whiteSpace="nowrap">
+                  {stats.maxWeight} lbs
+                </Text>
+              </HStack>
+            ))}
+          </VStack>
           {bestLifts.length > BEST_LIFTS_PREVIEW && (
             <Button
               variant="ghost"
               w="full"
               h="44px"
+              mt={2}
               mb={1}
               borderRadius="full"
               color={mutedText}
