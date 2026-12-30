@@ -1,5 +1,5 @@
 import PropTypes from "prop-types";
-import { Box, Flex, Image, Text } from "@chakra-ui/react";
+import { Box, Flex, Heading, Image, Text } from "@chakra-ui/react";
 import ProfileAvatar from "./ProfileAvatar";
 import { useThemeColors } from "../hooks/useThemeColors";
 import { hapticLight } from "../utils/haptics";
@@ -31,15 +31,22 @@ function Stat({ value, label, onClick }) {
       }
     >
       <Text
-        fontWeight="600"
+        fontWeight="500"
         fontSize={{ base: "md", md: "lg" }}
         color={colors.textPrimary}
-        letterSpacing="-0.02em"
+        letterSpacing="var(--tracking-tight)"
         lineHeight="1.2"
       >
         {formatStatCount(value)}
       </Text>
-      <Text fontSize="xs" color={colors.textMuted} mt={0.5} lineHeight="1.3">
+      <Text
+        fontSize="xs"
+        fontWeight="500"
+        color={colors.textMuted}
+        mt={0.5}
+        lineHeight="1.35"
+        letterSpacing="var(--tracking-tight)"
+      >
         {label}
       </Text>
     </Box>
@@ -124,28 +131,48 @@ export default function ProfileHeader({
 
       <Box px={{ base: 5, md: 8 }} pt={{ base: 5, md: 6 }} pb={{ base: 1, md: 2 }}>
         <Flex align="baseline" gap={2} wrap="wrap">
-          <Text
-            fontWeight="600"
-            fontSize={{ base: "md", md: "lg" }}
+          <Heading
+            as="h1"
+            size={{ base: "md", md: "lg" }}
+            fontWeight="500"
             color={colors.textPrimary}
-            letterSpacing="-0.02em"
+            letterSpacing="var(--tracking-tight)"
             lineHeight="1.25"
           >
             {name}
-          </Text>
+          </Heading>
           {profile.isPrivate ? (
-            <Text fontSize="xs" color={colors.textMuted} letterSpacing="0.04em">
+            <Text
+              fontSize="xs"
+              fontWeight="500"
+              color={colors.textMuted}
+              letterSpacing="0.22em"
+              textTransform="uppercase"
+            >
               Private
             </Text>
           ) : null}
         </Flex>
         {username ? (
-          <Text mt={1} fontSize="sm" color={colors.textMuted}>
+          <Text
+            mt={1}
+            fontSize="sm"
+            fontWeight="500"
+            color={colors.textMuted}
+            letterSpacing="var(--tracking-tight)"
+            lineHeight="1.8"
+          >
             @{username}
           </Text>
         ) : null}
         {meta ? (
-          <Text mt={3} fontSize="sm" color={colors.textMuted} lineHeight="1.65">
+          <Text
+            mt={3}
+            fontSize="sm"
+            color={colors.textMuted}
+            letterSpacing="var(--tracking-tight)"
+            lineHeight="1.8"
+          >
             {meta}
           </Text>
         ) : null}
@@ -154,7 +181,8 @@ export default function ProfileHeader({
             mt={2}
             fontSize="sm"
             color={colors.textPrimary}
-            lineHeight="1.7"
+            letterSpacing="var(--tracking-tight)"
+            lineHeight="1.8"
             whiteSpace="pre-wrap"
           >
             {bio}

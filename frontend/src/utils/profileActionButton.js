@@ -6,6 +6,8 @@ export function profileActionButtonProps(colors, extras = {}) {
     borderColor: colors.borderColor,
     borderRadius: "full",
     fontWeight: "500",
+    letterSpacing: "var(--tracking-tight)",
+    fontFamily: "var(--font-sans)",
     minH: "48px",
     px: 6,
     className: "eg-pressable",
