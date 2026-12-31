@@ -11,10 +11,8 @@ import {
   Modal,
   ModalBody,
   ModalCloseButton,
-  ModalContent,
   ModalFooter,
   ModalHeader,
-  ModalOverlay,
   Text,
   Textarea,
   useDisclosure,
@@ -97,7 +95,10 @@ import {
   THEME_SHELL_DELAY_MS,
   THEME_SHELL_EASING,
 } from "../constants/themeShellTiming.js";
-import { UI_MODAL_MOTION_PRESET } from "../constants/uiMotion.js";
+import {
+  FluidModalContent,
+  FluidModalOverlay,
+} from "./fluid/FluidModal";
 
 
 /** Wait this long after typing stops before hitting the server (batch keystrokes). */
@@ -2232,17 +2233,19 @@ const WorkoutCard = memo(function WorkoutCard({
         isCentered
         scrollBehavior="inside"
         blockScrollOnMount
-        motionPreset={UI_MODAL_MOTION_PRESET}
+        motionPreset="none"
+        lockFocusAcrossFrames={false}
         autoFocus={focusCommentOnOpen}
         initialFocusRef={focusCommentOnOpen ? detailCommentInputRef : undefined}
         returnFocusOnClose={false}
       >
-        <ModalOverlay
+        <FluidModalOverlay
           bg="transparent"
           backdropFilter="blur(1px)"
           style={{ background: "hsl(var(--workout-modal-overlay) / 0.72)" }}
         />
-        <ModalContent
+        <FluidModalContent
+          sheetOnMobile={false}
           position="relative"
           bg="transparent"
           border="none"
@@ -2888,7 +2891,7 @@ const WorkoutCard = memo(function WorkoutCard({
             }
           >
         </WorkoutViewPanel>
-        </ModalContent>
+        </FluidModalContent>
       </Modal>
 
       {/* Edit Modal */}
@@ -2898,10 +2901,12 @@ const WorkoutCard = memo(function WorkoutCard({
         size="md"
         isCentered
         scrollBehavior="inside"
-        motionPreset={UI_MODAL_MOTION_PRESET}
+        motionPreset="none"
+        lockFocusAcrossFrames={false}
       >
-        <ModalOverlay />
-        <ModalContent
+        <FluidModalOverlay />
+        <FluidModalContent
+          onSheetDismiss={onClose}
           ref={editModalScrollRef}
           containerProps={
             isNativeApp
@@ -3109,17 +3114,18 @@ const WorkoutCard = memo(function WorkoutCard({
               Save
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </FluidModalContent>
       </Modal>
 
       {/* Delete Modal */}
       <Modal
         isOpen={isDeleteOpen}
         onClose={onDeleteClose}
-        motionPreset={UI_MODAL_MOTION_PRESET}
+        motionPreset="none"
+        lockFocusAcrossFrames={false}
       >
-        <ModalOverlay />
-        <ModalContent>
+        <FluidModalOverlay />
+        <FluidModalContent onSheetDismiss={onDeleteClose}>
           <ModalHeader color={colors.textPrimary} fontWeight="500">
             Delete this workout?
           </ModalHeader>
@@ -3152,7 +3158,7 @@ const WorkoutCard = memo(function WorkoutCard({
               Cancel
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </FluidModalContent>
       </Modal>
 
       {/* Share Workout Modal */}

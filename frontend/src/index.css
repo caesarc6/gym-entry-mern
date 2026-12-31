@@ -10,7 +10,9 @@
     --ui-motion-duration: 200ms;
     --ui-motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
     --ui-motion-ease-soft: cubic-bezier(0.32, 0.72, 0, 1);
-    --ui-press-scale: 0.985;
+    --ui-press-scale: 0.97;
+    --ui-press-in-duration: 40ms;
+    --ui-press-out-duration: 180ms;
 
     /* Instagram Sans is proprietary; Inter is the closest licensed UI match (also ≈ SF Pro). */
     --font-sans: "Instagram Sans", "Inter Variable", "Inter", -apple-system,
@@ -608,17 +610,33 @@ html:not(.dark) .progress-page {
   backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
 }
 
+button,
+a,
+.eg-pressable {
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+}
+
 .eg-pressable {
   transition:
-    transform var(--ui-motion-duration) var(--ui-motion-ease),
+    transform var(--ui-press-out-duration) var(--ui-motion-ease),
     box-shadow var(--ui-motion-duration) var(--ui-motion-ease),
-    background-color var(--ui-motion-duration) var(--ui-motion-ease),
+    background-color var(--ui-press-in-duration) var(--ui-motion-ease),
     border-color var(--ui-motion-duration) var(--ui-motion-ease),
-    opacity var(--ui-motion-duration) var(--ui-motion-ease);
+    opacity var(--ui-motion-duration) var(--ui-motion-ease),
+    filter var(--ui-press-in-duration) var(--ui-motion-ease);
 }
 
 .eg-pressable:active {
   transform: scale(var(--ui-press-scale));
+  filter: brightness(0.96);
+  transition-duration:
+    var(--ui-press-in-duration),
+    var(--ui-motion-duration),
+    var(--ui-press-in-duration),
+    var(--ui-motion-duration),
+    var(--ui-motion-duration),
+    var(--ui-press-in-duration);
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -626,6 +644,7 @@ html:not(.dark) .progress-page {
   .eg-pressable:active {
     transition: none;
     transform: none;
+    filter: none;
   }
 }
 

@@ -39,9 +39,7 @@ const MAX_SCALE = 1.55;
 const MAGNETIC_DISTANCE = 120;
 const SPRING = { damping: 20, stiffness: 300, mass: 0.5 };
 const COMPACT_SCALE = 0.84;
-const COMPACT_MOTION = "600ms cubic-bezier(0.4, 0, 0.2, 1)";
-const compactTransition = (...props) =>
-  props.map((prop) => `${prop} ${COMPACT_MOTION}`).join(", ");
+const COMPACT_SPRING = { type: "spring", bounce: 0, duration: 0.38 };
 
 function isActivePath(pathname, to) {
   if (to === "/") return pathname === "/" || pathname === "";
@@ -83,9 +81,6 @@ function DockItem({
     maxHeight: compact ? 0 : 10,
     marginTop: compact ? 0 : 2,
     opacity: compact ? 0 : 1,
-    transition: prefersReducedMotion
-      ? undefined
-      : compactTransition("max-height", "margin-top", "opacity"),
   };
 
   const labelClass = cn(
@@ -501,10 +496,7 @@ export default function GlassNavbar({ alwaysVisible = false }) {
     backgroundColor: hexAlpha(paintHex, 0.42),
     boxShadow: "var(--glass-highlight), var(--glass-shadow-dock)",
     transformOrigin: "50% 100%",
-    transform: compact ? `scale(${COMPACT_SCALE})` : "scale(1)",
-    transition: prefersReducedMotion
-      ? undefined
-      : `${transition}, ${compactTransition("transform")}`,
+    transition: prefersReducedMotion ? undefined : transition,
   };
 
   // Guests never see Log / Progress / Profile dock tabs (Instagram-style).
@@ -524,7 +516,7 @@ export default function GlassNavbar({ alwaysVisible = false }) {
         "pointer-events-none px-3 pb-[max(0.75rem,env(safe-area-inset-bottom))]",
       )}
     >
-      <div
+      <motion.div
         className={cn(
           "pointer-events-auto relative inline-flex w-fit items-end justify-center gap-2",
           "eg-glass-dock touch-none select-none px-5",
@@ -532,6 +524,8 @@ export default function GlassNavbar({ alwaysVisible = false }) {
           expanded ? "pb-2 pt-3" : "py-2.5",
         )}
         style={barStyle}
+        animate={{ scale: compact ? COMPACT_SCALE : 1 }}
+        transition={prefersReducedMotion ? { duration: 0 } : COMPACT_SPRING}
         onPointerEnter={onPointerEnter}
         onPointerLeave={onPointerLeave}
         onPointerDown={onPointerDown}
@@ -563,7 +557,7 @@ export default function GlassNavbar({ alwaysVisible = false }) {
             </div>
           );
         })}
-      </div>
+      </motion.div>
     </nav>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { LoadingIndicator } from "./loading";
+import { rubberband } from "../utils/fluidMotion.js";
 
 const PULL_TRIGGER_PX = 56;
 const PULL_MAX_PX = 88;
@@ -63,7 +64,8 @@ export default function FeedPullToRefresh({
 
       pullingRef.current = true;
       if (event.cancelable) event.preventDefault();
-      const next = Math.min(PULL_MAX_PX, (dy - PULL_SLOP_PX) * 0.42);
+      const pulled = (dy - PULL_SLOP_PX) * 0.55;
+      const next = rubberband(pulled, PULL_MAX_PX * 1.6);
       pullPxRef.current = next;
       setPullPx(next);
     };
@@ -93,6 +95,9 @@ export default function FeedPullToRefresh({
 
   const indicatorHeight = isRefreshing ? PULL_TRIGGER_PX : pullPx;
   const showIndicator = indicatorHeight > 8;
+  const reduceMotion =
+    typeof window !== "undefined" &&
+    window.matchMedia?.("(prefers-reduced-motion: reduce)")?.matches;
 
   return (
     <>
@@ -102,9 +107,9 @@ export default function FeedPullToRefresh({
         style={{
           height: indicatorHeight,
           opacity: showIndicator ? 1 : 0,
-          transition: pullingRef.current
+          transition: pullingRef.current || reduceMotion
             ? "none"
-            : "height 180ms ease, opacity 180ms ease",
+            : "height 280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 180ms ease",
         }}
       >
         {showIndicator ? <LoadingIndicator variant="compact" /> : null}

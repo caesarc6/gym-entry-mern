@@ -62,8 +62,9 @@ export default function ProfileMediaGrid({ entries, onSelect }) {
             backgroundSize="cover"
             backgroundPosition="center"
             backgroundRepeat="no-repeat"
-            transition="transform var(--ui-motion-duration, 200ms) var(--ui-motion-ease, ease), opacity var(--ui-motion-duration, 200ms) var(--ui-motion-ease, ease)"
-            _active={{ transform: "scale(0.985)", opacity: 0.92 }}
+            className="eg-pressable"
+            transition="transform var(--ui-press-out-duration, 180ms) var(--ui-motion-ease, ease), opacity var(--ui-motion-duration, 200ms) var(--ui-motion-ease, ease)"
+            _active={{ transform: "scale(0.97)", opacity: 0.92 }}
             _focusVisible={{
               outline: "2px solid",
               outlineColor: "blue.400",
