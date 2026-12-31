@@ -118,8 +118,8 @@ const WorkoutLineChart = ({ points, onOpenPost }) => {
       ref={chartRef}
       className="progress-line-chart"
       position="relative"
-      mt={3}
-      h={`${CHART_HEIGHT}px`}
+      mt={0}
+      pb="18px"
       onPointerDown={(event) => {
         if (event.button !== 0 || !event.isPrimary) return;
         pointerRef.current = {

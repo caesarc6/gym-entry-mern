@@ -941,10 +941,15 @@ const AnalyticsPage = () => {
                 mt={3}
                 opacity={openingEntryId === workout.entryId ? 0.6 : 1}
               >
+                <WorkoutLineChart
+                  points={workout.points}
+                  onOpenPost={openPost}
+                />
                 <Box
                   as="button"
                   type="button"
                   w="full"
+                  mt={3}
                   textAlign="left"
                   onClick={() => openPost(workout.entryId)}
                 >
@@ -962,10 +967,6 @@ const AnalyticsPage = () => {
                       .join(" · ")}
                   </Text>
                 </Box>
-                <WorkoutLineChart
-                  points={workout.points}
-                  onOpenPost={openPost}
-                />
               </Box>
             ))}
             {liftResults.length === 0 && workoutResults.length === 0 ? (
