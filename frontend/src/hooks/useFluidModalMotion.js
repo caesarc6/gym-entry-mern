@@ -5,8 +5,15 @@ import {
   fluidModalOverlayMotion,
 } from "../utils/fluidMotion.js";
 
+function readIsMobileSheet() {
+  return (
+    typeof window !== "undefined" &&
+    Boolean(window.matchMedia?.("(max-width: 767px)")?.matches)
+  );
+}
+
 function useIsMobileSheet() {
-  const [sheet, setSheet] = useState(false);
+  const [sheet, setSheet] = useState(readIsMobileSheet);
 
   useEffect(() => {
     if (typeof window === "undefined" || !window.matchMedia) return undefined;

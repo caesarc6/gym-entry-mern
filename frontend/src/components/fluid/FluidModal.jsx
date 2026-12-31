@@ -97,7 +97,10 @@ export const FluidModalContent = forwardRef(function FluidModalContent(
           onPointerUp={endDrag}
           onPointerCancel={endDrag}
         >
-          <span className="h-1.5 w-10 rounded-full bg-current/20" />
+          <span
+            className="h-1.5 w-10 rounded-full"
+            style={{ backgroundColor: "hsl(var(--foreground) / 0.28)" }}
+          />
         </div>
       ) : null}
       {children}

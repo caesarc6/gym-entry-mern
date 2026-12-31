@@ -3,7 +3,7 @@ import { VStack } from "@chakra-ui/react";
 import { motion, useReducedMotion } from "framer-motion";
 import { fluidMenuMotion } from "../../utils/fluidMotion.js";
 
-const MotionVStack = motion(VStack);
+const MotionVStack = motion.create(VStack);
 
 export const SearchMenuSurface = forwardRef(function SearchMenuSurface(
   { children, ...props },
