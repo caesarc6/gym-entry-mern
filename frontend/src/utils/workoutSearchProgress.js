@@ -52,23 +52,17 @@ export const exerciseChartPoint = (point, exerciseName = "") => ({
 export const formatWorkoutPointPopup = (point) => {
   if (!point) return { title: "", subtitle: "" };
   const unit = point.unit === "kg" ? "kg" : point.unit === "min" ? "min" : "lbs";
-  const title =
-    point.weight > 0
-      ? `${point.weight} ${unit}`
-      : point.setLabels?.length
-        ? `${point.setLabels.join(", ")} reps`
-        : "Workout";
-  const reps =
-    point.weight > 0 && point.setLabels?.length
-      ? `${point.setLabels.join(", ")} reps`
-      : "";
-  const sets =
-    point.sets > 0 ? `${point.sets} set${point.sets === 1 ? "" : "s"}` : "";
-  const date = formatPointDate(point.date);
-  return {
-    title,
-    subtitle: [point.exerciseName, reps, sets, date].filter(Boolean).join(" · "),
-  };
+  const reps = point.setLabels?.length ? point.setLabels.join(", ") : "";
+  if (point.weight > 0 && reps) {
+    return { title: `${point.weight}${unit} - ${reps}`, subtitle: "" };
+  }
+  if (point.weight > 0) {
+    return { title: `${point.weight}${unit}`, subtitle: "" };
+  }
+  if (reps) {
+    return { title: reps, subtitle: "" };
+  }
+  return { title: "Workout", subtitle: "" };
 };
 
 export const formatPointDate = (value) => {

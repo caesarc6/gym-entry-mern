@@ -28,30 +28,27 @@ test("workout popup lists weight with each set's reps, not the rep sum", () => {
   assert.equal(point.weight, 225);
   assert.deepEqual(point.setLabels, ["8", "8", "6"]);
   const popup = formatWorkoutPointPopup(point);
-  assert.equal(popup.title, "225 lbs");
-  assert.match(popup.subtitle, /8, 8, 6 reps/);
-  assert.match(popup.subtitle, /3 sets/);
-  assert.doesNotMatch(popup.subtitle, /22/);
+  assert.equal(popup.title, "225lbs - 8, 8, 6");
+  assert.equal(popup.subtitle, "");
+  assert.doesNotMatch(popup.title, /Bench Press|Push Day|Dec|sets/);
 });
 
-test("exercise chart popup keeps each set's reps", () => {
+test("exercise chart popup shows only weight and reps", () => {
   const point = exerciseChartPoint(
     {
       date: "2026-12-29T12:00:00.000Z",
       entryId: "push-3",
       title: "Push Day",
-      weight: 225,
+      weight: 85,
       unit: "lbs",
       sets: 3,
       setLabels: ["8", "8", "6"],
       reps: 22,
     },
-    "Bench Press",
+    "Dumbbells",
   );
   const popup = formatWorkoutPointPopup(point);
-  assert.equal(popup.title, "225 lbs");
-  assert.match(popup.subtitle, /Bench Press/);
-  assert.match(popup.subtitle, /8, 8, 6 reps/);
-  assert.match(popup.subtitle, /3 sets/);
-  assert.doesNotMatch(popup.subtitle, /22/);
+  assert.equal(popup.title, "85lbs - 8, 8, 6");
+  assert.equal(popup.subtitle, "");
+  assert.doesNotMatch(popup.title, /Dumbbells|Push Day|Dec|sets/);
 });
