@@ -36,6 +36,7 @@ import { FileUploader } from "../components/FileUploader";
 import ProfileAvatar from "../components/ProfileAvatar";
 import ProfileHeader from "../components/ProfileHeader";
 import ProfileMediaGrid from "../components/ProfileMediaGrid";
+import ProfilePageMenu from "../components/ProfilePageMenu";
 import { PROFILE_IMAGE_ASPECT } from "../constants/imageAspectRatios";
 import { UI_MODAL_MOTION_PRESET } from "../constants/uiMotion.js";
 import { supabase } from "../supabase/supabase";
@@ -945,6 +946,7 @@ const ProfilePage = () => {
             >
               Edit profile
             </Button>
+            <ProfilePageMenu onEditProfile={onProfileOpen} />
             {followRequests.length > 0 ? (
               <Button
                 onClick={() => setIsFollowersOpen(true)}

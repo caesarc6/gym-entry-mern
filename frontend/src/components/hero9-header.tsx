@@ -854,6 +854,8 @@ export const HeroHeader = () => {
               ) : isSignedIn ? (
                 <HeroDesktopUserDropdown
                   userName={userName}
+                  displayName={currentUser?.name || userName}
+                  userPicture={currentUser?.picture}
                   appTheme={colors.currentTheme}
                   hasTrainerDashboardAccess={hasTrainerDashboardAccess}
                   onSignOut={handleSignOut}
