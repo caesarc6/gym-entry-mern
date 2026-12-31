@@ -1,10 +1,39 @@
 import * as React from "react"
 import * as DropdownMenuPrimitive from "@radix-ui/react-dropdown-menu"
 import { Check, ChevronRight, Circle } from "lucide-react"
+import { motion, useReducedMotion } from "framer-motion"
 
 import { cn } from "@/lib/utils"
+import { fluidMenuMotion } from "@/utils/fluidMotion.js"
 
-const DropdownMenu = DropdownMenuPrimitive.Root
+const DropdownMenuOpenContext = React.createContext(false)
+
+const DropdownMenu = ({
+  open: openProp,
+  defaultOpen,
+  onOpenChange,
+  children,
+  ...props
+}: React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Root>) => {
+  const [uncontrolledOpen, setUncontrolledOpen] = React.useState(Boolean(defaultOpen))
+  const isControlled = openProp !== undefined
+  const open = isControlled ? Boolean(openProp) : uncontrolledOpen
+
+  return (
+    <DropdownMenuOpenContext.Provider value={open}>
+      <DropdownMenuPrimitive.Root
+        open={open}
+        onOpenChange={(next) => {
+          if (!isControlled) setUncontrolledOpen(next)
+          onOpenChange?.(next)
+        }}
+        {...props}
+      >
+        {children}
+      </DropdownMenuPrimitive.Root>
+    </DropdownMenuOpenContext.Provider>
+  )
+}
 
 const DropdownMenuTrigger = DropdownMenuPrimitive.Trigger
 
@@ -38,39 +67,81 @@ const DropdownMenuSubTrigger = React.forwardRef<
 DropdownMenuSubTrigger.displayName =
   DropdownMenuPrimitive.SubTrigger.displayName
 
+const menuSurfaceClassName =
+  "z-50 min-w-[8rem] overflow-hidden rounded-continuous border border-[color:var(--glass-border-soft)] bg-[color:var(--glass-fill-strong)] p-1 text-popover-foreground shadow-glass backdrop-blur-glass origin-[--radix-dropdown-menu-content-transform-origin]"
+
 const DropdownMenuSubContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.SubContent>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.SubContent>
->(({ className, ...props }, ref) => (
-  <DropdownMenuPrimitive.SubContent
-    ref={ref}
-    className={cn(
-      "z-50 min-w-[8rem] overflow-hidden rounded-continuous border border-[color:var(--glass-border-soft)] bg-[color:var(--glass-fill-strong)] p-1 text-popover-foreground shadow-glass backdrop-blur-glass duration-eg ease-eg data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-1.5 data-[side=left]:slide-in-from-right-1.5 data-[side=right]:slide-in-from-left-1.5 data-[side=top]:slide-in-from-bottom-1.5 origin-[--radix-dropdown-menu-content-transform-origin]",
-      className
-    )}
-    {...props}
-  />
-))
+>(({ className, children, ...props }, ref) => {
+  const reduced = Boolean(useReducedMotion())
+  const menu = fluidMenuMotion(reduced)
+  return (
+    <DropdownMenuPrimitive.SubContent
+      ref={ref}
+      asChild
+      className={cn(menuSurfaceClassName, className)}
+      {...props}
+    >
+      <motion.div
+        initial={menu.initial}
+        animate={menu.animate}
+        exit={menu.exit}
+      >
+        {children}
+      </motion.div>
+    </DropdownMenuPrimitive.SubContent>
+  )
+})
 DropdownMenuSubContent.displayName =
   DropdownMenuPrimitive.SubContent.displayName
 
 const DropdownMenuContent = React.forwardRef<
   React.ElementRef<typeof DropdownMenuPrimitive.Content>,
   React.ComponentPropsWithoutRef<typeof DropdownMenuPrimitive.Content>
->(({ className, sideOffset = 4, ...props }, ref) => (
-  <DropdownMenuPrimitive.Portal>
-    <DropdownMenuPrimitive.Content
-      ref={ref}
-      sideOffset={sideOffset}
-      className={cn(
-        "z-50 max-h-[var(--radix-dropdown-menu-content-available-height)] min-w-[8rem] overflow-y-auto overflow-x-hidden rounded-continuous border border-[color:var(--glass-border-soft)] bg-[color:var(--glass-fill-strong)] p-1 text-popover-foreground shadow-glass backdrop-blur-glass duration-eg ease-eg",
-        "data-[state=open]:animate-in data-[state=closed]:animate-out data-[state=closed]:fade-out-0 data-[state=open]:fade-in-0 data-[state=closed]:zoom-out-95 data-[state=open]:zoom-in-95 data-[side=bottom]:slide-in-from-top-1.5 data-[side=left]:slide-in-from-right-1.5 data-[side=right]:slide-in-from-left-1.5 data-[side=top]:slide-in-from-bottom-1.5 origin-[--radix-dropdown-menu-content-transform-origin]",
-        className
-      )}
-      {...props}
-    />
-  </DropdownMenuPrimitive.Portal>
-))
+>(({ className, sideOffset = 4, children, ...props }, ref) => {
+  const open = React.useContext(DropdownMenuOpenContext)
+  const reduced = Boolean(useReducedMotion())
+  const menu = fluidMenuMotion(reduced)
+  const [mounted, setMounted] = React.useState(open)
+
+  React.useEffect(() => {
+    if (open) setMounted(true)
+  }, [open])
+
+  if (!mounted) return null
+
+  return (
+    <DropdownMenuPrimitive.Portal forceMount>
+      <DropdownMenuPrimitive.Content
+        ref={ref}
+        forceMount
+        asChild
+        sideOffset={sideOffset}
+        className={cn(
+          menuSurfaceClassName,
+          "max-h-[var(--radix-dropdown-menu-content-available-height)] overflow-y-auto overflow-x-hidden",
+          className
+        )}
+        {...props}
+      >
+        <motion.div
+          initial={menu.initial}
+          animate={open ? menu.animate : menu.exit}
+          style={{
+            ...menu.style,
+            pointerEvents: open ? "auto" : "none",
+          }}
+          onAnimationComplete={() => {
+            if (!open) setMounted(false)
+          }}
+        >
+          {children}
+        </motion.div>
+      </DropdownMenuPrimitive.Content>
+    </DropdownMenuPrimitive.Portal>
+  )
+})
 DropdownMenuContent.displayName = DropdownMenuPrimitive.Content.displayName
 
 const DropdownMenuItem = React.forwardRef<
@@ -82,7 +153,7 @@ const DropdownMenuItem = React.forwardRef<
   <DropdownMenuPrimitive.Item
     ref={ref}
     className={cn(
-      "relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-[color,background-color] duration-150 ease-out focus:bg-accent focus:text-accent-foreground data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&>svg]:size-4 [&>svg]:shrink-0",
+      "eg-pressable relative flex cursor-default select-none items-center gap-2 rounded-sm px-2 py-1.5 text-sm outline-none transition-[color,background-color] duration-75 ease-out focus:bg-accent focus:text-accent-foreground data-[highlighted]:bg-accent data-[disabled]:pointer-events-none data-[disabled]:opacity-50 [&>svg]:size-4 [&>svg]:shrink-0",
       inset && "pl-8",
       className
     )}

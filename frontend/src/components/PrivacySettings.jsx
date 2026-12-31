@@ -12,8 +12,6 @@ import {
   Text,
   Divider,
   Modal,
-  ModalOverlay,
-  ModalContent,
   ModalHeader,
   ModalCloseButton,
   ModalBody,
@@ -25,6 +23,10 @@ import { apiClient, API_ENDPOINTS } from "../config/api";
 import { useCustomToast } from "../hooks/useCustomToast";
 import { useThemeColors } from "../hooks/useThemeColors";
 import { getCurrentAuthUser } from "../utils/auth";
+import {
+  FluidModalContent,
+  FluidModalOverlay,
+} from "./fluid/FluidModal";
 
 const PrivacySettings = ({ isOpen, onClose, isModal = false }) => {
   const [privacySettings, setPrivacySettings] = useState({
@@ -243,9 +245,11 @@ const PrivacySettings = ({ isOpen, onClose, isModal = false }) => {
         onClose={onClose}
         size="md"
         scrollBehavior="inside"
+        motionPreset="none"
+        lockFocusAcrossFrames={false}
       >
-        <ModalOverlay />
-        <ModalContent maxH="90vh">
+        <FluidModalOverlay />
+        <FluidModalContent maxH="90vh" onSheetDismiss={onClose}>
           <ModalHeader color={colors.textPrimary}>
             Privacy Settings
           </ModalHeader>
@@ -277,7 +281,7 @@ const PrivacySettings = ({ isOpen, onClose, isModal = false }) => {
               Close
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </FluidModalContent>
       </Modal>
     );
   }

@@ -10,10 +10,8 @@ import {
   Modal,
   ModalBody,
   ModalCloseButton,
-  ModalContent,
   ModalFooter,
   ModalHeader,
-  ModalOverlay,
   Skeleton,
   Text,
   Textarea,
@@ -46,6 +44,10 @@ import {
 import { useCustomToast } from "../hooks/useCustomToast";
 import { useProductStore } from "../store/product";
 import { isCapacitorNative as getIsCapacitorNative } from "../utils/isNativePlatform";
+import {
+  FluidModalContent,
+  FluidModalOverlay,
+} from "../components/fluid/FluidModal";
 
 const isNative = getIsCapacitorNative();
 
@@ -860,9 +862,11 @@ const SettingsPage = () => {
         isOpen={showDeleteAccount}
         onClose={closeDeleteConfirm}
         isCentered
+        motionPreset="none"
+        lockFocusAcrossFrames={false}
       >
-        <ModalOverlay />
-        <ModalContent>
+        <FluidModalOverlay />
+        <FluidModalContent onSheetDismiss={closeDeleteConfirm}>
           <ModalHeader color={colors.textPrimary}>Delete account</ModalHeader>
           <ModalCloseButton isDisabled={isDeletingAccount} />
           <ModalBody>
@@ -891,14 +895,19 @@ const SettingsPage = () => {
               Delete account
             </Button>
           </ModalFooter>
-        </ModalContent>
+        </FluidModalContent>
       </Modal>
 
       {/* Background Edit Modal */}
-      <Modal isOpen={isBackgroundOpen} onClose={onBackgroundClose}>
+      <Modal
+        isOpen={isBackgroundOpen}
+        onClose={onBackgroundClose}
+        motionPreset="none"
+        lockFocusAcrossFrames={false}
+      >
         <form onSubmit={handleBackgroundSubmit}>
-          <ModalOverlay />
-          <ModalContent>
+          <FluidModalOverlay />
+          <FluidModalContent onSheetDismiss={onBackgroundClose}>
             <ModalHeader color={colors.textPrimary}>
               Update Background
             </ModalHeader>
@@ -954,15 +963,20 @@ const SettingsPage = () => {
                 Cancel
               </Button>
             </ModalFooter>
-          </ModalContent>
+          </FluidModalContent>
         </form>
       </Modal>
 
       {/* Profile Edit Modal */}
-      <Modal isOpen={isProfileOpen} onClose={dismissProfileEditor}>
+      <Modal
+        isOpen={isProfileOpen}
+        onClose={dismissProfileEditor}
+        motionPreset="none"
+        lockFocusAcrossFrames={false}
+      >
         <form onSubmit={handleProfileSubmit}>
-          <ModalOverlay />
-          <ModalContent>
+          <FluidModalOverlay />
+          <FluidModalContent onSheetDismiss={dismissProfileEditor}>
             <ModalHeader color={colors.textPrimary}>
               Update Profile
             </ModalHeader>
@@ -1067,7 +1081,7 @@ const SettingsPage = () => {
                 Cancel
               </Button>
             </ModalFooter>
-          </ModalContent>
+          </FluidModalContent>
         </form>
       </Modal>
 

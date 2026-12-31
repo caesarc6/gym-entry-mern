@@ -16,7 +16,9 @@ import React, { useCallback, useEffect, useRef } from "react";
 import { onAuthStateChanged } from "firebase/auth";
 import { auth } from "../firebase";
 import { createPortal } from "react-dom";
-import { AnimatePresence, motion, useScroll } from "framer-motion";
+import { motion, useScroll } from "framer-motion";
+import { SearchMenuSurface } from "./fluid/SearchMenuSurface";
+import { projectMomentum } from "../utils/fluidMotion.js";
 import { cn } from "../lib/utils";
 import {
   HERO_OUTLINE_CTA_BUTTON_CLASSNAME,
@@ -27,7 +29,6 @@ import { PlusSquareIcon } from "@chakra-ui/icons";
 import { useColorMode } from "@chakra-ui/react";
 import {
   Input,
-  VStack,
   Text,
   Flex,
   Box,
@@ -128,16 +129,16 @@ export const HeroHeader = () => {
   };
 
   // Animation variants for the mobile menu
+  const sheetTransition = prefersReducedMotion
+    ? { duration: 0.12, ease: "easeOut" }
+    : { type: "spring" as const, bounce: 0.18, duration: 0.32 };
   const backdropVariants = {
-    closed: { opacity: 0 },
-    open: { opacity: 1, transition: { duration: 0.2, ease: "easeOut" } },
+    closed: { opacity: 0, transition: sheetTransition },
+    open: { opacity: 1, transition: sheetTransition },
   };
   const drawerVariants = {
-    closed: { x: "100%" },
-    open: {
-      x: 0,
-      transition: { duration: 0.28, ease: "easeOut" },
-    },
+    closed: { x: "100%", transition: sheetTransition },
+    open: { x: 0, transition: sheetTransition },
   };
 
   const DRAWER_SWIPE_CLOSE_OFFSET_PX = 56;
@@ -553,7 +554,7 @@ export const HeroHeader = () => {
                       )}
                       {graphemeLength(searchQuery) >=
                         MIN_PEOPLE_SEARCH_CHARS && (
-                        <VStack
+                        <SearchMenuSurface
                           align="start"
                           spacing={2}
                           w={{ base: "full", md: "200px" }}
@@ -637,7 +638,7 @@ export const HeroHeader = () => {
                               </Box>
                             </Flex>
                           )}
-                        </VStack>
+                        </SearchMenuSurface>
                       )}
                     </div>
                   )}
@@ -648,7 +649,7 @@ export const HeroHeader = () => {
                 onClick={() => setMenuState(!menuState)}
                 aria-label={menuState ? "Close Menu" : "Open Menu"}
                 className={cn(
-                  "relative z-20 -m-2.5 block cursor-pointer p-2.5 md:hidden",
+                  "eg-pressable relative z-20 -m-2.5 block cursor-pointer p-2.5 md:hidden",
                   lightNavSurface ? "text-zinc-900" : "text-zinc-100",
                 )}
               >
@@ -735,7 +736,7 @@ export const HeroHeader = () => {
                     </Button>
                   )}
                   {graphemeLength(searchQuery) >= MIN_PEOPLE_SEARCH_CHARS && (
-                    <VStack
+                    <SearchMenuSurface
                       align="start"
                       spacing={2}
                       w={{ base: "full", md: "15.5rem" }}
@@ -814,7 +815,7 @@ export const HeroHeader = () => {
                           </Box>
                         </Flex>
                       )}
-                    </VStack>
+                    </SearchMenuSurface>
                   )}
                 </div>
               </div>
@@ -888,14 +889,13 @@ export const HeroHeader = () => {
 
             {/* Mobile Menu */}
             {createPortal(
-              <AnimatePresence>
-                {menuState && (
-                  <motion.div
-                    className="fixed inset-0 z-30 md:hidden"
-                    initial="closed"
-                    animate="open"
-                    exit="closed"
-                  >
+              <motion.div
+                className="fixed inset-0 z-30 md:hidden"
+                initial={false}
+                animate={menuState ? "open" : "closed"}
+                style={{ pointerEvents: menuState ? "auto" : "none" }}
+                aria-hidden={!menuState}
+              >
                     <motion.button
                       type="button"
                       aria-label="Close menu"
@@ -906,17 +906,21 @@ export const HeroHeader = () => {
                     <motion.div
                       ref={drawerRef}
                       role="dialog"
-                      aria-modal="true"
+                      aria-modal={menuState ? "true" : undefined}
                       aria-label="Mobile navigation menu"
                       variants={drawerVariants}
-                      drag={prefersReducedMotion ? false : "x"}
+                      drag={prefersReducedMotion || !menuState ? false : "x"}
                       dragDirectionLock
                       dragConstraints={{ left: 0, right: 280 }}
-                      dragElastic={0.08}
-                      dragMomentum={false}
+                      dragElastic={{ left: 0.14, right: 0.08 }}
+                      dragMomentum={!prefersReducedMotion}
+                      dragTransition={{ bounceStiffness: 420, bounceDamping: 36, power: 0.2, timeConstant: 180 }}
                       onDragEnd={(_event, info) => {
                         if (prefersReducedMotion) return;
+                        const projected =
+                          info.offset.x + projectMomentum(info.velocity.x);
                         if (
+                          projected > DRAWER_SWIPE_CLOSE_OFFSET_PX ||
                           info.offset.x > DRAWER_SWIPE_CLOSE_OFFSET_PX ||
                           info.velocity.x > DRAWER_SWIPE_CLOSE_VELOCITY
                         ) {
@@ -1127,9 +1131,7 @@ export const HeroHeader = () => {
                       )}
                     </div>
                     </motion.div>
-                  </motion.div>
-                )}
-              </AnimatePresence>,
+              </motion.div>,
               document.body,
             )}
           </motion.div>

@@ -322,7 +322,7 @@ export function WorkoutFeedCard({
                               : stat.label
                           }
                           className={cn(
-                            "rounded-full text-foreground transition-[background-color,transform] duration-200 ease-out hover:bg-black/10 hover:text-foreground active:scale-95 dark:text-white dark:hover:bg-white/15 dark:hover:text-white",
+                            "eg-pressable rounded-full text-foreground hover:bg-black/10 hover:text-foreground dark:text-white dark:hover:bg-white/15 dark:hover:text-white",
                             isComment && commentsCount > 0
                               ? "h-9 min-w-9 px-2"
                               : "size-9",

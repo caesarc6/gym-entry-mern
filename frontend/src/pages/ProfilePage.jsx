@@ -9,8 +9,6 @@ import {
   Flex,
   useDisclosure,
   Modal,
-  ModalOverlay,
-  ModalContent,
   ModalHeader,
   ModalCloseButton,
   ModalBody,
@@ -38,7 +36,10 @@ import ProfileHeader from "../components/ProfileHeader";
 import ProfileMediaGrid from "../components/ProfileMediaGrid";
 import ProfilePageMenu from "../components/ProfilePageMenu";
 import { PROFILE_IMAGE_ASPECT } from "../constants/imageAspectRatios";
-import { UI_MODAL_MOTION_PRESET } from "../constants/uiMotion.js";
+import {
+  FluidModalContent,
+  FluidModalOverlay,
+} from "../components/fluid/FluidModal";
 import { supabase } from "../supabase/supabase";
 import { useThemeColors } from "../hooks/useThemeColors";
 import { useCustomToast } from "../hooks/useCustomToast";
@@ -1077,8 +1078,8 @@ const ProfilePage = () => {
         lockFocusAcrossFrames={false}
         portalProps={{ containerRef: profileDialogHostRef }}
       >
-        <ModalOverlay />
-        <ModalContent ref={followersDialogRef}>
+        <FluidModalOverlay />
+        <FluidModalContent ref={followersDialogRef} onSheetDismiss={closeFollowers}>
           <ModalHeader color={colors.textPrimary} fontWeight="500">
             Followers
           </ModalHeader>
@@ -1239,7 +1240,7 @@ const ProfilePage = () => {
               </VStack>
             )}
           </ModalBody>
-        </ModalContent>
+        </FluidModalContent>
       </Modal>
 
       {/* Following Modal */}
@@ -1250,8 +1251,8 @@ const ProfilePage = () => {
         lockFocusAcrossFrames={false}
         portalProps={{ containerRef: profileDialogHostRef }}
       >
-        <ModalOverlay />
-        <ModalContent>
+        <FluidModalOverlay />
+        <FluidModalContent onSheetDismiss={() => setIsFollowingOpen(false)}>
           <ModalHeader color={colors.textPrimary}>
             Following
           </ModalHeader>
@@ -1313,18 +1314,19 @@ const ProfilePage = () => {
               </VStack>
             )}
           </ModalBody>
-        </ModalContent>
+        </FluidModalContent>
       </Modal>
 
       {/* Profile Edit Modal */}
       <Modal
         isOpen={isProfileOpen}
         onClose={dismissProfileEditor}
-        motionPreset={UI_MODAL_MOTION_PRESET}
+        motionPreset="none"
+        lockFocusAcrossFrames={false}
       >
         <form onSubmit={handleProfileSubmit}>
-          <ModalOverlay />
-          <ModalContent>
+          <FluidModalOverlay />
+          <FluidModalContent onSheetDismiss={dismissProfileEditor}>
             <ModalHeader color={colors.textPrimary}>
               Update Profile
             </ModalHeader>
@@ -1432,7 +1434,7 @@ const ProfilePage = () => {
                 Cancel
               </Button>
             </ModalFooter>
-          </ModalContent>
+          </FluidModalContent>
         </form>
       </Modal>
 
