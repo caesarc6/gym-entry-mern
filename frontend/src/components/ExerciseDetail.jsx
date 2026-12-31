@@ -172,7 +172,7 @@ const ExerciseDetail = ({
         <Button
           size="sm"
           variant="outline"
-          borderRadius="full"
+          borderRadius="var(--radius-continuous)"
           color={colors.textPrimary}
           borderColor={colors.borderColor}
           fontWeight="500"

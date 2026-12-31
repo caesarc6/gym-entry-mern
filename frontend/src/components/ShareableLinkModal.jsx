@@ -115,7 +115,7 @@ const ShareableLinkModal = ({ isOpen, onClose, workout }) => {
   return (
     <Modal isOpen={isOpen} onClose={handleClose} size="lg" isCentered>
       <ModalOverlay backdropFilter="blur(4px)" />
-      <ModalContent bg={colors.bgCard} maxH="80vh">
+      <ModalContent maxH="80vh">
         <ModalHeader>
           <HStack spacing={2}>
             <LinkIcon color="blue.500" />

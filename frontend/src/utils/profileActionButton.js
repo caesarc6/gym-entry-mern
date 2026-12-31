@@ -4,7 +4,7 @@ export function profileActionButtonProps(colors, extras = {}) {
     variant: "outline",
     color: colors.textPrimary,
     borderColor: colors.borderColor,
-    borderRadius: "full",
+    borderRadius: "var(--radius-continuous)",
     fontWeight: "500",
     letterSpacing: "var(--tracking-tight)",
     fontFamily: "var(--font-sans)",

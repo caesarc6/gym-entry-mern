@@ -114,16 +114,10 @@ export default function ProfilePeopleSearch({ iconBtnClass }) {
   };
 
   const sheetSurface =
-    currentTheme === "light"
-      ? "border-zinc-200/90 bg-zinc-50 text-zinc-900"
-      : currentTheme === "dark-blue"
-        ? "border-blue-300/10 bg-zinc-950 text-blue-50"
-        : "border-white/10 bg-neutral-950 text-zinc-100";
+    "border-b border-[color:var(--glass-border-soft)] bg-[color:var(--glass-fill-strong)] shadow-glass backdrop-blur-glass";
 
   const inputSurface =
-    currentTheme === "light"
-      ? "border-zinc-200 bg-white text-zinc-900 placeholder:text-zinc-400"
-      : "border-white/10 bg-white/5 text-zinc-100 placeholder:text-zinc-500";
+    "nav-field border-transparent placeholder:text-muted-foreground";
 
   const sheet = open
     ? createPortal(
@@ -149,7 +143,7 @@ export default function ProfilePeopleSearch({ iconBtnClass }) {
             <div className="flex items-center gap-2 py-2">
               <div
                 className={cn(
-                  "flex min-w-0 flex-1 items-center gap-2 rounded-xl border px-3 py-2",
+                  "flex min-w-0 flex-1 items-center gap-2 border px-3 py-2",
                   inputSurface,
                 )}
               >

@@ -746,7 +746,7 @@ const AnalyticsPage = () => {
           mb={6}
           color={mutedText}
           fontWeight="500"
-          borderRadius="full"
+          borderRadius="var(--radius-continuous)"
           _hover={{ bg: colors.bgMuted, color: cardText }}
           aria-label="Back to Progress"
           onClick={backToOverview}
@@ -803,7 +803,7 @@ const AnalyticsPage = () => {
             variant="outline"
             color={colors.textPrimary}
             borderColor={colors.borderColor}
-            borderRadius="full"
+            borderRadius="var(--radius-continuous)"
             fontWeight="500"
             h="48px"
             px={8}
@@ -889,9 +889,9 @@ const AnalyticsPage = () => {
             h="44px"
             pl="44px"
             pr={liftQuery ? "44px" : 4}
-            bg={colors.bgMuted}
-            color={cardText}
-            borderRadius="full"
+            bg="var(--nav-field-bg)"
+            color="var(--nav-field-fg)"
+            borderRadius="var(--nav-field-radius)"
             _placeholder={{ color: mutedText }}
           />
           {liftQuery ? (
@@ -1007,7 +1007,7 @@ const AnalyticsPage = () => {
               <Button
                 size="sm"
                 variant="ghost"
-                borderRadius="full"
+                borderRadius="var(--radius-continuous)"
                 color={cardText}
                 onClick={() =>
                   fetchAnalytics(activeUidRef.current, timeframe, { fresh: true })
@@ -1103,7 +1103,7 @@ const AnalyticsPage = () => {
           variant="outline"
           color={colors.textPrimary}
           borderColor={colors.borderColor}
-          borderRadius="full"
+          borderRadius="var(--radius-continuous)"
           fontWeight="500"
           w="full"
           h="48px"
@@ -1153,7 +1153,7 @@ const AnalyticsPage = () => {
               h="44px"
               mt={2}
               mb={1}
-              borderRadius="full"
+              borderRadius="var(--radius-continuous)"
               color={mutedText}
               fontWeight="medium"
               _hover={{ bg: colors.bgMuted }}

@@ -2941,10 +2941,8 @@ const WorkoutCard = memo(function WorkoutCard({
                   placeholder="Push day"
                   name="name"
                   value={updatedEntry.name}
-                  borderRadius="full"
                   h="48px"
                   color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
                   _placeholder={{ color: colors.textMuted }}
                   onChange={(e) => {
                     const value = e.target.value;
@@ -2962,9 +2960,7 @@ const WorkoutCard = memo(function WorkoutCard({
                   minH="12rem"
                   name="description"
                   value={updatedEntry.description}
-                  borderRadius="2xl"
                   color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
                   _placeholder={{ color: colors.textMuted }}
                   onChange={(e) => {
                     const value = e.target.value;
@@ -3077,7 +3073,7 @@ const WorkoutCard = memo(function WorkoutCard({
           >
             <Button
               variant="ghost"
-              borderRadius="full"
+              borderRadius="var(--radius-continuous)"
               fontWeight="500"
               color={colors.textMuted}
               _hover={{ bg: colors.bgHover }}
@@ -3087,7 +3083,7 @@ const WorkoutCard = memo(function WorkoutCard({
             </Button>
             <Button
               variant="outline"
-              borderRadius="full"
+              borderRadius="var(--radius-continuous)"
               fontWeight="500"
               color={colors.textPrimary}
               borderColor={colors.borderColor}
@@ -3110,7 +3106,7 @@ const WorkoutCard = memo(function WorkoutCard({
         motionPreset={UI_MODAL_MOTION_PRESET}
       >
         <ModalOverlay />
-        <ModalContent bg={colors.bgCard}>
+        <ModalContent>
           <ModalHeader color={colors.textPrimary} fontWeight="500">
             Delete this workout?
           </ModalHeader>
@@ -3123,7 +3119,7 @@ const WorkoutCard = memo(function WorkoutCard({
           <ModalFooter>
             <Button
               variant="outline"
-              borderRadius="full"
+              borderRadius="var(--radius-continuous)"
               fontWeight="500"
               borderColor="red.300"
               color="red.300"
@@ -3134,7 +3130,7 @@ const WorkoutCard = memo(function WorkoutCard({
             </Button>
             <Button
               variant="ghost"
-              borderRadius="full"
+              borderRadius="var(--radius-continuous)"
               fontWeight="500"
               onClick={onDeleteClose}
               color={colors.textMuted}

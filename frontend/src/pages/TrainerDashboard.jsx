@@ -777,10 +777,7 @@ const TrainerDashboard = () => {
                                               color={colors.textPrimary}
                                               _hover={{ bg: colors.bgHover }}
                                             />
-                                            <MenuList
-                                              bg={colors.bgCard}
-                                              borderColor={colors.border}
-                                            >
+                                            <MenuList>
                                               <MenuItem
                                                 icon={<ViewIcon />}
                                                 fontSize="sm"
@@ -789,7 +786,6 @@ const TrainerDashboard = () => {
                                                     workout
                                                   )
                                                 }
-                                                bg={colors.bgCard}
                                                 color={colors.textPrimary}
                                                 _hover={{ bg: colors.bgHover }}
                                               >
@@ -801,7 +797,6 @@ const TrainerDashboard = () => {
                                                 onClick={() =>
                                                   handleShareWorkout(workout)
                                                 }
-                                                bg={colors.bgCard}
                                                 color={colors.textPrimary}
                                                 _hover={{ bg: colors.bgHover }}
                                               >
@@ -814,7 +809,6 @@ const TrainerDashboard = () => {
                                                   handleDeleteWorkout(workout)
                                                 }
                                                 color={colors.deleteColor}
-                                                bg={colors.bgCard}
                                                 _hover={{ bg: colors.bgHover }}
                                               >
                                                 Delete Workout

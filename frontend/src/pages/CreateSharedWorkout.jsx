@@ -246,7 +246,7 @@ const CreateSharedWorkout = () => {
                       }
                       list="clients-list"
                       color={colors.textPrimary}
-                      borderColor={colors.borderColorInput}
+                      borderColor="transparent"
                       _placeholder={{ color: colors.textMuted }}
                     />
                     <datalist id="clients-list">
@@ -274,7 +274,7 @@ const CreateSharedWorkout = () => {
                     handleInputChange("workoutName", e.target.value)
                   }
                   color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
+                  borderColor="transparent"
                   _placeholder={{ color: colors.textMuted }}
                 />
               </FormControl>
@@ -288,7 +288,7 @@ const CreateSharedWorkout = () => {
                     handleInputChange("createdAt", e.target.value)
                   }
                   color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
+                  borderColor="transparent"
                 />
               </FormControl>
 
@@ -310,7 +310,7 @@ const CreateSharedWorkout = () => {
                   fontSize="sm"
                   fontFamily="monospace"
                   color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
+                  borderColor="transparent"
                   _placeholder={{ color: colors.textMuted }}
                 />
               </FormControl>

@@ -337,18 +337,16 @@ const ModifyProfile = ({ entry }) => {
       </VStack>
       <Modal isOpen={isOpen} onClose={onClose}>
         <ModalOverlay />
-        <ModalContent bg={colors.bgCard}>
+        <ModalContent>
           <ModalHeader
             fontFamily="Arial, sans-serif"
             color={colors.textPrimary}
-            bg={colors.bgCard}
           >
             Update Profile
           </ModalHeader>
           <ModalCloseButton color={colors.textMuted} />
           <ModalBody
             className="min-w-[360px] max-w-[360px] mx-auto"
-            bg={colors.bgCard}
           >
             <VStack spacing={4}>
               <ProfileAvatar
@@ -384,7 +382,7 @@ const ModifyProfile = ({ entry }) => {
                 }}
                 fontFamily="Arial, sans-serif"
                 color={colors.textPrimary}
-                borderColor={colors.borderColorInput}
+                borderColor="transparent"
               />
 
               <Text
@@ -404,7 +402,7 @@ const ModifyProfile = ({ entry }) => {
                 }
                 fontFamily="Arial, sans-serif"
                 color={colors.textPrimary}
-                borderColor={colors.borderColorInput}
+                borderColor="transparent"
                 _placeholder={{ color: colors.textMuted }}
               />
               <Text
@@ -428,7 +426,7 @@ const ModifyProfile = ({ entry }) => {
                 }
                 fontFamily="Arial, sans-serif"
                 color={colors.textPrimary}
-                borderColor={colors.borderColorInput}
+                borderColor="transparent"
                 _placeholder={{ color: colors.textMuted }}
               />
               <Text
@@ -451,7 +449,7 @@ const ModifyProfile = ({ entry }) => {
                 }
                 fontFamily="Arial, sans-serif"
                 color={colors.textPrimary}
-                borderColor={colors.borderColorInput}
+                borderColor="transparent"
                 _placeholder={{ color: colors.textMuted }}
               />
               <Text
@@ -486,7 +484,7 @@ const ModifyProfile = ({ entry }) => {
               </form>
             </VStack>
           </ModalBody>
-          <ModalFooter bg={colors.bgCard}>
+          <ModalFooter>
             <Button
               colorScheme="blue"
               mr={3}

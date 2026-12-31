@@ -245,12 +245,12 @@ const PrivacySettings = ({ isOpen, onClose, isModal = false }) => {
         scrollBehavior="inside"
       >
         <ModalOverlay />
-        <ModalContent bg={colors.bgCard} maxH="90vh">
-          <ModalHeader color={colors.textPrimary} bg={colors.bgCard}>
+        <ModalContent maxH="90vh">
+          <ModalHeader color={colors.textPrimary}>
             Privacy Settings
           </ModalHeader>
           <ModalCloseButton color={colors.textMuted} />
-          <ModalBody bg={colors.bgCard}>
+          <ModalBody>
             {isLoading ? (
               <Box
                 display="flex"
@@ -264,11 +264,11 @@ const PrivacySettings = ({ isOpen, onClose, isModal = false }) => {
               renderContent()
             )}
           </ModalBody>
-          <ModalFooter bg={colors.bgCard}>
+          <ModalFooter>
             <Button
               onClick={onClose}
               variant="outline"
-              borderRadius="full"
+              borderRadius="var(--radius-continuous)"
               fontWeight="500"
               color={colors.textPrimary}
               borderColor={colors.borderColor}

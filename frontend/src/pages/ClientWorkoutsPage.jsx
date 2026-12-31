@@ -442,8 +442,6 @@ const ClientWorkoutsPage = () => {
                   placeholder="Search workouts..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
-                  color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
                   _placeholder={{ color: colors.textMuted }}
                 />
               </InputGroup>
@@ -452,7 +450,6 @@ const ClientWorkoutsPage = () => {
                 onChange={(e) => setSortBy(e.target.value)}
                 maxW="200px"
                 color={colors.textPrimary}
-                borderColor={colors.borderColorInput}
               >
                 <option value="created">Sort by Date</option>
                 <option value="name">Sort by Name</option>
@@ -530,14 +527,13 @@ const ClientWorkoutsPage = () => {
                               color={colors.textPrimary}
                               _hover={{ bg: colors.bgHover }}
                             />
-                            <MenuList bg={colors.bgCard} borderColor={colors.border}>
-                              <MenuItem icon={<ViewIcon />} bg={colors.bgCard} color={colors.textPrimary} _hover={{ bg: colors.bgHover }}>
+                            <MenuList>
+                              <MenuItem icon={<ViewIcon />} color={colors.textPrimary} _hover={{ bg: colors.bgHover }}>
                                 View Details
                               </MenuItem>
                               <MenuItem
                                 icon={<EditIcon />}
                                 onClick={() => handleEditWorkout(assignment)}
-                                bg={colors.bgCard}
                                 color={colors.textPrimary}
                                 _hover={{ bg: colors.bgHover }}
                               >
@@ -547,7 +543,6 @@ const ClientWorkoutsPage = () => {
                                 icon={<DeleteIcon />}
                                 onClick={() => handleDeleteWorkout(assignment)}
                                 color={colors.deleteColor}
-                                bg={colors.bgCard}
                                 _hover={{ bg: colors.bgHover }}
                               >
                                 Delete Workout
@@ -559,7 +554,6 @@ const ClientWorkoutsPage = () => {
                                     onClick={() =>
                                       handleContinueWorkout(assignment)
                                     }
-                                    bg={colors.bgCard}
                                     color={colors.textPrimary}
                                     _hover={{ bg: colors.bgHover }}
                                   >
@@ -567,7 +561,7 @@ const ClientWorkoutsPage = () => {
                                   </MenuItem>
                                 )}
                               {assignment.isVirtual && (
-                                <MenuItem icon={<InfoIcon />} isDisabled bg={colors.bgCard} color={colors.textMuted}>
+                                <MenuItem icon={<InfoIcon />} isDisabled color={colors.textMuted}>
                                   Convert to Tracked Workout
                                 </MenuItem>
                               )}

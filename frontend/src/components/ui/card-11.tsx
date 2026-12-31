@@ -61,7 +61,7 @@ const Card11 = ({
           placeholder="Push day"
           value={sessionTitle}
           onChange={(e) => onSessionTitleChange(e.target.value)}
-          className="mt-2 h-12 w-full min-w-0 rounded-full border border-workout-input bg-transparent px-4 text-sm font-medium tracking-eg text-foreground outline-none transition-colors duration-eg ease-eg placeholder:font-normal placeholder:text-muted-foreground shadow-soft focus-visible:border-foreground/40"
+          className="nav-field mt-2 h-12 w-full min-w-0 border border-transparent px-4 text-sm font-medium tracking-eg outline-none transition-colors duration-eg ease-eg placeholder:font-normal placeholder:text-muted-foreground focus-visible:border-foreground/40"
         />
       </div>
 

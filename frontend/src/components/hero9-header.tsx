@@ -513,7 +513,7 @@ export const HeroHeader = () => {
                       ref={searchRef}
                     >
                       <Input
-                        borderRadius="16px"
+                        borderRadius="var(--nav-field-radius)"
                         placeholder="Search Users..."
                         value={searchQuery}
                         onChange={(e) => {
@@ -526,9 +526,7 @@ export const HeroHeader = () => {
                         size="sm"
                         autoFocus
                         className={cn(
-                          colorMode === "light"
-                            ? "bg-gray-100 text-gray-700"
-                            : "bg-gray-700 text-gray-200",
+                          "nav-field",
                           "!w-[111px]",
                         )}
                       />
@@ -558,15 +556,13 @@ export const HeroHeader = () => {
                         <VStack
                           align="start"
                           spacing={2}
-                          w={{ base: "full", md: "200px" }} // Full width on mobile
-                          bg={colors.bgCard}
-                          p={4}
-                          borderRadius="md"
-                          boxShadow="md"
+                          w={{ base: "full", md: "200px" }}
+                          className="nav-menu-surface"
+                          p={3}
                           position="absolute"
                           top="40px"
                           left="0"
-                          right="0" // Ensure it spans the available width
+                          right="0"
                           zIndex="50"
                           ref={dropdownRef}
                         >
@@ -589,7 +585,7 @@ export const HeroHeader = () => {
                                     _hover={{ bg: colors.bgHover }}
                                     p={2}
                                     w="full"
-                                    bg={colors.bgCard}
+                                    borderRadius="md"
                                   >
                                     <ProfileAvatar
                                       src={user.picture}
@@ -684,7 +680,7 @@ export const HeroHeader = () => {
               <div className="hidden md:flex flex-1 justify-center items-center">
                 <div className="relative flex items-center" ref={searchRef}>
                   <Input
-                    borderRadius="16px"
+                    borderRadius="var(--nav-field-radius)"
                     placeholder="Search Users..."
                     value={searchQuery}
                     onChange={(e) => {
@@ -701,12 +697,7 @@ export const HeroHeader = () => {
                       lg: "300px",
                     }}
                     width="full"
-                    className={cn(
-                      colorMode === "light"
-                        ? "bg-gray-100 text-gray-700"
-                        : "bg-gray-700 text-gray-200",
-                      "pr-8",
-                    )}
+                    className="nav-field pr-8"
                   />
                   <ChakraButton
                     variant="ghost"
@@ -747,11 +738,9 @@ export const HeroHeader = () => {
                     <VStack
                       align="start"
                       spacing={2}
-                      w={{ base: "full", md: "200px" }}
-                      bg={colors.bgCard}
-                      p={4}
-                      borderRadius="md"
-                      boxShadow="md"
+                      w={{ base: "full", md: "15.5rem" }}
+                      className="nav-menu-surface"
+                      p={3}
                       position="absolute"
                       top="40px"
                       left="0"
@@ -777,7 +766,7 @@ export const HeroHeader = () => {
                                 _hover={{ bg: colors.bgHover }}
                                 p={2}
                                 w="full"
-                                bg={colors.bgCard}
+                                borderRadius="md"
                               >
                                 <ProfileAvatar src={user.picture} size="sm" mr={2} />
                                 <Box flex={1}>

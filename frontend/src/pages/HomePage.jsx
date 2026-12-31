@@ -798,7 +798,7 @@ const HomePage = () => {
                       <Button
                         as={Link}
                         to="/create"
-                        borderRadius="full"
+                        borderRadius="var(--radius-continuous)"
                         h="48px"
                         px={6}
                         mt={1}

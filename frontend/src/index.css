@@ -139,6 +139,11 @@
      */
     --hero-surface-light: #3a4552;
     --hero-surface-dark: #121721;
+
+    /* Desktop navbar search / field chrome (gray-100 / gray-700) */
+    --nav-field-radius: 16px;
+    --nav-field-bg: #f3f4f6;
+    --nav-field-fg: #374151;
   }
 
   /* Page canvas is neutral black; cards/accents keep blue-slate colorway */
@@ -208,6 +213,8 @@
     /* Align with --card 220 28% 9% (#11151d) — slightly richer for hero depth */
     --hero-surface-dark: #121721;
     --landing-canvas: var(--background);
+    --nav-field-bg: #374151;
+    --nav-field-fg: #e5e7eb;
   }
 
   /* Dark Black Theme */
@@ -237,6 +244,8 @@
     --glass-fill-chrome: rgba(10, 10, 10, 0.78);
     --glass-border: rgba(255, 255, 255, 0.12);
     --hero-surface-dark: #141414;
+    --nav-field-bg: #374151;
+    --nav-field-fg: #e5e7eb;
   }
 
   /* Dark Blue theme: neutral page bg; blue-tinted surfaces */
@@ -267,6 +276,8 @@
     --glass-border: rgba(147, 197, 253, 0.14);
     /* Match dark-blue card (~220 100% 6%) */
     --hero-surface-dark: #000a1f;
+    --nav-field-bg: #1e3a5f;
+    --nav-field-fg: #dbeafe;
   }
 }
 
@@ -553,6 +564,39 @@ html:not(.dark) .progress-page {
   box-shadow: var(--glass-highlight-soft), var(--shadow-raised);
   -webkit-backdrop-filter: blur(var(--blur-lg)) saturate(1.2);
   backdrop-filter: blur(var(--blur-lg)) saturate(1.2);
+}
+
+/* Desktop navbar search field: 16px radius, filled gray, no heavy border. */
+.nav-field,
+.chakra-input,
+.chakra-textarea,
+.chakra-select {
+  border-radius: var(--nav-field-radius);
+  background-color: var(--nav-field-bg) !important;
+  color: var(--nav-field-fg);
+  border-color: var(--glass-border-soft) !important;
+}
+
+.nav-field:focus,
+.nav-field:focus-visible,
+.chakra-input:focus,
+.chakra-input:focus-visible,
+.chakra-textarea:focus,
+.chakra-textarea:focus-visible,
+.chakra-select:focus,
+.chakra-select:focus-visible {
+  border-color: hsl(var(--workout-border-input)) !important;
+}
+
+/* Desktop account menu panel: glass, continuous radius, soft shadow. */
+.nav-menu-surface {
+  border: 1px solid var(--glass-border-soft);
+  background-color: var(--glass-fill-strong);
+  color: hsl(var(--foreground));
+  border-radius: var(--radius-continuous);
+  box-shadow: var(--glass-highlight), var(--glass-shadow);
+  -webkit-backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
+  backdrop-filter: blur(var(--glass-blur)) saturate(1.35);
 }
 
 .eg-pressable {
