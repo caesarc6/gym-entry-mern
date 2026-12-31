@@ -35,6 +35,20 @@ export const workoutSessionPoint = (workout) => {
   };
 };
 
+/** Chart point for one session of a searched exercise. */
+export const exerciseChartPoint = (point, exerciseName = "") => ({
+  date: point?.date,
+  entryId: point?.entryId ? String(point.entryId) : "",
+  title: point?.title || "",
+  exerciseName: exerciseName || point?.title || "",
+  weight: Number(point?.weight) || 0,
+  unit: point?.unit === "kg" ? "kg" : point?.unit === "min" ? "min" : "lbs",
+  sets: Number(point?.sets) || 0,
+  setLabels: Array.isArray(point?.setLabels) ? point.setLabels : [],
+  value:
+    Number(point?.weight) > 0 ? Number(point.weight) : Number(point?.reps) || 0,
+});
+
 export const formatWorkoutPointPopup = (point) => {
   if (!point) return { title: "", subtitle: "" };
   const unit = point.unit === "kg" ? "kg" : point.unit === "min" ? "min" : "lbs";

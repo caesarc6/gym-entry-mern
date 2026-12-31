@@ -1,13 +1,12 @@
-import { lazy, Suspense } from "react";
 import PropTypes from "prop-types";
 import { Box, Button, HStack, Text, VStack } from "@chakra-ui/react";
 import { FiChevronRight } from "react-icons/fi";
 import { Activity, Dumbbell } from "lucide-react";
 import { LoadingIndicator } from "./loading";
 import { IconPill, ProgressRings } from "./landingGraphics";
+import WorkoutLineChart from "./WorkoutLineChart";
+import { exerciseChartPoint } from "../utils/workoutSearchProgress.js";
 import { useThemeColors } from "../hooks/useThemeColors";
-
-const ExerciseProgressChart = lazy(() => import("./ExerciseProgressChart"));
 
 const plural = (count, word) => `${count} ${word}${count === 1 ? "" : "s"}`;
 
@@ -195,10 +194,43 @@ const ExerciseDetail = ({
   }
 
   const recent = progress.recent || [];
-  const chartPoints = (progress.dataPoints || []).filter((point) => point.weight > 0);
+  const chartPoints = (progress.dataPoints || [])
+    .filter((point) => point?.entryId && (point.weight > 0 || point.reps > 0))
+    .map((point) => exerciseChartPoint(point, progress.exercise));
 
   return (
     <Box>
+      {chartPoints.length > 0 ? (
+        <Box
+          mb={8}
+          position="relative"
+          overflow="visible"
+          borderRadius="var(--radius-continuous)"
+          border="1px solid"
+          borderColor={colors.borderColor}
+          bg={colors.bgCard}
+          boxShadow="var(--shadow-soft)"
+          px={{ base: 4, md: 5 }}
+          py={{ base: 4, md: 5 }}
+        >
+          <Box
+            position="absolute"
+            inset={0}
+            opacity={0.35}
+            pointerEvents="none"
+            aria-hidden
+            overflow="hidden"
+            borderRadius="var(--radius-continuous)"
+          >
+            <ProgressRings className="absolute inset-x-0 top-10 h-36" />
+          </Box>
+          <Box position="relative">
+            <SectionLabel>Trend {periodPhrase}</SectionLabel>
+            <WorkoutLineChart points={chartPoints} onOpenPost={onOpenPost} />
+          </Box>
+        </Box>
+      ) : null}
+
       <SectionLabel>{strongest.weight > 0 ? "Strongest lift" : "Best session"}</SectionLabel>
       <LiftRow
         point={strongest}
@@ -220,45 +252,6 @@ const ExerciseDetail = ({
           ))}
         </VStack>
       </Box>
-
-      {chartPoints.length > 1 ? (
-        <Box
-          mt={8}
-          position="relative"
-          overflow="hidden"
-          borderRadius="var(--radius-continuous)"
-          border="1px solid"
-          borderColor={colors.borderColor}
-          bg={colors.bgCard}
-          boxShadow="var(--shadow-soft)"
-          px={{ base: 4, md: 5 }}
-          py={{ base: 4, md: 5 }}
-        >
-          <Box
-            position="absolute"
-            inset={0}
-            opacity={0.35}
-            pointerEvents="none"
-            aria-hidden
-          >
-            <ProgressRings className="absolute inset-x-0 top-10 h-36" />
-          </Box>
-          <Box position="relative">
-            <SectionLabel>Trend {periodPhrase}</SectionLabel>
-            <Suspense
-              fallback={
-                <Box color={colors.textPrimary} py={4}>
-                  <LoadingIndicator variant="inline" />
-                </Box>
-              }
-            >
-              <ExerciseProgressChart
-                exerciseProgress={{ ...progress, dataPoints: chartPoints }}
-              />
-            </Suspense>
-          </Box>
-        </Box>
-      ) : null}
     </Box>
   );
 };

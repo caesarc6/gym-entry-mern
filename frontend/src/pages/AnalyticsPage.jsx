@@ -32,8 +32,6 @@ import { useProductStore } from "../store/product";
 import SignedOutTabPrompt from "../components/SignedOutTabPrompt";
 import ExerciseDetail from "../components/ExerciseDetail";
 import SessionBarChart from "../components/SessionBarChart";
-import WorkoutLineChart from "../components/WorkoutLineChart";
-import { workoutSessionPoint } from "../utils/workoutSearchProgress.js";
 import { useThemeColors } from "../hooks/useThemeColors";
 import { gainsForBuckets } from "../utils/liftProgress.js";
 import { buildSessionBuckets, collectSessions } from "../utils/sessionBuckets.js";
@@ -111,43 +109,6 @@ const buildLiftLookup = (personalRecords, exercises) => {
   return [...byName.values()];
 };
 
-const buildWorkoutLookup = (workouts) => {
-  const byTitle = new Map();
-  (workouts || []).forEach((workout) => {
-    const title = String(workout?.title || "").trim();
-    const entryId = workout?.entryId ? String(workout.entryId) : "";
-    if (!title || !entryId) return;
-    const name = displayName(title);
-    const key = name.toLowerCase();
-    const time = new Date(workout.workoutDate).getTime() || 0;
-    const current = byTitle.get(key);
-    const point = workoutSessionPoint(workout);
-    if (!current) {
-      byTitle.set(key, {
-        key,
-        name,
-        title,
-        entryId,
-        latestDate: time,
-        count: 1,
-        points: point.entryId ? [point] : [],
-      });
-      return;
-    }
-    current.count += 1;
-    if (point.entryId) current.points.push(point);
-    if (time > current.latestDate) {
-      Object.assign(current, { title, entryId, latestDate: time });
-    }
-  });
-  return [...byTitle.values()];
-};
-
-const workoutMatchesQuery = (workout, query) => {
-  const haystack = `${workout.name} ${workout.title}`.toLowerCase();
-  return query.split(/\s+/).every((token) => haystack.includes(token));
-};
-
 const formatRecentDate = (time) => {
   if (!time) return "";
   const date = new Date(time);
@@ -181,8 +142,6 @@ const AnalyticsPage = () => {
   const [analytics, setAnalytics] = useState(null);
   const [analyticsError, setAnalyticsError] = useState(false);
   const [personalRecords, setPersonalRecords] = useState(null);
-  const [workouts, setWorkouts] = useState(null);
-  const [workoutsLoading, setWorkoutsLoading] = useState(false);
   const [liftQuery, setLiftQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [timeframe, setTimeframe] = useState("30d");
@@ -198,7 +157,6 @@ const AnalyticsPage = () => {
   const activeUidRef = useRef(null);
   const analyticsRequestRef = useRef(0);
   const progressRequestRef = useRef(0);
-  const workoutsRequestRef = useRef(null);
   const openingRef = useRef("");
   const overviewScrollRef = useRef(0);
 
@@ -224,14 +182,11 @@ const AnalyticsPage = () => {
 
   const clearProgressView = () => {
     analyticsRequestRef.current += 1;
-    workoutsRequestRef.current = null;
     setTimeframe("30d");
     setSelectedBar(null);
     setAnalytics(null);
     setAnalyticsError(false);
     setPersonalRecords(null);
-    setWorkouts(null);
-    setWorkoutsLoading(false);
     setLiftQuery("");
     setDetailEntry(null);
     closeExercise();
@@ -281,32 +236,6 @@ const AnalyticsPage = () => {
       setMergedAnalyticsCache({ uid, personalRecords: data });
     } catch {
       // Personal records are supplemental; keep analytics usable if unavailable.
-    }
-  };
-
-  const fetchWorkouts = async (uid, { fresh = false } = {}) => {
-    if (!uid) return;
-    if (workoutsRequestRef.current && !fresh) return;
-    const token = {};
-    workoutsRequestRef.current = token;
-    setWorkoutsLoading(true);
-    try {
-      const response = await apiClient.get(
-        API_ENDPOINTS.GET_WORKOUTS,
-        fresh ? FRESH_REQUEST : undefined,
-      );
-      if (workoutsRequestRef.current !== token || activeUidRef.current !== uid) {
-        return;
-      }
-      const data = Array.isArray(response.data) ? response.data : [];
-      setWorkouts(data);
-      setMergedAnalyticsCache({ uid, workouts: data });
-    } catch {
-      if (workoutsRequestRef.current === token) workoutsRequestRef.current = null;
-    } finally {
-      if (!workoutsRequestRef.current || workoutsRequestRef.current === token) {
-        setWorkoutsLoading(false);
-      }
     }
   };
 
@@ -374,10 +303,6 @@ const AnalyticsPage = () => {
         setTimeframe(cache.timeframe || "30d");
         setAnalytics(cache.analytics);
         setPersonalRecords(cache.personalRecords || null);
-        if (cache.workouts) {
-          setWorkouts(cache.workouts);
-          workoutsRequestRef.current = {};
-        }
         if (!cache.personalRecords) fetchPersonalRecords(user.uid);
         setLoading(false);
         return;
@@ -462,7 +387,6 @@ const AnalyticsPage = () => {
     if (!uid) return;
     fetchAnalytics(uid, timeframe, { fresh: true });
     fetchPersonalRecords(uid, { fresh: true });
-    if (workouts) fetchWorkouts(uid, { fresh: true });
     if (selectedExercise) {
       fetchExerciseProgress(selectedExercise, timeframe, { fresh: true });
     }
@@ -565,7 +489,6 @@ const AnalyticsPage = () => {
     () => buildLiftLookup(personalRecords, analytics?.exercises),
     [personalRecords, analytics],
   );
-  const workoutLookup = useMemo(() => buildWorkoutLookup(workouts), [workouts]);
   const liftSearch = liftQuery.trim().toLowerCase();
   const liftResults = useMemo(
     () =>
@@ -579,16 +502,6 @@ const AnalyticsPage = () => {
             .slice(0, SEARCH_RESULT_LIMIT)
         : [],
     [liftLookup, liftSearch],
-  );
-  const workoutResults = useMemo(
-    () =>
-      liftSearch
-        ? workoutLookup
-            .filter((workout) => workoutMatchesQuery(workout, liftSearch))
-            .sort((a, b) => b.latestDate - a.latestDate)
-            .slice(0, SEARCH_RESULT_LIMIT)
-        : [],
-    [workoutLookup, liftSearch],
   );
   const sessions = collectSessions(analytics?.exercises);
   const sessionBuckets = buildSessionBuckets(timeframe, sessions);
@@ -872,10 +785,8 @@ const AnalyticsPage = () => {
           </InputLeftElement>
           <Input
             value={liftQuery}
-            onFocus={() => fetchWorkouts(activeUidRef.current)}
             onChange={(event) => {
               setLiftQuery(event.target.value);
-              fetchWorkouts(activeUidRef.current);
             }}
             onKeyDown={(event) => {
               if (event.key === "Escape") setLiftQuery("");
@@ -883,8 +794,8 @@ const AnalyticsPage = () => {
                 openExercise(liftResults[0].sourceName);
               }
             }}
-            placeholder="Search an exercise or workout"
-            aria-label="Search an exercise or workout"
+            placeholder="Search an exercise"
+            aria-label="Search an exercise"
             variant="unstyled"
             h="44px"
             pl="44px"
@@ -932,53 +843,10 @@ const AnalyticsPage = () => {
                 </Text>
               </Box>
             ))}
-            {workoutResults.length > 0 ? resultGroupLabel("Workouts") : null}
-            {workoutResults.map((workout) => (
-              <Box
-                key={workout.key}
-                {...progressCardProps}
-                overflow="visible"
-                mt={3}
-                opacity={openingEntryId === workout.entryId ? 0.6 : 1}
-              >
-                <WorkoutLineChart
-                  points={workout.points}
-                  onOpenPost={openPost}
-                />
-                <Box
-                  as="button"
-                  type="button"
-                  w="full"
-                  mt={3}
-                  textAlign="left"
-                  onClick={() => openPost(workout.entryId)}
-                >
-                  <Text fontWeight="500" noOfLines={1} color={cardText}>
-                    {workout.name}
-                  </Text>
-                  <Text mt={1} fontSize="sm" color={mutedText}>
-                    {[
-                      workout.count === 1 ? "1 session" : `${workout.count} sessions`,
-                      formatRecentDate(workout.latestDate)
-                        ? `Latest ${formatRecentDate(workout.latestDate)}`
-                        : "",
-                    ]
-                      .filter(Boolean)
-                      .join(" · ")}
-                  </Text>
-                </Box>
-              </Box>
-            ))}
-            {liftResults.length === 0 && workoutResults.length === 0 ? (
-              workoutsLoading ? (
-                <Box py={4} color={cardText}>
-                  <LoadingIndicator variant="compact" />
-                </Box>
-              ) : (
-                <Text py={4} fontSize="sm" color={mutedText}>
-                  No exercises or workouts named that.
-                </Text>
-              )
+            {liftResults.length === 0 ? (
+              <Text py={4} fontSize="sm" color={mutedText}>
+                No exercises named that.
+              </Text>
             ) : null}
           </Box>
         ) : null}
