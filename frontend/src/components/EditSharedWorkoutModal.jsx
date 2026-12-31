@@ -144,7 +144,7 @@ const EditSharedWorkoutModal = ({
   return (
     <Modal isOpen={isOpen} onClose={handleClose} size="2xl">
       <ModalOverlay />
-      <ModalContent bg={colors.bgCard} maxW="800px">
+      <ModalContent maxW="800px">
         <ModalHeader color="gray.950">
           {sharedWorkout?.clientName
             ? `Edit ${capitalizeName(sharedWorkout.clientName)}'s Workout`
@@ -164,7 +164,7 @@ const EditSharedWorkoutModal = ({
                     handleInputChange("workoutName", e.target.value)
                   }
                   color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
+                  borderColor="transparent"
                   _placeholder={{ color: colors.textMuted }}
                 />
               </FormControl>
@@ -178,7 +178,7 @@ const EditSharedWorkoutModal = ({
                     handleInputChange("createdAt", e.target.value)
                   }
                   color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
+                  borderColor="transparent"
                 />
               </FormControl>
 
@@ -200,7 +200,7 @@ const EditSharedWorkoutModal = ({
                   fontSize="sm"
                   fontFamily="monospace"
                   color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
+                  borderColor="transparent"
                   _placeholder={{ color: colors.textMuted }}
                 />
               </FormControl>

@@ -2,9 +2,10 @@
  * Log composer, laid out like the settings page: a quiet label, a short line, then the field.
  */
 import { type MouseEvent, type ReactNode, type RefObject } from "react";
-import { XIcon } from "lucide-react";
+import { Dumbbell, XIcon } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
+import { IconPill } from "@/components/landingGraphics";
 
 import { ENTRY_POST_MEDIA_ASPECT } from "@/constants/imageAspectRatios";
 import { cn } from "@/lib/utils";
@@ -60,7 +61,7 @@ const Card11 = ({
           placeholder="Push day"
           value={sessionTitle}
           onChange={(e) => onSessionTitleChange(e.target.value)}
-          className="mt-2 h-12 w-full min-w-0 rounded-full border border-workout-input bg-transparent px-4 text-sm font-medium tracking-eg text-foreground outline-none transition-colors duration-eg ease-eg placeholder:font-normal placeholder:text-muted-foreground shadow-soft focus-visible:border-foreground/40"
+          className="nav-field mt-2 h-12 w-full min-w-0 border border-transparent px-4 text-sm font-medium tracking-eg outline-none transition-colors duration-eg ease-eg placeholder:font-normal placeholder:text-muted-foreground focus-visible:border-foreground/40"
         />
       </div>
 
@@ -124,16 +125,26 @@ const Card11 = ({
           <p className="text-sm font-medium text-foreground">Progress will track</p>
           <ul className="mt-3 space-y-2">
             {recognized.map((lift, index) => (
-              <li key={`${lift.name}-${index}`} className="text-sm">
-                <div className="flex items-baseline justify-between gap-3">
-                  <span className="min-w-0 truncate font-medium text-foreground">
-                    {lift.name}
-                  </span>
-                  <span className="shrink-0 text-muted-foreground">{lift.detail}</span>
+              <li
+                key={`${lift.name}-${index}`}
+                className="rounded-continuous border border-border/80 bg-card p-4 text-sm shadow-soft"
+              >
+                <div className="flex items-center gap-3">
+                  <IconPill>
+                    <Dumbbell strokeWidth={1.75} />
+                  </IconPill>
+                  <div className="min-w-0 flex-1">
+                    <div className="flex items-baseline justify-between gap-3">
+                      <span className="min-w-0 truncate font-medium text-foreground">
+                        {lift.name}
+                      </span>
+                      <span className="shrink-0 text-muted-foreground">{lift.detail}</span>
+                    </div>
+                    {lift.reps ? (
+                      <p className="mt-0.5 break-words text-muted-foreground">{lift.reps}</p>
+                    ) : null}
+                  </div>
                 </div>
-                {lift.reps ? (
-                  <p className="mt-0.5 break-words text-muted-foreground">{lift.reps}</p>
-                ) : null}
               </li>
             ))}
           </ul>

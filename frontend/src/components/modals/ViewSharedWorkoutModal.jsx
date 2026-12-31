@@ -29,7 +29,7 @@ const ViewSharedWorkoutModal = ({ isOpen, onClose, workout }) => {
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="lg" isCentered>
       <ModalOverlay backdropFilter="blur(4px)" />
-      <ModalContent bg={colors.bgCard}>
+      <ModalContent>
         <ModalHeader>
           <VStack align="start" spacing={2}>
             <Text fontSize="xl" fontWeight="bold" color={colors.textPrimary}>

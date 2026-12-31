@@ -254,7 +254,9 @@ export const getAllWorkouts = async (req, res) => {
     const workouts = await Workout.find({
       userId: workoutUserIdFilter(userIds),
     })
-      .select("entryId workoutDate title split gym totalVolume")
+      .select(
+        "entryId workoutDate title split gym totalVolume exercises.name exercises.maxWeight exercises.totalReps exercises.sets",
+      )
       .sort({ workoutDate: -1 })
       .limit(500)
       .lean();

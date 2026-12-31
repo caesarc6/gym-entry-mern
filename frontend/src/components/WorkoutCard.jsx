@@ -37,6 +37,10 @@ import {
   MENU_ROW_TEXT,
   heroNavMenuChrome,
 } from "./ui/dropdown-menu-1";
+import {
+  defaultPostImageUrl,
+  isPlaceholderPostImage,
+} from "../utils/defaultPostImage";
 import { Flag, MoreHorizontal, Pencil, Share2, Trash2 } from "lucide-react";
 import { ButtonLoadingSpinner } from "./loading";
 import {
@@ -94,14 +98,6 @@ import {
 } from "../constants/themeShellTiming.js";
 import { UI_MODAL_MOTION_PRESET } from "../constants/uiMotion.js";
 
-// Convert Vite asset imports to actual URLs
-const defaultBgUrl = new URL("../assets/defaultBg.jpg", import.meta.url).href;
-const defaultBgNightUrl = new URL(
-  "../assets/defaultBgNight.jpg",
-  import.meta.url
-).href;
-const LEGACY_DEFAULT_POST_IMAGE =
-  "https://coffective.com/wp-content/uploads/2018/06/default-featured-image.png.jpg";
 
 /** Wait this long after typing stops before hitting the server (batch keystrokes). */
 const EDIT_SERVER_AUTOSAVE_DEBOUNCE_MS = 1400;
@@ -174,12 +170,7 @@ const EntryPostDefaultThemeArtwork = memo(function EntryPostDefaultThemeArtwork(
   onLoaded,
   boxProps,
   imageStyle,
-  decoding,
-  fetchPriority,
-  loading,
 }) {
-  const lightRef = useRef(null);
-  const nightRef = useRef(null);
   const notifiedRef = useRef(false);
 
   /** Inline so `html.theme-chrome-transition *` cannot drop `opacity` from `transition-property`. */
@@ -196,55 +187,39 @@ const EntryPostDefaultThemeArtwork = memo(function EntryPostDefaultThemeArtwork(
     onLoaded?.();
   }, [onLoaded]);
 
-  // Cached theme assets often skip `onLoad` after remount (e.g. optimistic → real post id).
+  // Shared CSS backgrounds do not fire img onLoad; the files are preloaded once.
   useEffect(() => {
     notifiedRef.current = false;
-    const active = showLight ? lightRef.current : nightRef.current;
-    if (active?.complete) {
-      notifyLoaded();
-    }
+    notifyLoaded();
   }, [showLight, notifyLoaded]);
 
-  const imgShared = {
+  const artShared = {
     position: "absolute",
     inset: 0,
     width: "100%",
     height: "100%",
-    objectFit: "cover",
-    objectPosition: "center",
+    backgroundSize: "cover",
+    backgroundPosition: "center",
+    backgroundRepeat: "no-repeat",
     ...imageStyle,
   };
 
   return (
     <Box role="img" aria-label={alt} {...boxProps}>
-      <Image
-        ref={lightRef}
-        src={defaultBgUrl}
-        alt=""
+      <Box
         aria-hidden
-        decoding={decoding}
-        fetchpriority={fetchPriority}
-        loading={loading}
-        onLoad={notifyLoaded}
-        onError={notifyLoaded}
         sx={{
-          ...imgShared,
+          ...artShared,
+          backgroundImage: `url(${defaultPostImageUrl("light")})`,
           opacity: lightOpacity,
         }}
         style={{ transition: placeholderOpacityTransition }}
       />
-      <Image
-        ref={nightRef}
-        src={defaultBgNightUrl}
-        alt=""
+      <Box
         aria-hidden
-        decoding={decoding}
-        fetchpriority={fetchPriority}
-        loading={loading}
-        onLoad={notifyLoaded}
-        onError={notifyLoaded}
         sx={{
-          ...imgShared,
+          ...artShared,
+          backgroundImage: `url(${defaultPostImageUrl("dark")})`,
           opacity: nightOpacity,
         }}
         style={{ transition: placeholderOpacityTransition }}
@@ -284,8 +259,7 @@ const WorkoutCard = memo(function WorkoutCard({
   }, [currentUser?.uid, entry.uid, navigate]);
   const { prefersReducedMotion } = useCanvasShell();
   const profileImageFallback = defaultProfileImageUrl(colors.currentTheme);
-  const postImageFallback =
-    colors.currentTheme === "light" ? defaultBgUrl : defaultBgNightUrl;
+  const postImageFallback = defaultPostImageUrl(colors.currentTheme);
 
   const [updatedEntry, setUpdatedEntry] = useState({
     _id: entry._id || "",
@@ -861,22 +835,7 @@ const WorkoutCard = memo(function WorkoutCard({
     [profileImageFallback]
   );
 
-  // Helper function to check if image is a generated/default placeholder.
-  const isPlaceholderImage = useCallback((imageUrl) => {
-    if (!imageUrl) return true;
-    if (imageUrl === LEGACY_DEFAULT_POST_IMAGE) {
-      return true;
-    }
-    // Check if it's the "No Image" placeholder SVG
-    if (imageUrl.includes("data:image/svg+xml") && imageUrl.includes("No Image")) {
-      return true;
-    }
-    // Check if it's a data URL that's not a real image (just the placeholder)
-    if (imageUrl.startsWith("data:image/svg+xml") && imageUrl.includes("%3ENo Image%3C")) {
-      return true;
-    }
-    return false;
-  }, []);
+  const isPlaceholderImage = isPlaceholderPostImage;
 
   // Reset image loading states when entry changes
   useEffect(() => {
@@ -2052,9 +2011,6 @@ const WorkoutCard = memo(function WorkoutCard({
           prefersReducedMotion={prefersReducedMotion}
           reveal={imageLoaded}
           onLoaded={handleImageLoad}
-          decoding="async"
-          fetchPriority={preferHighPriority ? "high" : "auto"}
-          loading={preferHighPriority ? "eager" : "lazy"}
           boxProps={{
             position: "absolute",
             inset: 0,
@@ -2941,10 +2897,8 @@ const WorkoutCard = memo(function WorkoutCard({
                   placeholder="Push day"
                   name="name"
                   value={updatedEntry.name}
-                  borderRadius="full"
                   h="48px"
                   color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
                   _placeholder={{ color: colors.textMuted }}
                   onChange={(e) => {
                     const value = e.target.value;
@@ -2962,9 +2916,7 @@ const WorkoutCard = memo(function WorkoutCard({
                   minH="12rem"
                   name="description"
                   value={updatedEntry.description}
-                  borderRadius="2xl"
                   color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
                   _placeholder={{ color: colors.textMuted }}
                   onChange={(e) => {
                     const value = e.target.value;
@@ -3077,7 +3029,7 @@ const WorkoutCard = memo(function WorkoutCard({
           >
             <Button
               variant="ghost"
-              borderRadius="full"
+              borderRadius="var(--radius-continuous)"
               fontWeight="500"
               color={colors.textMuted}
               _hover={{ bg: colors.bgHover }}
@@ -3087,7 +3039,7 @@ const WorkoutCard = memo(function WorkoutCard({
             </Button>
             <Button
               variant="outline"
-              borderRadius="full"
+              borderRadius="var(--radius-continuous)"
               fontWeight="500"
               color={colors.textPrimary}
               borderColor={colors.borderColor}
@@ -3110,7 +3062,7 @@ const WorkoutCard = memo(function WorkoutCard({
         motionPreset={UI_MODAL_MOTION_PRESET}
       >
         <ModalOverlay />
-        <ModalContent bg={colors.bgCard}>
+        <ModalContent>
           <ModalHeader color={colors.textPrimary} fontWeight="500">
             Delete this workout?
           </ModalHeader>
@@ -3123,7 +3075,7 @@ const WorkoutCard = memo(function WorkoutCard({
           <ModalFooter>
             <Button
               variant="outline"
-              borderRadius="full"
+              borderRadius="var(--radius-continuous)"
               fontWeight="500"
               borderColor="red.300"
               color="red.300"
@@ -3134,7 +3086,7 @@ const WorkoutCard = memo(function WorkoutCard({
             </Button>
             <Button
               variant="ghost"
-              borderRadius="full"
+              borderRadius="var(--radius-continuous)"
               fontWeight="500"
               onClick={onDeleteClose}
               color={colors.textMuted}

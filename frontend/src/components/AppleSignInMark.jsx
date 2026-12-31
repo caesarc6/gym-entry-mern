@@ -15,4 +15,4 @@ export const oauthButtonClassName =
 
 /** Single-line field, same as the log composer. */
 export const authFieldClassName =
-  "h-12 w-full min-w-0 rounded-full border border-border bg-transparent px-4 text-sm font-medium text-foreground outline-none transition-colors placeholder:font-normal placeholder:text-muted-foreground focus-visible:border-foreground/40";
+  "nav-field h-12 w-full min-w-0 border border-transparent px-4 text-sm font-medium outline-none transition-colors placeholder:font-normal placeholder:text-muted-foreground focus-visible:border-foreground/40";

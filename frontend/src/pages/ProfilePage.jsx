@@ -36,6 +36,7 @@ import { FileUploader } from "../components/FileUploader";
 import ProfileAvatar from "../components/ProfileAvatar";
 import ProfileHeader from "../components/ProfileHeader";
 import ProfileMediaGrid from "../components/ProfileMediaGrid";
+import ProfilePageMenu from "../components/ProfilePageMenu";
 import { PROFILE_IMAGE_ASPECT } from "../constants/imageAspectRatios";
 import { UI_MODAL_MOTION_PRESET } from "../constants/uiMotion.js";
 import { supabase } from "../supabase/supabase";
@@ -949,6 +950,7 @@ const ProfilePage = () => {
             >
               Edit profile
             </Button>
+            <ProfilePageMenu onEditProfile={onProfileOpen} />
             {followRequests.length > 0 ? (
               <Button
                 onClick={() => setIsFollowersOpen(true)}
@@ -1076,12 +1078,12 @@ const ProfilePage = () => {
         portalProps={{ containerRef: profileDialogHostRef }}
       >
         <ModalOverlay />
-        <ModalContent ref={followersDialogRef} bg={colors.bgCard}>
+        <ModalContent ref={followersDialogRef}>
           <ModalHeader color={colors.textPrimary} fontWeight="500">
             Followers
           </ModalHeader>
           <ModalCloseButton color={colors.textMuted} />
-          <ModalBody bg={colors.bgCard}>
+          <ModalBody>
             {followRequests.length > 0 && (
               <Box mb={6}>
             <Heading size="sm" mb={1} color={colors.textPrimary} fontWeight="500">
@@ -1143,7 +1145,7 @@ const ProfilePage = () => {
                         <Button
                           size="sm"
                           variant="outline"
-                          borderRadius="full"
+                          borderRadius="var(--radius-continuous)"
                           fontWeight="500"
                           color={colors.textPrimary}
                           borderColor={colors.borderColor}
@@ -1157,7 +1159,7 @@ const ProfilePage = () => {
                         <Button
                           size="sm"
                           variant="outline"
-                          borderRadius="full"
+                          borderRadius="var(--radius-continuous)"
                           fontWeight="500"
                           color={colors.textMuted}
                           borderColor={colors.borderColor}
@@ -1249,12 +1251,12 @@ const ProfilePage = () => {
         portalProps={{ containerRef: profileDialogHostRef }}
       >
         <ModalOverlay />
-        <ModalContent bg={colors.bgCard}>
-          <ModalHeader color={colors.textPrimary} bg={colors.bgCard}>
+        <ModalContent>
+          <ModalHeader color={colors.textPrimary}>
             Following
           </ModalHeader>
           <ModalCloseButton color={colors.textMuted} />
-          <ModalBody bg={colors.bgCard}>
+          <ModalBody>
             {followingList.length === 0 ? (
               <Text color={colors.textMuted}>Not following anyone yet</Text>
             ) : (
@@ -1322,12 +1324,12 @@ const ProfilePage = () => {
       >
         <form onSubmit={handleProfileSubmit}>
           <ModalOverlay />
-          <ModalContent bg={colors.bgCard}>
-            <ModalHeader color={colors.textPrimary} bg={colors.bgCard}>
+          <ModalContent>
+            <ModalHeader color={colors.textPrimary}>
               Update Profile
             </ModalHeader>
             <ModalCloseButton color={colors.textMuted} />
-            <ModalBody bg={colors.bgCard}>
+            <ModalBody>
               <VStack spacing={4}>
                 <ProfileAvatar
                   name={userProfile.name || userProfile.username}
@@ -1353,9 +1355,6 @@ const ProfilePage = () => {
                     }))
                   }
                   placeholder="Name"
-                  color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
-                  borderRadius="full"
                   _placeholder={{ color: colors.textMuted }}
                 />
                 <Input
@@ -1369,9 +1368,6 @@ const ProfilePage = () => {
                     }))
                   }
                   placeholder="Username"
-                  color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
-                  borderRadius="full"
                   _placeholder={{ color: colors.textMuted }}
                 />
                 <Text fontSize="xs" color={colors.textMuted} textAlign="center">
@@ -1388,9 +1384,6 @@ const ProfilePage = () => {
                     }))
                   }
                   placeholder="Fitness Goal"
-                  color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
-                  borderRadius="full"
                   _placeholder={{ color: colors.textMuted }}
                 />
                 <Textarea
@@ -1400,9 +1393,6 @@ const ProfilePage = () => {
                     setUserProfile((prev) => ({ ...prev, bio: e.target.value }))
                   }
                   placeholder="Bio"
-                  color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
-                  borderRadius="2xl"
                   _placeholder={{ color: colors.textMuted }}
                 />
                 <Input
@@ -1416,32 +1406,28 @@ const ProfilePage = () => {
                     }))
                   }
                   placeholder="Gym Name"
-                  color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
-                  borderRadius="full"
                   _placeholder={{ color: colors.textMuted }}
                 />
               </VStack>
             </ModalBody>
-            <ModalFooter bg={colors.bgCard} gap={3}>
+            <ModalFooter gap={3}>
               <Button
                 type="submit"
                 variant="outline"
-                borderRadius="full"
                 fontWeight="500"
-                color={colors.textPrimary}
-                borderColor={colors.borderColor}
-                _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
+                bg="var(--nav-field-bg)"
+                color="var(--nav-field-fg)"
+                borderColor="transparent"
+                _hover={{ bg: colors.bgHover }}
               >
                 Save changes
               </Button>
               <Button
                 onClick={dismissProfileEditor}
                 variant="ghost"
-                borderRadius="full"
                 fontWeight="500"
-                color={colors.textMuted}
-                _hover={{ bg: colors.bgHover }}
+                color="var(--nav-field-fg)"
+                _hover={{ bg: "var(--nav-field-bg)" }}
               >
                 Cancel
               </Button>

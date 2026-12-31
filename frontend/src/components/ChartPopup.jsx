@@ -27,9 +27,11 @@ const ChartPopup = forwardRef(({ title, subtitle, ...positionProps }, ref) => {
       <Text fontSize="xs" fontWeight="semibold" noOfLines={2}>
         {title}
       </Text>
-      <Text fontSize="xs" color={colors.textMuted} mt={0.5}>
-        {subtitle}
-      </Text>
+      {subtitle ? (
+        <Text fontSize="xs" color={colors.textMuted} mt={0.5}>
+          {subtitle}
+        </Text>
+      ) : null}
     </Box>
   );
 });

@@ -169,7 +169,7 @@ const ContinueWorkoutModal = ({
   return (
     <Modal isOpen={isOpen} onClose={onClose} size="xl">
       <ModalOverlay />
-      <ModalContent bg={colors.bgCard}>
+      <ModalContent>
         <ModalHeader>
           <VStack align="start" spacing={2}>
             <Text fontSize="lg" fontWeight="bold">

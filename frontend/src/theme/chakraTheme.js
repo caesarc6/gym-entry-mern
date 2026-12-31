@@ -7,6 +7,23 @@ import {
 const sansFont =
   'var(--font-sans, "Instagram Sans", "Inter Variable", Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif)';
 
+/** Desktop navbar search field chrome. Outline variants set bg:inherit, so this has to live on the variant. */
+const navFieldChrome = {
+  borderRadius: "var(--nav-field-radius)",
+  bg: "var(--nav-field-bg)",
+  color: "var(--nav-field-fg)",
+  borderColor: "var(--glass-border-soft)",
+  fontWeight: "500",
+  letterSpacing: "var(--tracking-tight)",
+  _placeholder: { color: "hsl(var(--workout-text-muted))" },
+  _hover: { borderColor: "var(--glass-border-soft)", bg: "var(--nav-field-bg)" },
+  _focusVisible: {
+    borderColor: "hsl(var(--workout-border-input))",
+    boxShadow: "none",
+    bg: "var(--nav-field-bg)",
+  },
+};
+
 const theme = extendTheme({
   fonts: {
     heading: sansFont,
@@ -217,6 +234,75 @@ const theme = extendTheme({
         variant: "solid",
       },
     },
+    Input: {
+      baseStyle: {
+        field: navFieldChrome,
+      },
+      variants: {
+        outline: { field: navFieldChrome },
+        filled: { field: navFieldChrome },
+        flushed: { field: navFieldChrome },
+      },
+      defaultProps: {
+        focusBorderColor: "transparent",
+      },
+    },
+    Textarea: {
+      baseStyle: navFieldChrome,
+      variants: {
+        outline: navFieldChrome,
+        filled: navFieldChrome,
+        flushed: navFieldChrome,
+      },
+    },
+    Select: {
+      baseStyle: {
+        field: navFieldChrome,
+      },
+      variants: {
+        outline: { field: navFieldChrome },
+        filled: { field: navFieldChrome },
+        flushed: { field: navFieldChrome },
+      },
+      defaultProps: {
+        focusBorderColor: "transparent",
+      },
+    },
+    Button: {
+      baseStyle: {
+        borderRadius: "var(--radius-continuous)",
+        fontWeight: "500",
+        letterSpacing: "var(--tracking-tight)",
+      },
+    },
+    Menu: {
+      baseStyle: {
+        list: {
+          borderRadius: "var(--radius-continuous)",
+          border: "1px solid var(--glass-border-soft)",
+          bg: "var(--glass-fill-strong)",
+          boxShadow: "var(--glass-highlight), var(--glass-shadow)",
+          backdropFilter: "blur(var(--glass-blur)) saturate(1.35)",
+          WebkitBackdropFilter: "blur(var(--glass-blur)) saturate(1.35)",
+          py: 2,
+          px: 1,
+        },
+        item: {
+          fontSize: "xs",
+          fontWeight: "500",
+          borderRadius: "md",
+          mx: 1,
+          px: 2,
+          py: 1.5,
+          _hover: { bg: "blackAlpha.50" },
+          _focus: { bg: "blackAlpha.50" },
+          _dark: {
+            _hover: { bg: "whiteAlpha.100" },
+            _focus: { bg: "whiteAlpha.100" },
+          },
+        },
+      },
+    },
     Modal: {
       baseStyle: {
         overlay: {
@@ -225,12 +311,12 @@ const theme = extendTheme({
           WebkitBackdropFilter: "blur(var(--overlay-blur)) saturate(1.2)",
         },
         dialog: {
-          borderRadius: "2xl",
+          borderRadius: "var(--radius-continuous)",
           border: "1px solid var(--glass-border-soft)",
-          bg: "color-mix(in srgb, hsl(var(--workout-card)) 88%, transparent)",
-          boxShadow: "var(--glass-highlight-soft), var(--shadow-float)",
-          backdropFilter: "blur(var(--blur-lg)) saturate(1.25)",
-          WebkitBackdropFilter: "blur(var(--blur-lg)) saturate(1.25)",
+          bg: "color-mix(in srgb, hsl(var(--card)) 82%, var(--glass-fill-strong))",
+          boxShadow: "var(--glass-highlight), var(--glass-shadow)",
+          backdropFilter: "blur(var(--glass-blur)) saturate(1.35)",
+          WebkitBackdropFilter: "blur(var(--glass-blur)) saturate(1.35)",
           maxH: { base: "80vh", md: "85vh" },
           my: { base: 4, md: 10 },
           mx: { base: 4, md: 0 },
@@ -240,7 +326,7 @@ const theme = extendTheme({
           fontWeight: "500",
           fontSize: "lg",
           letterSpacing: "var(--tracking-tight)",
-          color: "hsl(var(--workout-text-primary))",
+          color: "var(--nav-field-fg)",
           py: { base: 4, md: 5 },
           px: { base: 5, md: 6 },
         },

@@ -9,30 +9,12 @@ import {
 import { motion, useReducedMotion } from "framer-motion";
 
 import { Card } from "./ui/card";
-import {
-  landingDarkPill,
-  landingEyebrowClassName,
-  landingHeadingClassName,
-} from "../lib/homeLandingDarkTheme";
-import { cn } from "../lib/utils";
+import { IconPill, ProgressRings, TickBars } from "./landingGraphics";
 
 const fadeUp = {
   hidden: { opacity: 0, y: 22 },
   visible: { opacity: 1, y: 0 },
 };
-
-const pillClass = cn(
-  "relative flex h-8 items-center rounded-full border border-border bg-muted px-3 shadow-soft ring-0",
-  landingDarkPill,
-);
-
-function IconPill({ children, className }) {
-  return (
-    <div className={cn(pillClass, className)}>
-      <span className="text-foreground [&_svg]:size-3.5">{children}</span>
-    </div>
-  );
-}
 
 function Reveal({ children, className, delay = 0 }) {
   const reduceMotion = useReducedMotion();
@@ -63,24 +45,21 @@ const featureCardClass =
 export function HomeLandingFeatures() {
   return (
     <section
-      className="w-full bg-transparent py-10 sm:py-12"
+      className="w-full bg-transparent py-16 sm:py-20"
       aria-labelledby="landing-features-heading"
     >
       <div className="mx-auto max-w-5xl px-4 sm:px-6">
         <Reveal className="mx-auto max-w-2xl text-center sm:text-left">
-          <p className={landingEyebrowClassName}>
+          <p className="text-sm font-medium uppercase tracking-wide text-muted-foreground">
             What you get
           </p>
           <h2
             id="landing-features-heading"
-            className={cn(
-              "mt-3 text-balance text-2xl sm:text-3xl",
-              landingHeadingClassName,
-            )}
+            className="mt-3 text-balance font-serif text-3xl font-medium tracking-tight text-foreground sm:text-4xl"
           >
             Built for how you actually train
           </h2>
-          <p className="mt-3 text-balance text-sm leading-relaxed tracking-eg text-muted-foreground sm:text-base">
+          <p className="mt-4 text-balance text-muted-foreground">
             Workout logging, trends, and a social feed—without app overload.
           </p>
         </Reveal>
@@ -89,10 +68,10 @@ export function HomeLandingFeatures() {
           <Reveal className="h-full" delay={0.08}>
             <Card variant="mixed" className={featureCardClass}>
               <div className="space-y-2">
-                <h3 className="font-medium tracking-eg text-foreground">
+                <h3 className="font-medium text-foreground">
                   One flow for training
                 </h3>
-                <p className="text-sm leading-relaxed tracking-eg text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Workouts, feed, and plans stay connected in one flow.
                 </p>
               </div>
@@ -134,47 +113,26 @@ export function HomeLandingFeatures() {
           <Reveal className="h-full" delay={0.18}>
             <Card variant="mixed" className={featureCardClass}>
               <div className="space-y-2">
-                <h3 className="font-medium tracking-eg text-foreground">
+                <h3 className="font-medium text-foreground">
                   Progress you can feel
                 </h3>
-                <p className="text-sm leading-relaxed tracking-eg text-muted-foreground">
+                <p className="text-sm text-muted-foreground">
                   Trends and volume come together as you log.
                 </p>
               </div>
-              <div aria-hidden className="relative h-44 translate-y-6">
-                <div className="bg-foreground/15 absolute inset-0 mx-auto w-px" />
-                <div className="border-border/70 absolute -inset-x-16 top-6 aspect-square rounded-full border" />
-                <div className="border-primary/50 absolute -inset-x-16 top-6 aspect-square rounded-full border bg-primary/5" />
-                <div className="border-border/70 absolute -inset-x-8 top-24 aspect-square rounded-full border" />
-                <div className="absolute -inset-x-8 top-24 aspect-square rounded-full border border-lime-500/60" />
-              </div>
+              <ProgressRings className="translate-y-6" />
             </Card>
           </Reveal>
 
           <Reveal className="h-full" delay={0.28}>
             <Card variant="mixed" className={featureCardClass}>
               <div className="space-y-2">
-                <h3 className="font-medium tracking-eg text-foreground">Simple by design</h3>
-                <p className="text-sm leading-relaxed tracking-eg text-muted-foreground">
+                <h3 className="font-medium text-foreground">Simple by design</h3>
+                <p className="text-sm text-muted-foreground">
                   Fewer menus, faster logging—built for the gym floor.
                 </p>
               </div>
-              <div
-                aria-hidden
-                className="flex h-44 justify-between pb-6 pt-12"
-              >
-                {Array.from({ length: 28 }, (_, i) => (
-                  <div
-                    key={i}
-                    className={cn(
-                      "h-full w-px shrink-0",
-                      [4, 9, 14, 19, 24].includes(i)
-                        ? "!bg-primary"
-                        : "bg-foreground/15",
-                    )}
-                  />
-                ))}
-              </div>
+              <TickBars />
             </Card>
           </Reveal>
         </div>

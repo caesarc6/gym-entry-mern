@@ -28,12 +28,7 @@ import { useCustomToast } from "../hooks/useCustomToast";
 import { useThemeColors } from "../hooks/useThemeColors";
 import { getCurrentAuthUser } from "../utils/auth";
 import ProfileAvatar from "../components/ProfileAvatar";
-
-const defaultBgUrl = new URL("../assets/defaultBg.jpg", import.meta.url).href;
-const defaultBgNightUrl = new URL(
-  "../assets/defaultBgNight.jpg",
-  import.meta.url
-).href;
+import { defaultPostImageUrl } from "../utils/defaultPostImage";
 
 const SharedWorkoutPage = () => {
   const { shareToken } = useParams();
@@ -48,8 +43,7 @@ const SharedWorkoutPage = () => {
   const toast = useCustomToast();
   const navigate = useNavigate();
   const colors = useThemeColors();
-  const bgColorMode =
-    colors.currentTheme === "light" ? defaultBgUrl : defaultBgNightUrl;
+  const bgColorMode = defaultPostImageUrl(colors.currentTheme);
 
   const {
     isOpen: isSignInModalOpen,

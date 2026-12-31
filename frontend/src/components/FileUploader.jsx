@@ -77,7 +77,7 @@ const EasyCropper = lazy(() => import("./EasyCropper"));
 const preloadEasyCropper = () => import("./EasyCropper");
 
 const subtleTriggerClassName =
-  "inline-flex w-full items-center justify-center gap-2 rounded-lg border border-border/80 bg-muted/40 px-3 py-3 text-sm text-muted-foreground transition-colors hover:border-foreground/25 hover:bg-muted/60 hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50 dark:border-foreground/20 dark:bg-foreground/[0.04] dark:hover:bg-foreground/[0.07]";
+  "inline-flex w-full items-center justify-center gap-2 rounded-continuous border border-[color:var(--glass-border-soft)] bg-[color:var(--glass-fill-strong)] px-3 py-3 text-sm text-foreground shadow-glass backdrop-blur-glass transition-colors hover:bg-[color:var(--nav-field-bg)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/30 disabled:pointer-events-none disabled:opacity-50";
 
 const CROP_MIN_ZOOM = 1;
 const CROP_MAX_ZOOM = 3;

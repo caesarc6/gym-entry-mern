@@ -135,7 +135,7 @@ const SessionBarChart = ({ buckets, selectedKey, onSelect }) => {
       ref={chartRef}
       className="progress-bar-chart"
       position="relative"
-      mt={12}
+      mt={6}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={(event) => endPointer(event, true)}

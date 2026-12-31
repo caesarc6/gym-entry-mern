@@ -16,6 +16,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import ThemeSelector from "@/components/ThemeSelector";
+import ProfileAvatar from "@/components/ProfileAvatar";
 import { HEADER_ICON_STROKE } from "@/constants/headerIconStroke.js";
 import { cn } from "@/lib/utils";
 
@@ -49,6 +50,8 @@ export function heroNavMenuChrome(appTheme: string) {
 
 export type HeroDesktopUserDropdownProps = {
   userName: string;
+  userPicture?: string;
+  displayName?: string;
   /** Resolved app palette (`useThemeColors().currentTheme`); drives drawer-matched chrome. */
   appTheme: string;
   hasTrainerDashboardAccess: boolean;
@@ -58,6 +61,8 @@ export type HeroDesktopUserDropdownProps = {
 
 export function HeroDesktopUserDropdown({
   userName,
+  userPicture,
+  displayName,
   appTheme,
   hasTrainerDashboardAccess,
   onSignOut,
@@ -87,6 +92,11 @@ export function HeroDesktopUserDropdown({
               : "text-zinc-100 hover:bg-white/10",
           )}
         >
+          <ProfileAvatar
+            name={displayName || userName}
+            src={userPicture || undefined}
+            boxSize="22px"
+          />
           <span
             className={cn(
               MENU_ROW_TEXT,
@@ -115,14 +125,29 @@ export function HeroDesktopUserDropdown({
         align="center"
         sideOffset={6}
       >
-        <span
-          className={cn(
-            "block text-sm font-medium uppercase tracking-[0.2em]",
-            sectionLabel,
-          )}
+        <Link
+          to="/profile"
+          className="flex items-center gap-3 rounded-md px-1 py-0.5 outline-none"
         >
-          Account
-        </span>
+          <ProfileAvatar
+            name={displayName || userName}
+            src={userPicture || undefined}
+            boxSize="36px"
+          />
+          <span className="min-w-0">
+            <span className="block truncate text-sm font-medium text-foreground">
+              {displayName || userName}
+            </span>
+            <span
+              className={cn(
+                "block truncate text-xs font-medium",
+                sectionLabel,
+              )}
+            >
+              @{userName}
+            </span>
+          </span>
+        </Link>
 
         <div className="flex flex-col gap-3">
           <DropdownMenuItem

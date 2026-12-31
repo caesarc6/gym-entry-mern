@@ -607,8 +607,8 @@ const SettingsPage = () => {
                 </Box>
               {isUserDataLoading ? (
                 <VStack align="stretch" spacing={3} minW={{ md: "220px" }}>
-                  <Skeleton height="42px" borderRadius="full" />
-                  <Skeleton height="42px" borderRadius="full" />
+                  <Skeleton height="42px" borderRadius="var(--radius-continuous)" />
+                  <Skeleton height="42px" borderRadius="var(--radius-continuous)" />
                 </VStack>
               ) : profileLoadError ? (
                 <Text fontSize="sm" color="red.400" maxW={{ md: "260px" }}>
@@ -620,7 +620,7 @@ const SettingsPage = () => {
                     variant="outline"
                     color={colors.textPrimary}
                     borderColor={colors.borderColor}
-                    borderRadius="full"
+                    borderRadius="var(--radius-continuous)"
                     fontWeight="500"
                     _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
                     onClick={onProfileOpen}
@@ -632,7 +632,7 @@ const SettingsPage = () => {
                     variant="outline"
                     color={colors.textPrimary}
                     borderColor={colors.borderColor}
-                    borderRadius="full"
+                    borderRadius="var(--radius-continuous)"
                     fontWeight="500"
                     _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
                   >
@@ -663,7 +663,7 @@ const SettingsPage = () => {
                   variant="outline"
                   color={colors.textPrimary}
                   borderColor={colors.borderColor}
-                  borderRadius="full"
+                  borderRadius="var(--radius-continuous)"
                   fontWeight="500"
                   minW={{ md: "220px" }}
                   _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
@@ -686,7 +686,7 @@ const SettingsPage = () => {
                 <Badge
                   colorScheme={themeValue === "system" ? "purple" : "gray"}
                   variant="subtle"
-                  borderRadius="full"
+                  borderRadius="var(--radius-continuous)"
                   px={3}
                   py={1}
                 >
@@ -728,7 +728,7 @@ const SettingsPage = () => {
                   bg={colors.bgCard}
                   border="1px solid"
                   borderColor={colors.borderColorInput}
-                  borderRadius="full"
+                  borderRadius="var(--radius-continuous)"
                   boxShadow="var(--shadow-raised)"
                   transform={
                     themeThumbWidth
@@ -761,7 +761,7 @@ const SettingsPage = () => {
                       zIndex={1}
                       px={{ base: 2, md: 4 }}
                       py={3.5}
-                      borderRadius="full"
+                      borderRadius="var(--radius-continuous)"
                       textAlign="center"
                       cursor="pointer"
                       color={isSelected ? colors.textPrimary : colors.textMuted}
@@ -807,7 +807,7 @@ const SettingsPage = () => {
                   minW={{ md: "220px" }}
                   colorScheme="red"
                   variant="outline"
-                  borderRadius="full"
+                  borderRadius="var(--radius-continuous)"
                   borderColor="red.300"
                   onClick={handleSignOut}
                   isLoading={isSigningOut}
@@ -844,7 +844,7 @@ const SettingsPage = () => {
                   type="button"
                   minW={{ md: "220px" }}
                   colorScheme="red"
-                  borderRadius="full"
+                  borderRadius="var(--radius-continuous)"
                   onClick={openDeleteConfirm}
                 >
                   Delete account
@@ -862,7 +862,7 @@ const SettingsPage = () => {
         isCentered
       >
         <ModalOverlay />
-        <ModalContent bg={colors.bgCard}>
+        <ModalContent>
           <ModalHeader color={colors.textPrimary}>Delete account</ModalHeader>
           <ModalCloseButton isDisabled={isDeletingAccount} />
           <ModalBody>
@@ -898,12 +898,12 @@ const SettingsPage = () => {
       <Modal isOpen={isBackgroundOpen} onClose={onBackgroundClose}>
         <form onSubmit={handleBackgroundSubmit}>
           <ModalOverlay />
-          <ModalContent bg={colors.bgCard}>
-            <ModalHeader color={colors.textPrimary} bg={colors.bgCard}>
+          <ModalContent>
+            <ModalHeader color={colors.textPrimary}>
               Update Background
             </ModalHeader>
             <ModalCloseButton color={colors.textMuted} />
-            <ModalBody bg={colors.bgCard}>
+            <ModalBody>
               <VStack spacing={4}>
                 <Box
                   w="full"
@@ -928,11 +928,11 @@ const SettingsPage = () => {
                 />
               </VStack>
             </ModalBody>
-            <ModalFooter bg={colors.bgCard} gap={3}>
+            <ModalFooter gap={3}>
               <Button
                 type="submit"
                 variant="outline"
-                borderRadius="full"
+                borderRadius="var(--radius-continuous)"
                 fontWeight="500"
                 color={colors.textPrimary}
                 borderColor={colors.borderColor}
@@ -946,7 +946,7 @@ const SettingsPage = () => {
               <Button
                 onClick={onBackgroundClose}
                 variant="ghost"
-                borderRadius="full"
+                borderRadius="var(--radius-continuous)"
                 fontWeight="500"
                 color={colors.textMuted}
                 _hover={{ bg: colors.bgHover }}
@@ -962,12 +962,12 @@ const SettingsPage = () => {
       <Modal isOpen={isProfileOpen} onClose={dismissProfileEditor}>
         <form onSubmit={handleProfileSubmit}>
           <ModalOverlay />
-          <ModalContent bg={colors.bgCard}>
-            <ModalHeader color={colors.textPrimary} bg={colors.bgCard}>
+          <ModalContent>
+            <ModalHeader color={colors.textPrimary}>
               Update Profile
             </ModalHeader>
             <ModalCloseButton color={colors.textMuted} />
-            <ModalBody bg={colors.bgCard}>
+            <ModalBody>
               <VStack spacing={4}>
                 <ProfileAvatar
                   name={userProfile.name || userProfile.username}
@@ -990,9 +990,6 @@ const SettingsPage = () => {
                     setUserProfile((prev) => ({ ...prev, name: e.target.value }))
                   }
                   placeholder="Name"
-                  color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
-                  borderRadius="full"
                   _placeholder={{ color: colors.textMuted }}
                 />
                 <Input
@@ -1006,9 +1003,6 @@ const SettingsPage = () => {
                     }))
                   }
                   placeholder="Username"
-                  color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
-                  borderRadius="full"
                   _placeholder={{ color: colors.textMuted }}
                 />
                 <Text fontSize="xs" color={colors.textMuted} textAlign="center">
@@ -1022,9 +1016,6 @@ const SettingsPage = () => {
                     setUserProfile((prev) => ({ ...prev, goal: e.target.value }))
                   }
                   placeholder="Fitness Goal"
-                  color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
-                  borderRadius="full"
                   _placeholder={{ color: colors.textMuted }}
                 />
                 <Textarea
@@ -1034,9 +1025,6 @@ const SettingsPage = () => {
                     setUserProfile((prev) => ({ ...prev, bio: e.target.value }))
                   }
                   placeholder="Bio"
-                  color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
-                  borderRadius="2xl"
                   _placeholder={{ color: colors.textMuted }}
                 />
                 <Input
@@ -1050,22 +1038,19 @@ const SettingsPage = () => {
                     }))
                   }
                   placeholder="Gym Name"
-                  color={colors.textPrimary}
-                  borderColor={colors.borderColorInput}
-                  borderRadius="full"
                   _placeholder={{ color: colors.textMuted }}
                 />
               </VStack>
             </ModalBody>
-            <ModalFooter bg={colors.bgCard} gap={3}>
+            <ModalFooter gap={3}>
               <Button
                 type="submit"
                 variant="outline"
-                borderRadius="full"
                 fontWeight="500"
-                color={colors.textPrimary}
-                borderColor={colors.borderColor}
-                _hover={{ bg: colors.bgHover, borderColor: colors.borderColorInput }}
+                bg="var(--nav-field-bg)"
+                color="var(--nav-field-fg)"
+                borderColor="transparent"
+                _hover={{ bg: colors.bgHover }}
                 isLoading={isSavingProfile}
                 spinner={<ButtonLoadingSpinner />}
                 loadingText="Saving…"
@@ -1075,10 +1060,9 @@ const SettingsPage = () => {
               <Button
                 onClick={dismissProfileEditor}
                 variant="ghost"
-                borderRadius="full"
                 fontWeight="500"
-                color={colors.textMuted}
-                _hover={{ bg: colors.bgHover }}
+                color="var(--nav-field-fg)"
+                _hover={{ bg: "var(--nav-field-bg)" }}
               >
                 Cancel
               </Button>

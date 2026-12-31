@@ -14,7 +14,9 @@ import {
   InputLeftElement,
   InputRightElement,
 } from "@chakra-ui/react";
-import { FiArrowLeft, FiSearch, FiTrendingUp, FiX } from "react-icons/fi";
+import { FiArrowLeft, FiSearch, FiX } from "react-icons/fi";
+import { Activity, BarChart3, Dumbbell, TrendingUp } from "lucide-react";
+import { IconPill, ProgressRings } from "../components/landingGraphics";
 import { Haptics, ImpactStyle } from "@capacitor/haptics";
 import { isCapacitorNative } from "../utils/isNativePlatform";
 import { LoadingIndicator } from "../components/loading";
@@ -107,33 +109,6 @@ const buildLiftLookup = (personalRecords, exercises) => {
   return [...byName.values()];
 };
 
-const buildWorkoutLookup = (workouts) => {
-  const byTitle = new Map();
-  (workouts || []).forEach((workout) => {
-    const title = String(workout?.title || "").trim();
-    const entryId = workout?.entryId ? String(workout.entryId) : "";
-    if (!title || !entryId) return;
-    const name = displayName(title);
-    const key = name.toLowerCase();
-    const time = new Date(workout.workoutDate).getTime() || 0;
-    const current = byTitle.get(key);
-    if (!current) {
-      byTitle.set(key, { key, name, title, entryId, latestDate: time, count: 1 });
-      return;
-    }
-    current.count += 1;
-    if (time > current.latestDate) {
-      Object.assign(current, { title, entryId, latestDate: time });
-    }
-  });
-  return [...byTitle.values()];
-};
-
-const workoutMatchesQuery = (workout, query) => {
-  const haystack = `${workout.name} ${workout.title}`.toLowerCase();
-  return query.split(/\s+/).every((token) => haystack.includes(token));
-};
-
 const formatRecentDate = (time) => {
   if (!time) return "";
   const date = new Date(time);
@@ -167,8 +142,6 @@ const AnalyticsPage = () => {
   const [analytics, setAnalytics] = useState(null);
   const [analyticsError, setAnalyticsError] = useState(false);
   const [personalRecords, setPersonalRecords] = useState(null);
-  const [workouts, setWorkouts] = useState(null);
-  const [workoutsLoading, setWorkoutsLoading] = useState(false);
   const [liftQuery, setLiftQuery] = useState("");
   const [loading, setLoading] = useState(true);
   const [timeframe, setTimeframe] = useState("30d");
@@ -184,7 +157,6 @@ const AnalyticsPage = () => {
   const activeUidRef = useRef(null);
   const analyticsRequestRef = useRef(0);
   const progressRequestRef = useRef(0);
-  const workoutsRequestRef = useRef(null);
   const openingRef = useRef("");
   const overviewScrollRef = useRef(0);
 
@@ -210,14 +182,11 @@ const AnalyticsPage = () => {
 
   const clearProgressView = () => {
     analyticsRequestRef.current += 1;
-    workoutsRequestRef.current = null;
     setTimeframe("30d");
     setSelectedBar(null);
     setAnalytics(null);
     setAnalyticsError(false);
     setPersonalRecords(null);
-    setWorkouts(null);
-    setWorkoutsLoading(false);
     setLiftQuery("");
     setDetailEntry(null);
     closeExercise();
@@ -267,32 +236,6 @@ const AnalyticsPage = () => {
       setMergedAnalyticsCache({ uid, personalRecords: data });
     } catch {
       // Personal records are supplemental; keep analytics usable if unavailable.
-    }
-  };
-
-  const fetchWorkouts = async (uid, { fresh = false } = {}) => {
-    if (!uid) return;
-    if (workoutsRequestRef.current && !fresh) return;
-    const token = {};
-    workoutsRequestRef.current = token;
-    setWorkoutsLoading(true);
-    try {
-      const response = await apiClient.get(
-        API_ENDPOINTS.GET_WORKOUTS,
-        fresh ? FRESH_REQUEST : undefined,
-      );
-      if (workoutsRequestRef.current !== token || activeUidRef.current !== uid) {
-        return;
-      }
-      const data = Array.isArray(response.data) ? response.data : [];
-      setWorkouts(data);
-      setMergedAnalyticsCache({ uid, workouts: data });
-    } catch {
-      if (workoutsRequestRef.current === token) workoutsRequestRef.current = null;
-    } finally {
-      if (!workoutsRequestRef.current || workoutsRequestRef.current === token) {
-        setWorkoutsLoading(false);
-      }
     }
   };
 
@@ -360,10 +303,6 @@ const AnalyticsPage = () => {
         setTimeframe(cache.timeframe || "30d");
         setAnalytics(cache.analytics);
         setPersonalRecords(cache.personalRecords || null);
-        if (cache.workouts) {
-          setWorkouts(cache.workouts);
-          workoutsRequestRef.current = {};
-        }
         if (!cache.personalRecords) fetchPersonalRecords(user.uid);
         setLoading(false);
         return;
@@ -448,7 +387,6 @@ const AnalyticsPage = () => {
     if (!uid) return;
     fetchAnalytics(uid, timeframe, { fresh: true });
     fetchPersonalRecords(uid, { fresh: true });
-    if (workouts) fetchWorkouts(uid, { fresh: true });
     if (selectedExercise) {
       fetchExerciseProgress(selectedExercise, timeframe, { fresh: true });
     }
@@ -551,7 +489,6 @@ const AnalyticsPage = () => {
     () => buildLiftLookup(personalRecords, analytics?.exercises),
     [personalRecords, analytics],
   );
-  const workoutLookup = useMemo(() => buildWorkoutLookup(workouts), [workouts]);
   const liftSearch = liftQuery.trim().toLowerCase();
   const liftResults = useMemo(
     () =>
@@ -565,16 +502,6 @@ const AnalyticsPage = () => {
             .slice(0, SEARCH_RESULT_LIMIT)
         : [],
     [liftLookup, liftSearch],
-  );
-  const workoutResults = useMemo(
-    () =>
-      liftSearch
-        ? workoutLookup
-            .filter((workout) => workoutMatchesQuery(workout, liftSearch))
-            .sort((a, b) => b.latestDate - a.latestDate)
-            .slice(0, SEARCH_RESULT_LIMIT)
-        : [],
-    [workoutLookup, liftSearch],
   );
   const sessions = collectSessions(analytics?.exercises);
   const sessionBuckets = buildSessionBuckets(timeframe, sessions);
@@ -601,6 +528,29 @@ const AnalyticsPage = () => {
     px: 0,
     transition: "opacity 0.15s ease",
     _active: { opacity: 0.55 },
+  };
+
+  const progressCardProps = {
+    position: "relative",
+    overflow: "hidden",
+    borderRadius: "var(--radius-continuous)",
+    border: "1px solid",
+    borderColor: colors.borderColor,
+    bg: colors.bgCard,
+    boxShadow: "var(--shadow-soft)",
+    px: { base: 4, md: 5 },
+    py: { base: 4, md: 5 },
+  };
+
+  const liftTileProps = {
+    ...rowButtonProps,
+    px: 3,
+    py: 3,
+    borderRadius: "var(--radius-continuous)",
+    border: "1px solid",
+    borderColor: colors.borderColor,
+    bg: colors.bgMuted,
+    _hover: { bg: colors.bgHover },
   };
 
   const timeframeChips = (
@@ -709,7 +659,7 @@ const AnalyticsPage = () => {
           mb={6}
           color={mutedText}
           fontWeight="500"
-          borderRadius="full"
+          borderRadius="var(--radius-continuous)"
           _hover={{ bg: colors.bgMuted, color: cardText }}
           aria-label="Back to Progress"
           onClick={backToOverview}
@@ -766,7 +716,7 @@ const AnalyticsPage = () => {
             variant="outline"
             color={colors.textPrimary}
             borderColor={colors.borderColor}
-            borderRadius="full"
+            borderRadius="var(--radius-continuous)"
             fontWeight="500"
             h="48px"
             px={8}
@@ -835,10 +785,8 @@ const AnalyticsPage = () => {
           </InputLeftElement>
           <Input
             value={liftQuery}
-            onFocus={() => fetchWorkouts(activeUidRef.current)}
             onChange={(event) => {
               setLiftQuery(event.target.value);
-              fetchWorkouts(activeUidRef.current);
             }}
             onKeyDown={(event) => {
               if (event.key === "Escape") setLiftQuery("");
@@ -846,15 +794,15 @@ const AnalyticsPage = () => {
                 openExercise(liftResults[0].sourceName);
               }
             }}
-            placeholder="Search an exercise or workout"
-            aria-label="Search an exercise or workout"
+            placeholder="Search an exercise"
+            aria-label="Search an exercise"
             variant="unstyled"
             h="44px"
             pl="44px"
             pr={liftQuery ? "44px" : 4}
-            bg={colors.bgMuted}
-            color={cardText}
-            borderRadius="full"
+            bg="var(--nav-field-bg)"
+            color="var(--nav-field-fg)"
+            borderRadius="var(--nav-field-radius)"
             _placeholder={{ color: mutedText }}
           />
           {liftQuery ? (
@@ -895,57 +843,40 @@ const AnalyticsPage = () => {
                 </Text>
               </Box>
             ))}
-            {workoutResults.length > 0 ? resultGroupLabel("Workouts") : null}
-            {workoutResults.map((workout) => (
-              <Box
-                key={workout.key}
-                {...rowButtonProps}
-                display="block"
-                opacity={openingEntryId === workout.entryId ? 0.6 : 1}
-                onClick={() => openPost(workout.entryId)}
-              >
-                <Text fontWeight="500" noOfLines={1}>
-                  {workout.name}
-                </Text>
-                <Text mt={1} fontSize="sm" color={mutedText}>
-                  {[
-                    workout.count === 1 ? "1 session" : `${workout.count} sessions`,
-                    formatRecentDate(workout.latestDate)
-                      ? `Latest ${formatRecentDate(workout.latestDate)}`
-                      : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </Text>
-              </Box>
-            ))}
-            {liftResults.length === 0 && workoutResults.length === 0 ? (
-              workoutsLoading ? (
-                <Box py={4} color={cardText}>
-                  <LoadingIndicator variant="compact" />
-                </Box>
-              ) : (
-                <Text py={4} fontSize="sm" color={mutedText}>
-                  No exercises or workouts named that.
-                </Text>
-              )
+            {liftResults.length === 0 ? (
+              <Text py={4} fontSize="sm" color={mutedText}>
+                No exercises named that.
+              </Text>
             ) : null}
           </Box>
         ) : null}
       </Box>
 
       {!liftSearch ? (
-        <Box>
-          {timeframeChips}
+        <Box {...progressCardProps}>
+          <HStack spacing={3} mb={4} position="relative">
+            <IconPill>
+              <BarChart3 strokeWidth={1.75} />
+            </IconPill>
+            <Box>
+              <Text fontSize="sm" fontWeight="500" color={cardText}>
+                Sessions over time
+              </Text>
+              <Text fontSize="sm" color={mutedText}>
+                Tap a bar to read that stretch.
+              </Text>
+            </Box>
+          </HStack>
+          <Box position="relative">{timeframeChips}</Box>
           {analyticsError ? (
-            <HStack mt={4} justify="space-between" role="alert">
+            <HStack mt={4} justify="space-between" role="alert" position="relative">
               <Text fontSize="sm" color={mutedText}>
                 Couldn&apos;t refresh progress.
               </Text>
               <Button
                 size="sm"
                 variant="ghost"
-                borderRadius="full"
+                borderRadius="var(--radius-continuous)"
                 color={cardText}
                 onClick={() =>
                   fetchAnalytics(activeUidRef.current, timeframe, { fresh: true })
@@ -955,59 +886,82 @@ const AnalyticsPage = () => {
               </Button>
             </HStack>
           ) : null}
-          <SessionBarChart
-            key={timeframe}
-            buckets={sessionBuckets}
-            selectedKey={selectedBar}
-            onSelect={(key) => {
-              if (key) lightTick();
-              setSelectedBar(key);
-            }}
-          />
+          <Box position="relative" overflow="hidden" mt={2}>
+            <Box
+              position="absolute"
+              inset={0}
+              opacity={0.38}
+              pointerEvents="none"
+              aria-hidden
+            >
+              <ProgressRings className="absolute inset-x-0 -bottom-6 h-36" />
+            </Box>
+            <Box position="relative">
+              <SessionBarChart
+                key={timeframe}
+                buckets={sessionBuckets}
+                selectedKey={selectedBar}
+                onSelect={(key) => {
+                  if (key) lightTick();
+                  setSelectedBar(key);
+                }}
+              />
+            </Box>
+          </Box>
         </Box>
       ) : null}
 
       {!liftSearch && improvedLifts.length > 0 && (
-        <Box>
-          <Heading
-            as="h2"
-            display="flex"
-            alignItems="center"
-            gap={2}
-            fontSize="xs"
-            fontWeight="600"
-            letterSpacing="0.18em"
-            lineHeight="1.5"
-            textTransform="uppercase"
-            color="hsl(var(--progress-improved))"
-          >
-            <FiTrendingUp size={14} aria-hidden />
-            Improved
-          </Heading>
-          <Text fontSize="sm" color={colors.textMuted} mt={2} mb={2} lineHeight="1.7">
-            Lifts that went up {periodPhrase}.
-          </Text>
-          {improvedLifts.map((gain) => (
-            <HStack
-              key={gain.name}
-              {...rowButtonProps}
-              justify="space-between"
-              align="center"
-              onClick={() => {
-                const match = exercisesByName.find(
-                  (stats) => nameKeyOf(stats.name) === nameKeyOf(gain.name),
-                );
-                openExercise(match?.sourceName || gain.name);
-              }}
-            >
-              <Text fontWeight="500" noOfLines={1} pr={3}>
-                {gain.name}
+        <Box {...progressCardProps}>
+          <HStack spacing={3} mb={3}>
+            <IconPill>
+              <TrendingUp strokeWidth={1.75} />
+            </IconPill>
+            <Box>
+              <Heading
+                as="h2"
+                fontSize="xs"
+                fontWeight="600"
+                letterSpacing="0.18em"
+                lineHeight="1.5"
+                textTransform="uppercase"
+                color="hsl(var(--progress-improved))"
+              >
+                Improved
+              </Heading>
+              <Text fontSize="sm" color={colors.textMuted} mt={1} lineHeight="1.7">
+                Lifts that went up {periodPhrase}.
               </Text>
-              <Text color={mutedText} whiteSpace="nowrap">
-                {gain.to}
-              </Text>
-            </HStack>
-          ))}
+            </Box>
+          </HStack>
+          <VStack align="stretch" spacing={2}>
+            {improvedLifts.map((gain) => (
+              <HStack
+                key={gain.name}
+                {...liftTileProps}
+                justify="space-between"
+                align="center"
+                onClick={() => {
+                  const match = exercisesByName.find(
+                    (stats) => nameKeyOf(stats.name) === nameKeyOf(gain.name),
+                  );
+                  openExercise(match?.sourceName || gain.name);
+                }}
+              >
+                <HStack spacing={3} minW={0}>
+                  <IconPill>
+                    <Activity strokeWidth={1.75} />
+                  </IconPill>
+                  <Text fontWeight="500" noOfLines={1}>
+                    {gain.name}
+                  </Text>
+                </HStack>
+                <Text color={mutedText} whiteSpace="nowrap">
+                  {gain.to}
+                </Text>
+              </HStack>
+            ))}
+          </VStack>
         </Box>
       )}
 
@@ -1018,7 +972,7 @@ const AnalyticsPage = () => {
           variant="outline"
           color={colors.textPrimary}
           borderColor={colors.borderColor}
-          borderRadius="full"
+          borderRadius="var(--radius-continuous)"
           fontWeight="500"
           w="full"
           h="48px"
@@ -1029,36 +983,46 @@ const AnalyticsPage = () => {
       )}
 
       {!liftSearch && bestLifts.length > 0 && (
-        <Box>
-          <Heading size="sm" color={colors.textPrimary} fontWeight="500">
-            Strongest
-          </Heading>
-          <Text fontSize="sm" color={colors.textMuted} mt={2} mb={2} lineHeight="1.7">
-            The heaviest weight on each lift.
-          </Text>
-          {visibleBests.map((stats) => (
-            <HStack
-              key={stats.sourceName}
-              {...rowButtonProps}
-              justify="space-between"
-              align="center"
-              onClick={() => openExercise(stats.sourceName)}
-            >
-              <Text fontWeight="500" noOfLines={1} pr={3}>
-                {stats.name}
+        <Box {...progressCardProps}>
+          <HStack spacing={3} mb={3}>
+            <IconPill>
+              <Dumbbell strokeWidth={1.75} />
+            </IconPill>
+            <Box>
+              <Heading size="sm" color={colors.textPrimary} fontWeight="500">
+                Strongest
+              </Heading>
+              <Text fontSize="sm" color={colors.textMuted} mt={1} lineHeight="1.7">
+                The heaviest weight on each lift.
               </Text>
-              <Text color={mutedText} whiteSpace="nowrap">
-                {stats.maxWeight} lbs
-              </Text>
-            </HStack>
-          ))}
+            </Box>
+          </HStack>
+          <VStack align="stretch" spacing={2}>
+            {visibleBests.map((stats) => (
+              <HStack
+                key={stats.sourceName}
+                {...liftTileProps}
+                justify="space-between"
+                align="center"
+                onClick={() => openExercise(stats.sourceName)}
+              >
+                <Text fontWeight="500" noOfLines={1} pr={3}>
+                  {stats.name}
+                </Text>
+                <Text color={mutedText} whiteSpace="nowrap">
+                  {stats.maxWeight} lbs
+                </Text>
+              </HStack>
+            ))}
+          </VStack>
           {bestLifts.length > BEST_LIFTS_PREVIEW && (
             <Button
               variant="ghost"
               w="full"
               h="44px"
+              mt={2}
               mb={1}
-              borderRadius="full"
+              borderRadius="var(--radius-continuous)"
               color={mutedText}
               fontWeight="medium"
               _hover={{ bg: colors.bgMuted }}

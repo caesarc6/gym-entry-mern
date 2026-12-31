@@ -3,6 +3,7 @@ import {
   SimpleGrid,
   Text,
   VStack,
+  HStack,
   Box,
   Button,
   useColorModeValue,
@@ -19,6 +20,8 @@ import {
   useState,
 } from "react";
 import { Link } from "react-router-dom";
+import { Activity, BarChart3 } from "lucide-react";
+import { IconPill } from "../components/landingGraphics";
 import { useProductStore } from "../store/product";
 import { supabase } from "../supabase/supabase";
 import axios from "axios";
@@ -773,6 +776,14 @@ const HomePage = () => {
                   ) : null}
                   {entries.length === 0 && (
                     <VStack spacing={3} py={8} px={4}>
+                      <HStack spacing={3} aria-hidden>
+                        <IconPill>
+                          <Activity strokeWidth={1.75} />
+                        </IconPill>
+                        <IconPill>
+                          <BarChart3 strokeWidth={1.75} />
+                        </IconPill>
+                      </HStack>
                       <Text fontSize="lg" fontWeight="semibold">
                         No workouts yet
                       </Text>
@@ -787,7 +798,7 @@ const HomePage = () => {
                       <Button
                         as={Link}
                         to="/create"
-                        borderRadius="full"
+                        borderRadius="var(--radius-continuous)"
                         h="48px"
                         px={6}
                         mt={1}
@@ -803,24 +814,24 @@ const HomePage = () => {
           </Container>
         </>
       ) : isCapacitorNative ? (
-        <div className="landing-no-theme-chrome-fade landing-page bg-background text-foreground">
+        <div className="landing-no-theme-chrome-fade">
           {/* One composition guest preview — no dock, no marketing dump. */}
           <Suspense fallback={null}>
             <Hero appGuestMarketing />
           </Suspense>
-          <footer className="border-t border-border bg-background px-6 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))]">
-            <div className="mx-auto flex max-w-lg flex-col items-center justify-between gap-3 text-center text-xs tracking-eg text-muted-foreground sm:flex-row sm:text-left">
+          <footer className="border-t border-white/10 bg-[var(--hero-surface-light,#3a4552)] px-6 py-5 pb-[max(1.25rem,env(safe-area-inset-bottom))] dark:bg-[var(--hero-surface-dark,#121721)]">
+            <div className="mx-auto flex max-w-lg flex-col items-center justify-between gap-3 text-center text-xs text-zinc-300/90 sm:flex-row sm:text-left">
               <p>© 2026 Ethereal Gains</p>
               <div className="flex items-center gap-4">
                 <Link
                   to="/privacy-policy"
-                  className="font-medium text-foreground underline-offset-4 hover:underline"
+                  className="font-medium underline-offset-4 hover:text-white hover:underline"
                 >
                   Privacy
                 </Link>
                 <Link
                   to="/terms-of-service"
-                  className="font-medium text-foreground underline-offset-4 hover:underline"
+                  className="font-medium underline-offset-4 hover:text-white hover:underline"
                 >
                   Terms
                 </Link>
@@ -829,11 +840,11 @@ const HomePage = () => {
           </footer>
         </div>
       ) : (
-        <div className="landing-no-theme-chrome-fade landing-page bg-background text-foreground">
+        <div className="landing-no-theme-chrome-fade">
           <Suspense fallback={null}>
             <Hero />
           </Suspense>
-          {/* Same page canvas as Feed / Log / Settings. */}
+          {/* Same page canvas as Feed / Log / Settings — hero fades into this. */}
           <div className={cn("w-full min-w-0", landingMainCanvas)}>
             <Suspense fallback={null}>
               <ProductPreviewSection />
@@ -845,7 +856,7 @@ const HomePage = () => {
             </Container>
             <footer className="border-t border-border bg-background/80 py-6">
               <Container maxW="container.xl">
-                <div className="flex flex-col items-center justify-between gap-3 text-sm tracking-eg text-muted-foreground sm:flex-row">
+                <div className="flex flex-col items-center justify-between gap-3 text-sm text-muted-foreground sm:flex-row">
                   <p>Copyright 2026 Ethereal Gains. All rights reserved.</p>
                   <div className="flex items-center gap-4">
                     <Link

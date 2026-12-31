@@ -1,3 +1,5 @@
+import { isPlaceholderPostImage } from "./defaultPostImage.js";
+
 /** Local device backup while editing an already-saved workout post (Entry edit modal). */
 export const EDIT_ENTRY_DRAFT_VERSION = 2;
 
@@ -7,9 +9,6 @@ export const DRAFT_MAX_AGE_MS = 30 * 24 * 60 * 60 * 1000;
 const IDB_NAME = "gym-entry-edit-drafts";
 const IDB_STORE = "photos";
 const IDB_VERSION = 1;
-
-const LEGACY_DEFAULT_POST_IMAGE =
-  "https://coffective.com/wp-content/uploads/2018/06/default-featured-image.png.jpg";
 
 export function editEntryDraftKey(uid, entryId) {
   return `draft:editEntry:v1:${uid || "anon"}:${entryId}`;
@@ -24,15 +23,7 @@ const isInlineImage = (value) =>
 
 /** Treat empty / theme-default / legacy placeholder strings as “no photo”. */
 export function isEditDraftPlaceholderImage(imageUrl) {
-  if (!imageUrl || typeof imageUrl !== "string") return true;
-  if (imageUrl === LEGACY_DEFAULT_POST_IMAGE) return true;
-  if (
-    imageUrl.includes("data:image/svg+xml") &&
-    (imageUrl.includes("No Image") || imageUrl.includes("%3ENo Image%3C"))
-  ) {
-    return true;
-  }
-  return false;
+  return isPlaceholderPostImage(imageUrl);
 }
 
 export function normalizeEditDraftImage(imageUrl) {

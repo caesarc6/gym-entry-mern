@@ -482,7 +482,7 @@ const CreatePage = () => {
             w="full"
             maxW="md"
             h="48px"
-            borderRadius="full"
+            borderRadius="var(--radius-continuous)"
             fontWeight="500"
             letterSpacing="var(--tracking-tight)"
             color={colors.textPrimary}
