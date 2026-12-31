@@ -68,6 +68,7 @@ import { API_ENDPOINTS, apiClient } from "../config/api";
 import { recognizeWorkoutLines } from "../utils/workoutParser";
 import ShareWorkoutModal from "./ShareWorkoutModal";
 import { WorkoutFeedCard } from "./ui/workout-feed-card";
+import WorkoutViewPanel from "./WorkoutViewPanel";
 import { useThemeColors } from "../hooks/useThemeColors";
 import { useCanvasShell } from "../contexts/CanvasShellContext.jsx";
 import { useCustomToast } from "../hooks/useCustomToast";
@@ -2046,6 +2047,61 @@ const WorkoutCard = memo(function WorkoutCard({
     </Box>
   );
 
+  const getViewEntryMedia = () => (
+    <Box position="relative" w="full" h="full" m={0} overflow="hidden">
+      {!imageLoaded && (
+        <Skeleton
+          position="absolute"
+          inset={0}
+          w="full"
+          h="full"
+          borderRadius="0"
+          startColor={colors.borderColor}
+          endColor={colors.borderColorInput}
+        />
+      )}
+      {usesThemeDefaultPostArt ? (
+        <EntryPostDefaultThemeArtwork
+          key={`${entry._id}-view-default-art`}
+          alt={entry.name}
+          showLight={showLightDefaultBg}
+          prefersReducedMotion={prefersReducedMotion}
+          reveal={imageLoaded}
+          onLoaded={handleImageLoad}
+          boxProps={{
+            position: "absolute",
+            inset: 0,
+            w: "100%",
+            h: "100%",
+          }}
+        />
+      ) : (
+        <Image
+          src={displayEntryImage}
+          alt={entry.name}
+          w="full"
+          h="full"
+          objectFit="cover"
+          objectPosition="center"
+          onError={handleImageError}
+          fallbackSrc={postImageFallback}
+          onLoad={handleImageLoad}
+          decoding="async"
+          style={{
+            position: "absolute",
+            inset: 0,
+            opacity: imageLoaded ? 1 : 0,
+            transition: "opacity var(--ui-motion-duration, 200ms) var(--ui-motion-ease, ease)",
+            width: "100%",
+            height: "100%",
+            pointerEvents: imageLoaded ? "auto" : "none",
+          }}
+          loading="lazy"
+        />
+      )}
+    </Box>
+  );
+
   const recognizedEditLifts = useMemo(
     () => recognizeWorkoutLines(updatedEntry.description),
     [updatedEntry.description],
@@ -2191,13 +2247,13 @@ const WorkoutCard = memo(function WorkoutCard({
           bg="transparent"
           border="none"
           boxShadow="none"
-          maxW="min(440px, 92vw)"
+          maxW={{ base: "min(420px, 92vw)", lg: "min(800px, 92vw)" }}
           w="full"
           mx="auto"
           my={{ base: 4, md: 6 }}
           maxH="calc(100dvh - 2rem)"
           minH={0}
-          overflowY="auto"
+          overflow="hidden"
           sx={{
             WebkitOverflowScrolling: "touch",
             touchAction: "pan-y",
@@ -2206,27 +2262,21 @@ const WorkoutCard = memo(function WorkoutCard({
           px={{ base: 1, md: 2 }}
           py={{ base: 2, md: 3 }}
         >
-          <WorkoutFeedCard
-            clipCardShell={false}
-            clampDescription={false}
-            className={cn("mx-auto w-full max-w-[448px]")}
-            profile={{
-              displayName: captionHandle,
-              imageSrc: profilePhotoSrc,
-              imageAlt: "User Profile",
-              fallback: profileFallbackLetters,
-            }}
-            subtitle={feedSubtitle}
+          <WorkoutViewPanel
+            title={updatedEntry.name || "Workout"}
+            author={captionHandle}
+            avatarSrc={profilePhotoSrc}
             date={feedDate}
             dateTime={feedDateTime}
-            image={getSquareEntryMedia(false)}
+            renderMedia={getViewEntryMedia}
+            description={updatedEntry.description}
             liked={isLiked}
             onToggleLike={() => handleLikeEntry(entry._id)}
             onProfileClick={handleAuthorProfileClick}
             onCommentClick={() => {
               const input = detailCommentInputRef.current;
               const anchor = document.getElementById(commentsAnchorId);
-              const scroller = anchor?.closest(".chakra-modal__content");
+              const scroller = anchor?.closest("[data-workout-view='panel'] .overflow-y-auto");
               if (anchor && scroller instanceof HTMLElement) {
                 const top =
                   anchor.getBoundingClientRect().top -
@@ -2241,8 +2291,14 @@ const WorkoutCard = memo(function WorkoutCard({
               Array.isArray(updatedEntry.likes) ? updatedEntry.likes.length : 0
             }
             commentsCount={shownCommentCount}
-            description={updatedEntry.description}
-            toolbarExtra={editWorkoutButton}
+            onClose={handleDetailClose}
+            onEdit={
+              isOwner
+                ? () => {
+                    onOpen();
+                  }
+                : undefined
+            }
             footer={
               <VStack spacing={3} align="stretch" w="full">
                 {Array.isArray(updatedEntry.likes) &&
@@ -2830,7 +2886,8 @@ const WorkoutCard = memo(function WorkoutCard({
                 </Box>
               </VStack>
             }
-          />
+          >
+        </WorkoutViewPanel>
         </ModalContent>
       </Modal>
 
