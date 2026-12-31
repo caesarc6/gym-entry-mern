@@ -8,7 +8,7 @@
     "build": "vite build",
     "preview": "vite preview",
     "lint": "eslint .",
-    "test": "node --test src/utils/workoutParser.test.js src/utils/sessionBuckets.test.js src/utils/navbarScroll.test.js src/utils/profileDisplay.test.js",
+    "test": "node --test src/utils/workoutParser.test.js src/utils/sessionBuckets.test.js src/utils/navbarScroll.test.js src/utils/profileDisplay.test.js src/utils/workoutSearchProgress.test.js",
     "dev:local": "VITE_API_BASE_URL=http://localhost:5001 vite",
     "dev:prod": "VITE_API_BASE_URL=https://gym-entry-mern.vercel.app vite",
     "dev:live": "VITE_API_BASE_URL=https://gym-entry-mern.vercel.app vite --host",

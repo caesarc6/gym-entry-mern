@@ -494,7 +494,8 @@ html:not(.dark) .progress-page {
 
 /* Horizontal drags scrub across bars; vertical swipes still scroll the page. */
 .progress-bar-chart,
-.progress-bar-button {
+.progress-bar-button,
+.progress-line-chart {
   touch-action: pan-y;
   -webkit-tap-highlight-color: transparent;
   -webkit-user-select: none;

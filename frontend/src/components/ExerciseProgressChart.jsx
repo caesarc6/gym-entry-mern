@@ -111,14 +111,16 @@ const ExerciseProgressChart = ({ exerciseProgress }) => {
         callbacks: {
           label: function(context) {
             const dataPoint = sortedDataPoints[context.dataIndex];
+            const setLine = dataPoint.setLabels?.length
+              ? `${dataPoint.setLabels.join(", ")} reps`
+              : dataPoint.setReps?.length
+                ? `${dataPoint.setReps.join(", ")} reps`
+                : "";
             return [
               `${dataPoint.weight} lbs`,
-              `${dataPoint.reps} reps`,
-              `${dataPoint.sets} sets`,
-              ...(dataPoint.setLabels?.some((label) => String(label).includes(":"))
-                ? [`${dataPoint.setLabels.join(", ")} reps`]
-                : []),
-            ];
+              setLine,
+              dataPoint.sets ? `${dataPoint.sets} sets` : "",
+            ].filter(Boolean);
           },
         },
       },

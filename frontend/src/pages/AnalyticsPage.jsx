@@ -32,6 +32,8 @@ import { useProductStore } from "../store/product";
 import SignedOutTabPrompt from "../components/SignedOutTabPrompt";
 import ExerciseDetail from "../components/ExerciseDetail";
 import SessionBarChart from "../components/SessionBarChart";
+import WorkoutLineChart from "../components/WorkoutLineChart";
+import { workoutSessionPoint } from "../utils/workoutSearchProgress.js";
 import { useThemeColors } from "../hooks/useThemeColors";
 import { gainsForBuckets } from "../utils/liftProgress.js";
 import { buildSessionBuckets, collectSessions } from "../utils/sessionBuckets.js";
@@ -119,11 +121,21 @@ const buildWorkoutLookup = (workouts) => {
     const key = name.toLowerCase();
     const time = new Date(workout.workoutDate).getTime() || 0;
     const current = byTitle.get(key);
+    const point = workoutSessionPoint(workout);
     if (!current) {
-      byTitle.set(key, { key, name, title, entryId, latestDate: time, count: 1 });
+      byTitle.set(key, {
+        key,
+        name,
+        title,
+        entryId,
+        latestDate: time,
+        count: 1,
+        points: point.entryId ? [point] : [],
+      });
       return;
     }
     current.count += 1;
+    if (point.entryId) current.points.push(point);
     if (time > current.latestDate) {
       Object.assign(current, { title, entryId, latestDate: time });
     }
@@ -924,24 +936,36 @@ const AnalyticsPage = () => {
             {workoutResults.map((workout) => (
               <Box
                 key={workout.key}
-                {...rowButtonProps}
-                display="block"
+                {...progressCardProps}
+                overflow="visible"
+                mt={3}
                 opacity={openingEntryId === workout.entryId ? 0.6 : 1}
-                onClick={() => openPost(workout.entryId)}
               >
-                <Text fontWeight="500" noOfLines={1}>
-                  {workout.name}
-                </Text>
-                <Text mt={1} fontSize="sm" color={mutedText}>
-                  {[
-                    workout.count === 1 ? "1 session" : `${workout.count} sessions`,
-                    formatRecentDate(workout.latestDate)
-                      ? `Latest ${formatRecentDate(workout.latestDate)}`
-                      : "",
-                  ]
-                    .filter(Boolean)
-                    .join(" · ")}
-                </Text>
+                <Box
+                  as="button"
+                  type="button"
+                  w="full"
+                  textAlign="left"
+                  onClick={() => openPost(workout.entryId)}
+                >
+                  <Text fontWeight="500" noOfLines={1} color={cardText}>
+                    {workout.name}
+                  </Text>
+                  <Text mt={1} fontSize="sm" color={mutedText}>
+                    {[
+                      workout.count === 1 ? "1 session" : `${workout.count} sessions`,
+                      formatRecentDate(workout.latestDate)
+                        ? `Latest ${formatRecentDate(workout.latestDate)}`
+                        : "",
+                    ]
+                      .filter(Boolean)
+                      .join(" · ")}
+                  </Text>
+                </Box>
+                <WorkoutLineChart
+                  points={workout.points}
+                  onOpenPost={openPost}
+                />
               </Box>
             ))}
             {liftResults.length === 0 && workoutResults.length === 0 ? (
